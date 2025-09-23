@@ -7,6 +7,7 @@ import com.turihub.backend.dtos.users.UserDTO;
 import com.turihub.backend.models.users.User;
 import com.turihub.backend.services.auth.JwtService;
 import com.turihub.backend.services.users.UserService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
+@Tag(name = "Users", description = "Endpoints para el manejo de usuarios")
 public class UserController {
 
     private final ModelMapper modelMapper;
@@ -40,7 +42,7 @@ public class UserController {
     }
 
     //register with registerDTO in the body
-    @PostMapping(value = "/user/register", consumes = "application/json")
+    @PostMapping(value = "/users/register", consumes = "application/json")
     public ResponseEntity<?> registerUser(@RequestBody RegisterDTO registerDTO){
         try{
             User user = userService.register(registerDTO);
@@ -55,7 +57,7 @@ public class UserController {
         }
     }
 
-    @PostMapping(value = "/user/login", consumes = "application/json")
+    @PostMapping(value = "/users/login", consumes = "application/json")
     public ResponseEntity<?> loginUser(@RequestBody LoginDTO loginDTO){
         try{
             User user = userService.login(loginDTO);
