@@ -38,22 +38,22 @@ hs_err_pid*
 # ===========================
 
 # Node modules
-/frontend/node_modules/
-/frontend/.pnp
-/frontend/.pnp.js
+/Frontend/node_modules/
+/Frontend/.pnp
+/Frontend/.pnp.js
 
 # Build outputs
-/frontend/build/
-/frontend/dist/
-/frontend/.next/
-/frontend/.nuxt/
+/Frontend/build/
+/Frontend/dist/
+/Frontend/.next/
+/Frontend/.nuxt/
 
 # Local env files
-/frontend/.env
-/frontend/.env.local
-/frontend/.env.development
-/frontend/.env.production
-/frontend/.env.test
+/Frontend/.env
+/Frontend/.env.local
+/Frontend/.env.development
+/Frontend/.env.production
+/Frontend/.env.test
 
 # npm logs
 npm-debug.log*

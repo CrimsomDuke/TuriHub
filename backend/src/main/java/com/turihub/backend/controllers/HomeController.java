@@ -1,7 +1,6 @@
 package com.turihub.backend.controllers;
 
 import com.turihub.backend.models.users.User;
-import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,7 +11,6 @@ import org.springframework.web.servlet.function.ServerResponse;
 import java.util.Map;
 
 @RestController
-@Tag(name = "Entry", description = "TuriHub API")
 public class HomeController {
 
     @Value("${api.version}")
