@@ -34,9 +34,7 @@ public class UserController {
 
     @GetMapping("/users")
     public List<UserDTO> getAllUsers() {
-        return userService.getAllUsers().stream().map(user -> {
-            return modelMapper.map(user, UserDTO.class);
-        }).toList();
+        return userService.getAllUsers().stream().map(user -> modelMapper.map(user, UserDTO.class)).toList();
     }
 
     //register with registerDTO in the body

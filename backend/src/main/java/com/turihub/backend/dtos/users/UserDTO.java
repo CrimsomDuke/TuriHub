@@ -8,14 +8,6 @@ public class UserDTO {
     private String email;
     private String username;
 
-    public UserDTO(Long id, String firstName, String lastName, String email, String username) {
-        this.id = id;
-        this.firstName = firstName;
-        this.lastName = lastName;
-        this.email = email;
-        this.username = username;
-    }
-
     public Long getId() {
         return id;
     }

@@ -1,13 +1,11 @@
-package com.turihub.backend.models.users.ciudades;
+package com.turihub.backend.models.classifiers;
 
 import jakarta.persistence.*;
-import lombok.Generated;
 import lombok.Getter;
 import lombok.Setter;
 
 @Entity
-@Table(name = "Ciudades")
-public class Ciudad {
+public class Pais {
 
     @Getter
     @Setter
@@ -20,14 +18,6 @@ public class Ciudad {
     @Column(nullable = false, unique = true)
     private String nombre;
 
-    /*
-    @Getter
-    @Setter
-    private Long paisId;
-    */
+    public Pais(){}
 
-    @Getter
-    @Setter
-    @Column(nullable = false)
-    private String latitud;
 }

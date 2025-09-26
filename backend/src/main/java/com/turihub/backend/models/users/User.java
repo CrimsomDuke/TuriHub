@@ -7,6 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
@@ -37,9 +38,21 @@ public class User implements UserDetails {
     @Getter
     @Column(unique = true, nullable = false)
     public String email;
+
     @Setter
     @Getter
+    @Column(nullable = false)
     public String passwordHash;
+
+    @Setter
+    @Getter
+    @Column(nullable = true)
+    public Date birthDate;
+
+    @Getter
+    @Setter
+    @Column(nullable = false)
+    public String phoneNumber;
 
     @CreationTimestamp
     @Column(updatable = false, name = "created_at")
@@ -75,7 +88,8 @@ public class User implements UserDetails {
         return UserDetails.super.isEnabled();
     }
 
-    public User() {}
+    public User() {
+    }
 
     public User(Long id, String username, String firstName, String lastName, String email, String passwordHash) {
         this.id = id;
