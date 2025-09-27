@@ -77,19 +77,9 @@ public class Paquete {
     @JoinColumn(name = "localizacion_id", nullable = false)
     private Localizacion localizacion;
 
-    @Getter
-    @Setter
-    @Column(nullable = false, updatable = false, insertable = false, name="tipo_turismo_id")
-    private Long tipoTurismoId;
-
     @ManyToOne
     @JoinColumn(name = "tipo_turismo_id", nullable = false)
     private TipoTurismo tipoTurismo;
-
-    @Getter
-    @Setter
-    @Column(nullable = false, updatable = false, insertable = false, name = "moneda_id")
-    private Long monedaId;
 
     @ManyToOne
     @JoinColumn(name = "moneda_id", nullable = false)
@@ -103,11 +93,6 @@ public class Paquete {
     @ManyToOne
     @JoinColumn(name = "guia_id", nullable = false)
     private Guia guia;
-
-    @Getter
-    @Setter
-    @Column(nullable = false, updatable = false, insertable = false, name = "estado_id")
-    private Long estadoId;
 
     @ManyToOne
     @JoinColumn(name = "estado_id", nullable = false)
