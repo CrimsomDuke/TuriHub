@@ -48,6 +48,7 @@ public class UserService {
                 registerDTO.getFirstName(),
                 registerDTO.getLastName(),
                 registerDTO.getEmail(),
+                registerDTO.getPhoneNumber(),
                 hashed
         );
 

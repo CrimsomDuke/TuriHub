@@ -100,11 +100,12 @@ public class User implements UserDetails {
         this.passwordHash = passwordHash;
     }
 
-    public User(String username, String firstName, String lastName, String email, String passwordHash) {
+    public User(String username, String firstName, String lastName, String email, String phoneNumber, String passwordHash) {
         this.username = username;
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
+        this.phoneNumber = phoneNumber;
         this.passwordHash = passwordHash;
     }
 

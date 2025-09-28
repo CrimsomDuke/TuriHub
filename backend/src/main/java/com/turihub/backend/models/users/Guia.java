@@ -13,12 +13,14 @@ public class Guia {
     @Getter
     @Setter
     @Id
-    @Column(nullable = false, name = "user_id", insertable = false, updatable = false)
+    @Column(name = "user_id")
     private Long userId;
 
     @Getter
+    @Setter
     @OneToOne
-    @JoinColumn(name="user_id", insertable = false, updatable = false)
+    @MapsId
+    @JoinColumn(name = "user_id")
     private User user;
 
     @Getter

@@ -1,7 +1,8 @@
 package com.turihub.backend.controllers.users;
 
 import com.turihub.backend.dtos.pojos.StandardResult;
-import com.turihub.backend.dtos.users.GuiaDTO;
+import com.turihub.backend.dtos.users.guia.GuiaCreateDTO;
+import com.turihub.backend.dtos.users.guia.GuiaDTO;
 import com.turihub.backend.models.users.Guia;
 import com.turihub.backend.services.users.GuiaService;
 import org.modelmapper.ModelMapper;
@@ -48,12 +49,11 @@ public class GuiaController {
     }
 
     @PostMapping("/guia")
-    public StandardResult<GuiaDTO> createGuia(@RequestBody GuiaDTO guiaDTO){
+    public StandardResult<GuiaDTO> createGuia(@RequestBody GuiaCreateDTO guiaCreateDTO){
         StandardResult<GuiaDTO> result = new StandardResult<>();
         try{
 
-            Guia guia = modelMapper.map(guiaDTO, Guia.class);
-            Guia savedGuia = guiaService.createGuia(guia);
+            Guia savedGuia = guiaService.createGuia(guiaCreateDTO);
 
             if(savedGuia == null){
                 result.setSuccess(false);
@@ -61,7 +61,7 @@ public class GuiaController {
                 return result;
             }
 
-            guiaDTO = modelMapper.map(savedGuia, GuiaDTO.class);
+            GuiaDTO guiaDTO = modelMapper.map(savedGuia, GuiaDTO.class);
             result.setSuccess(true);
             result.setData(guiaDTO);
         }catch (Exception ex){

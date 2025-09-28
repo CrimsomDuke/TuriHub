@@ -1,4 +1,4 @@
-﻿package com.turihub.backend.services.paquetes;
+package com.turihub.backend.services.paquetes;
 
 import com.turihub.backend.dtos.pojos.PagedResponse;
 import com.turihub.backend.dtos.pojos.SearchQuery;
@@ -6,6 +6,8 @@ import com.turihub.backend.models.paquetes.Paquete;
 import com.turihub.backend.repositories.PaqueteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -19,24 +21,18 @@ public class PaqueteService {
         this.paqueteRepository = paqueteRepository;
     }
 
-    public PagedResponse<Paquete> getPaquetesBySearch(SearchQuery query){
-        int page = Math.max(0, query.page);
-        int pageSize = Math.max(1, query.pageSize);
-
-        List<Paquete> paquetes = paqueteRepository.findBySearch(query.searchTerm, page, pageSize);
-        long totalElements = paqueteRepository.countBySearch(query.searchTerm);
-
-        int totalPages = (int) Math.ceil((double) totalElements / pageSize);
-
-        PagedResponse<Paquete> result = new PagedResponse<Paquete>();
-        result.setContent(paquetes);
-        result.setPageNumber(page);
-        result.setPageSize(pageSize);
-        result.setTotalElements(totalElements);
-        result.setTotalPages(totalPages);
-
-        return result;
-
+    public Paquete getPaqueteById(Long paqueteId) {
+        return paqueteRepository.findById(paqueteId).orElse(null);
     }
 
+    public List<Paquete> getPaquetesBySearch(SearchQuery searchQuery) {
+        String searchTerm = "%" + searchQuery.searchTerm + "%";
+        Pageable pageable = PageRequest.of(searchQuery.page, searchQuery.pageSize);
+        return paqueteRepository.findBySearch(searchTerm, pageable);
+    }
+
+    public int countPaquetesBySearch(String searchTerm) {
+        String search = "%" + searchTerm + "%";
+        return (int) paqueteRepository.countBySearch(search);
+    }
 }

@@ -1,4 +1,4 @@
-﻿package com.turihub.backend.dtos.pojos;
+package com.turihub.backend.dtos.pojos;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -15,5 +15,7 @@ public class PagedResponse<T> {
     private long totalElements;
     private int totalPages;
     private boolean last;
+    private boolean isSuccess;
+    private String errorMessage;
 }
 
