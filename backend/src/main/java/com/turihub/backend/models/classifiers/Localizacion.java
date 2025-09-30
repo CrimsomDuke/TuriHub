@@ -29,11 +29,13 @@ public class Localizacion {
     private String longitud;
 
     @Getter
+    @Setter
     @Column(nullable = false, name = "ciudad_id", updatable = false, insertable = false)
     private Long ciudadId;
 
     @ManyToOne
     @Getter
+    @Setter
     @JoinColumn(name="ciudad_id")
     private Ciudad ciudad;
 

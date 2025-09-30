@@ -24,6 +24,12 @@ public class Paquete {
     @Getter
     @Setter
     @Column(nullable = false)
+    @Size(min = 10, max = 300)
+    private String titulo;
+
+    @Getter
+    @Setter
+    @Column(nullable = false)
     @Size(min = 100, max = 3000)
     private String descripcion;
 
@@ -77,12 +83,22 @@ public class Paquete {
     @JoinColumn(name = "localizacion_id", nullable = false)
     private Localizacion localizacion;
 
-    @ManyToOne
-    @JoinColumn(name = "tipo_turismo_id", nullable = false)
-    private TipoTurismo tipoTurismo;
+    @Getter
+    @Setter
+    @Column(nullable = false, updatable = false, insertable = false, name="tipo_turismo_nombre")
+    private String tipoTurismoNombre;
 
     @ManyToOne
-    @JoinColumn(name = "moneda_id", nullable = false)
+    @JoinColumn(name = "tipo_turismo_nombre", nullable = false)
+    private TipoTurismo tipoTurismo;
+
+    @Getter
+    @Setter
+    @Column(nullable = false, updatable = false, insertable = false, name="moneda_codigo")
+    private String monedaCodigo;
+
+    @ManyToOne
+    @JoinColumn(name = "moneda_codigo", nullable = false)
     private Moneda moneda;
 
     @Getter
@@ -94,8 +110,14 @@ public class Paquete {
     @JoinColumn(name = "guia_id", nullable = false)
     private Guia guia;
 
+
+    @Getter
+    @Setter
+    @Column(nullable = false, updatable = false, insertable = false, name="estado_nombre")
+    private String estadoNombre;
+
     @ManyToOne
-    @JoinColumn(name = "estado_id", nullable = false)
+    @JoinColumn(name = "estado_nombre", nullable = false)
     private EstadoPaquete estado;
 
     public Paquete() {}

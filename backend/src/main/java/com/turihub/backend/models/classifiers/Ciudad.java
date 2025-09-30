@@ -21,21 +21,13 @@ public class Ciudad {
 
     @Getter
     @Setter
-    @Column(nullable = true)
-    private String latitud;
-
-    @Getter
-    @Setter
-    @Column(nullable = true)
-    private String longitud;
-
-    @Getter
-    @Column(nullable = false, name = "pais_id", updatable = false, insertable = false)
+    @Column(nullable = false, name = "pais_id")
     private Long paisId;
 
     @ManyToOne
     @Getter
-    @JoinColumn(name="pais_id")
+    @Setter
+    @JoinColumn(name="pais_id", insertable = false, updatable = false)
     private Pais pais;
 
     public Ciudad(){

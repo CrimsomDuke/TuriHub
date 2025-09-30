@@ -7,6 +7,7 @@ import com.turihub.backend.dtos.users.UserDTO;
 import com.turihub.backend.models.users.User;
 import com.turihub.backend.services.auth.JwtService;
 import com.turihub.backend.services.users.UserService;
+import io.swagger.v3.oas.annotations.Operation;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -32,12 +33,13 @@ public class UserController {
         this.jwtService = jwtService;
     }
 
+    @Operation(summary = "Obtiene todos los usuarios", description = "Retorna una lista de usuarios")
     @GetMapping("/users")
     public List<UserDTO> getAllUsers() {
-        return userService.getAllUsers().stream().map(user -> modelMapper.map(user, UserDTO.class)).toList();
+        return userService.getAllUsers().stream().limit(200).map(user -> modelMapper.map(user, UserDTO.class)).toList();
     }
 
-    //register with registerDTO in the body
+    @Operation(summary = "Registra un usuario", description = "Retorna token JWT")
     @PostMapping(value = "/users/register", consumes = "application/json")
     public ResponseEntity<?> registerUser(@RequestBody RegisterDTO registerDTO){
         try{
@@ -53,6 +55,8 @@ public class UserController {
         }
     }
 
+
+    @Operation(summary = "Inicia sesion un usuario", description = "Retorna token JWT")
     @PostMapping(value = "/users/login", consumes = "application/json")
     public ResponseEntity<?> loginUser(@RequestBody LoginDTO loginDTO){
         try{
