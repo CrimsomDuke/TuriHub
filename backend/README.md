@@ -2,6 +2,8 @@
 
 # Guia convenciones TuriHub API
 
+##### Author: Sebastian Rengel #####
+
 ##  ** Datos básicos **
 + La API esta estructurada como una REST API, siguiendo las convenciones de diseño RESTful. A continuación se describen las principales convenciones y prácticas recomendadas para el desarrollo y uso de la API.
 + La seguridad de la API se maneja mediante JWT (JSON Web Tokens) para autenticar y autorizar a los usuarios.
