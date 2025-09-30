@@ -1,5 +1,6 @@
 package com.turihub.backend.dtos.classifiers.localizacion;
 
+import com.turihub.backend.interfaces.mapping.CustomMapping;
 import com.turihub.backend.models.classifiers.Localizacion;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,7 +16,7 @@ public class LocalizacionCreateUpdateDTO {
     private String longitud;
     private Long ciudadId;
 
-    public static LocalizacionCreateUpdateDTO map(Localizacion localizacion){
+    public static LocalizacionCreateUpdateDTO mapFromModel(Localizacion localizacion){
         LocalizacionCreateUpdateDTO dto = new LocalizacionCreateUpdateDTO();
         dto.setNombre(localizacion.getNombre());
         dto.setLatitud(localizacion.getLatitud());

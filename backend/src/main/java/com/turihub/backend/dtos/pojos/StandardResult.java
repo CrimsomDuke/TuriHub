@@ -3,7 +3,7 @@ package com.turihub.backend.dtos.pojos;
 public class StandardResult<T> {
 
     private boolean success;
-    private String errorMessage;
+    private String errorMessage = "";
     private T data;
 
     public StandardResult() {

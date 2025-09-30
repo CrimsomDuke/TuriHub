@@ -16,6 +16,6 @@ public class PagedResponse<T> {
     private int totalPages;
     private boolean last;
     private boolean isSuccess;
-    private String errorMessage;
+    private String errorMessage = "";
 }
 
