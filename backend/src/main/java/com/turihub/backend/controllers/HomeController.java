@@ -4,6 +4,7 @@ import com.turihub.backend.models.users.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.function.EntityResponse;
 import org.springframework.web.servlet.function.ServerResponse;
@@ -11,6 +12,7 @@ import org.springframework.web.servlet.function.ServerResponse;
 import java.util.Map;
 
 @RestController
+@RequestMapping("/api")
 public class HomeController {
 
     @Value("${api.version}")
@@ -31,9 +33,9 @@ public class HomeController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/test")
+    @GetMapping("/ping")
     public String test(){
-        return "tessstssssssssts";
+        return "pong";
     }
 
 }

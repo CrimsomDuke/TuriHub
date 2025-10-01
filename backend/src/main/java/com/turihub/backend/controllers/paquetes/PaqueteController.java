@@ -8,10 +8,12 @@ import com.turihub.backend.services.paquetes.PaqueteService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@RequestMapping("/api/paquetes")
 public class PaqueteController {
 
     private final PaqueteService paqueteService;
@@ -23,7 +25,7 @@ public class PaqueteController {
         this.modelMapper = modelMapper;
     }
 
-    @GetMapping("/paquetes/search")
+    @GetMapping("/search")
     public PagedResponse<Paquete> searchPaquetes(
             @RequestParam("search") String searchTerm,
             @RequestParam(value = "page", defaultValue = "0") int page,
@@ -49,7 +51,7 @@ public class PaqueteController {
         return result;
     }
 
-    @GetMapping("/paquetes/:paqueteId")
+    @GetMapping("/:paqueteId")
     public StandardResult<Paquete> getPaqueteById(Long paqueteId){
         StandardResult<Paquete> result = new StandardResult<>();
         try{

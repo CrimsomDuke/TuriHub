@@ -1,4 +1,4 @@
-﻿package com.turihub.backend.repositories;
+package com.turihub.backend.repositories;
 
 import com.turihub.backend.models.classifiers.TipoTurismo;
 import org.springframework.data.jpa.repository.JpaRepository;

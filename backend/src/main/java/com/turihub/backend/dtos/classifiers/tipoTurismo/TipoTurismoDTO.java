@@ -1,4 +1,4 @@
-﻿package com.turihub.backend.dtos.classifiers.tipoTurismo;
+package com.turihub.backend.dtos.classifiers.tipoTurismo;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

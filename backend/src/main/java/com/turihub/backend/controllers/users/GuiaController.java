@@ -7,12 +7,10 @@ import com.turihub.backend.models.users.Guia;
 import com.turihub.backend.services.users.GuiaService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequestMapping("/api/guias")
 public class GuiaController {
 
     private final GuiaService guiaService;
@@ -24,7 +22,7 @@ public class GuiaController {
         this.modelMapper = modelMapper;
     }
 
-    @GetMapping("/guia/:userId")
+    @GetMapping("/:userId")
     public StandardResult<GuiaDTO> getGuiaByUserId(Long userId){
         StandardResult<GuiaDTO> result = new StandardResult<>();
         try{
@@ -48,7 +46,7 @@ public class GuiaController {
         return result;
     }
 
-    @PostMapping("/guia")
+    @PostMapping("/")
     public StandardResult<GuiaDTO> createGuia(@RequestBody GuiaCreateDTO guiaCreateDTO){
         StandardResult<GuiaDTO> result = new StandardResult<>();
         try{
