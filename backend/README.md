@@ -20,7 +20,8 @@ Los DTOs (Data Transfer Objects) se encuentran en la carpeta dto.
 Estos objetos se utilizan para transferir datos entre diferentes capas de la aplicación.
 Por conveniencia de quien vaya usar la API. Existen 2 Tipos
 de DTOs: DTOs **normales** (reflejan la estructura de la entidad) y
-DTOs de **creación/actualizacion** (usados para crear nuevas entidades, no tienen
+DTOs de **creación/actualizacion** (usados para crear nuevas entidades, no tienen modelos complejos anidades)  
+Todas las entidades deben tener sus respectivos DTOs para sus respectivas operaciones (e.g Paquete -> PaqueteDTO, PaqueteCreateUpdateDTO)
 
 ### Datos de localizacion ###
 Los datos de localizacion se manejan con 2 atributos: latitude y longitude.
@@ -33,6 +34,10 @@ que se capturan **UNICAMENTE** en los controllers
 ### Respuestas de la API ###
 La mayoria de endpoints devuelven
 un tipos de respuestas estandarizadas.
+Las responses que involucren entidades definidas, deben
+usar OBLIGATORIAMENTE uno de estos formatos.  
+Las clases de StandardResponse y PagedResponse se encuentras en la carpeta "backend/.../dtos/pojos"
+y como contenido siempre devuelven DTOs, nunca entidades planas.
 
 #### StandardResponse: ####
 Para respuestas que devuelven un solo objeto
