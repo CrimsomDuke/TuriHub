@@ -1,7 +1,9 @@
 # TuriHub v1 (MVP) - Descripción General del Proyecto
 
-**Miembros: Sebastian Rengel, Bruno Cerusoli, Freddy Espinosa **
-**Autor del documento:** Sebastian Rengel
+**Miembros:** Sebastian Rengel, Bruno Cerusoli, Freddy Espinosa  
+
+**Autor del documento:** Sebastian Rengel  
+
 **Versión:** v1 (MVP)
 
 ## Visión General
