@@ -1,4 +1,4 @@
-package com.turihub.backend.repositories;
+package com.turihub.backend.repositories.users;
 
 import com.turihub.backend.models.users.Guia;
 import org.springframework.data.jpa.repository.JpaRepository;

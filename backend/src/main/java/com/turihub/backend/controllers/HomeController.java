@@ -27,7 +27,7 @@ public class HomeController {
         Map<String, String> response = Map.of(
                 "message", "TuriHub API",
                 "version", API_VERSION,
-                "Docs", url + "/api/docs"
+                "Docs", url + "/docs"
         );
 
         return ResponseEntity.ok(response);

@@ -3,9 +3,8 @@ package com.turihub.backend.services.users;
 
 import com.turihub.backend.dtos.auth.LoginDTO;
 import com.turihub.backend.dtos.auth.RegisterDTO;
-import com.turihub.backend.dtos.users.UserDTO;
 import com.turihub.backend.models.users.User;
-import com.turihub.backend.repositories.UserRepository;
+import com.turihub.backend.repositories.users.UserRepository;
 import com.turihub.backend.services.auth.JwtService;
 import com.turihub.backend.utils.security.SecurityUtils;
 import org.modelmapper.ModelMapper;

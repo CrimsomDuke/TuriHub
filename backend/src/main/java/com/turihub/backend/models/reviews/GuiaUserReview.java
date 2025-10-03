@@ -6,6 +6,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
+
 @Entity
 public class GuiaUserReview {
 
@@ -21,8 +23,9 @@ public class GuiaUserReview {
     private Long guiaId;
 
     @ManyToOne
-    @JoinColumn(name = "guia_id", insertable = false, updatable = false)
+    @JoinColumn(name = "guia_id")
     @Getter
+    @Setter
     private Guia guia;
 
     @Getter
@@ -31,13 +34,19 @@ public class GuiaUserReview {
     private Long userId;
 
     @ManyToOne
-    @JoinColumn(name = "user_id", insertable = false, updatable = false)
+    @JoinColumn(name = "user_id")
     @Getter
+    @Setter
     private User user;
 
     @Getter
     @Setter
     @Column(nullable = false)
     private String comentario;
+
+    @Getter
+    @Setter
+    @Column(nullable = false)
+    private LocalDate fechaCreacion;
 
 }

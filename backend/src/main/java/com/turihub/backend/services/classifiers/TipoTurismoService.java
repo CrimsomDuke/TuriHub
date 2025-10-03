@@ -2,7 +2,7 @@ package com.turihub.backend.services.classifiers;
 
 import com.turihub.backend.dtos.classifiers.tipoTurismo.TipoTurismoDTO;
 import com.turihub.backend.models.classifiers.TipoTurismo;
-import com.turihub.backend.repositories.TipoTurismoRepository;
+import com.turihub.backend.repositories.classifiers.TipoTurismoRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

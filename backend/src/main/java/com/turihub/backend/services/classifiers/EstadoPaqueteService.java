@@ -2,7 +2,7 @@ package com.turihub.backend.services.classifiers;
 
 import com.turihub.backend.dtos.classifiers.estadoPaquete.EstadoPaqueteDTO;
 import com.turihub.backend.models.classifiers.EstadoPaquete;
-import com.turihub.backend.repositories.EstadoPaqueteRepository;
+import com.turihub.backend.repositories.classifiers.EstadoPaqueteRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

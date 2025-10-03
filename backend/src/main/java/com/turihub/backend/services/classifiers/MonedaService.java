@@ -1,7 +1,7 @@
 package com.turihub.backend.services.classifiers;
 
 import com.turihub.backend.models.classifiers.Moneda;
-import com.turihub.backend.repositories.MonedaRepository;
+import com.turihub.backend.repositories.classifiers.MonedaRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;

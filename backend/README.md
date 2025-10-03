@@ -115,3 +115,67 @@ public class LocalizacionCreateUpdateDTO {
 
 
 ```
+
+### Posibles problemas con las relaciones ###
+1. En los models tenemos los campos que hacen referencia a la fk de la relacion
+   y tambien tenemos el objeto relacionado (e.g En Paquete tenemos Long ciudadId y Ciudad ciudad).  
+   Es posible que en algun momento se nos olvide setear el id de la fk y solo setear el objeto relacionado
+    (e.g paquete.setCiudad(ciudad) pero no paquete.setCiudadId(ciudad.getId())).
+    Esto puede causar problemas al momento de guardar la entidad en la base de datos.  
+    ** ES MUY IMPORTANTE SETEAR LOS IDS DE LAS FKS. **
+2. EVITAR USAR ModelMapper para mapear entidades con relaciones. A veces no mapea los FKs,
+    lo que causa errores al momento de guardar la entidad en la base de datos.
+    Es mejor hacer el mapeo manualmente.
+
+#### Ejemplo de las relaciones en un model ####
+    
+```java
+@Entity
+public class GuiaUserReview {
+
+    @Getter
+    @Setter
+    @Id
+    @GeneratedValue(strategy = jakarta.persistence.GenerationType.IDENTITY)
+    private Long id;
+
+    @Getter
+    @Setter
+    @Column(nullable = false, updatable = false, insertable = false, name = "guia_id")
+    private Long guiaId;
+
+    @ManyToOne
+    @JoinColumn(name = "guia_id")
+    @Getter
+    @Setter
+    private Guia guia;
+
+    @Getter
+    @Setter
+    @Column(nullable = false, updatable = false, insertable = false, name = "user_id")
+    private Long userId;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    @Getter
+    @Setter
+    private User user;
+
+    @Getter
+    @Setter
+    @Column(nullable = false)
+    private String comentario;
+
+    @Getter
+    @Setter
+    @Column(nullable = false)
+    private LocalDate fechaCreacion;
+
+}
+```
+Los campos de fk tienen las anotaciones:  
+```@Column(nullable = false, updatable = false, insertable = false, name = "fk_name")```
+esto causa que al insertarse con los metodos save (generados automaticamente por JPA)
+estos sean ignorados, por lo que es necesario setearlos manualmente.
+Entonces, con este model, el insert de JPA seria algo como:  
+```SQL [insert into guia_user_review (comentario,fecha_creacion) values (?,?)] ```

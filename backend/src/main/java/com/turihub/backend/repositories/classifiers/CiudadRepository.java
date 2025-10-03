@@ -1,4 +1,4 @@
-package com.turihub.backend.repositories;
+package com.turihub.backend.repositories.classifiers;
 
 import com.turihub.backend.models.classifiers.Ciudad;
 import org.springframework.data.domain.Pageable;

@@ -3,8 +3,8 @@ package com.turihub.backend.services.users;
 import com.turihub.backend.dtos.users.guia.GuiaCreateDTO;
 import com.turihub.backend.models.users.Guia;
 import com.turihub.backend.models.users.User;
-import com.turihub.backend.repositories.GuiaRepository;
-import com.turihub.backend.repositories.UserRepository;
+import com.turihub.backend.repositories.users.GuiaRepository;
+import com.turihub.backend.repositories.users.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

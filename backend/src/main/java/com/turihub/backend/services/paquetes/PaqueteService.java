@@ -1,9 +1,8 @@
 package com.turihub.backend.services.paquetes;
 
-import com.turihub.backend.dtos.pojos.PagedResponse;
 import com.turihub.backend.dtos.pojos.SearchQuery;
 import com.turihub.backend.models.paquetes.Paquete;
-import com.turihub.backend.repositories.PaqueteRepository;
+import com.turihub.backend.repositories.paquetes.PaqueteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.PageRequest;

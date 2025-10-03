@@ -2,7 +2,7 @@ package com.turihub.backend.services.classifiers;
 
 import com.turihub.backend.dtos.classifiers.pais.PaisCreateDTO;
 import com.turihub.backend.models.classifiers.Pais;
-import com.turihub.backend.repositories.PaisRepository;
+import com.turihub.backend.repositories.classifiers.PaisRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
