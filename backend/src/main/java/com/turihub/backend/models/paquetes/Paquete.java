@@ -79,36 +79,56 @@ public class Paquete {
     @Column(nullable = false, updatable = false, insertable = false, name = "localizacion_id")
     private Long localizacionId;
 
+
     @ManyToOne
     @JoinColumn(name = "localizacion_id", nullable = false)
     private Localizacion localizacion;
+
+    public void setLocalizacion(Localizacion localizacion) {
+        this.localizacion = localizacion;
+    }
 
     @Getter
     @Setter
     @Column(nullable = false, updatable = false, insertable = false, name="tipo_turismo_nombre")
     private String tipoTurismoNombre;
 
+
     @ManyToOne
     @JoinColumn(name = "tipo_turismo_nombre", nullable = false)
     private TipoTurismo tipoTurismo;
+
+    public void setTipoTurismo(TipoTurismo tipoTurismo) {
+        this.tipoTurismo = tipoTurismo;
+    }
 
     @Getter
     @Setter
     @Column(nullable = false, updatable = false, insertable = false, name="moneda_codigo")
     private String monedaCodigo;
 
+
     @ManyToOne
     @JoinColumn(name = "moneda_codigo", nullable = false)
     private Moneda moneda;
+
+    public void setMoneda(Moneda moneda) {
+        this.moneda = moneda;
+    }
 
     @Getter
     @Setter
     @Column(nullable = false, updatable = false, insertable = false, name="guia_id")
     private Long guiaId;
 
+
     @ManyToOne
     @JoinColumn(name = "guia_id", nullable = false)
     private Guia guia;
+
+    public void setGuia(Guia guia) {
+        this.guia = guia;
+    }
 
 
     @Getter
@@ -116,9 +136,14 @@ public class Paquete {
     @Column(nullable = false, updatable = false, insertable = false, name="estado_nombre")
     private String estadoNombre;
 
+
     @ManyToOne
     @JoinColumn(name = "estado_nombre", nullable = false)
     private EstadoPaquete estado;
+
+    public void setEstado(EstadoPaquete estado) {
+        this.estado = estado;
+    }
 
     public Paquete() {}
 

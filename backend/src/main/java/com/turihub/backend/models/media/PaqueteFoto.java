@@ -22,6 +22,10 @@ public class PaqueteFoto {
     @JoinColumn(name = "paquete_id", nullable = false)
     private Paquete paquete;
 
+    public void setPaquete(Paquete paquete) {
+        this.paquete = paquete;
+    }
+
     @Getter
     @Setter
     @Column(nullable = false)
