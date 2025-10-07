@@ -14,10 +14,10 @@ public interface PaqueteUserReviewRepository extends JpaRepository<PaqueteUserRe
     long countByPaqueteId(Long paqueteId);
     List<PaqueteUserReview> findByComentarioLike(String comentario, Pageable pageable);
     long countByComentarioLike(String comentario);
-    
+
     // Method to check if user already reviewed a specific package
     Optional<PaqueteUserReview> findByPaqueteIdAndUserId(Long paqueteId, Long userId);
-    
+
     // Method to check if user has already reviewed a package
     boolean existsByPaqueteIdAndUserId(Long paqueteId, Long userId);
 }

@@ -6,6 +6,7 @@ import com.turihub.backend.dtos.reviews.GuiaUserReviewCreateUpdateDTO;
 import com.turihub.backend.dtos.reviews.GuiaUserReviewDTO;
 import com.turihub.backend.models.reviews.GuiaUserReview;
 import com.turihub.backend.services.reviews.GuiaUserReviewService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/reviews/guia-user-reviews")
+@Tag(name = "GuiaUserReview", description = "Operaciones relacionadas con las reseñas de usuarios a guías")
 public class GuiaUserReviewController {
     private final GuiaUserReviewService guiaUserReviewService;
     private final ModelMapper modelMapper;

@@ -1,5 +1,6 @@
 package com.turihub.backend.services.paquetes;
 
+import com.turihub.backend.dtos.paquetes.paquete_participantes.PaqueteParticipantesDTO;
 import com.turihub.backend.dtos.pojos.SearchQuery;
 import com.turihub.backend.models.paquetes.Paquete;
 import com.turihub.backend.repositories.paquetes.PaqueteRepository;
@@ -22,6 +23,7 @@ import com.turihub.backend.repositories.classifiers.EstadoPaqueteRepository;
 import com.turihub.backend.repositories.users.GuiaRepository;
 import org.modelmapper.ModelMapper;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.PostMapping;
 
 import java.util.List;
 

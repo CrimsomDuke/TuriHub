@@ -7,6 +7,7 @@ import com.turihub.backend.dtos.solicitudes.SolicitudCancelacionPaqueteCreateDTO
 import com.turihub.backend.dtos.solicitudes.SolicitudCancelacionPaqueteDTO;
 import com.turihub.backend.models.solicitudes.SolicitudCancelacionPaquete;
 import com.turihub.backend.services.solicitudes.SolicitudCancelacionPaqueteService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -16,6 +17,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/solicitudes-cancelacion-paquete")
+@Tag(name = "Solicitudes de Cancelación de Paquete", description = "Endpoints para gestionar solicitudes de cancelación de paquetes")
 public class SolicitudCancelacionPaqueteController {
     @Autowired
     private SolicitudCancelacionPaqueteService solicitudService;

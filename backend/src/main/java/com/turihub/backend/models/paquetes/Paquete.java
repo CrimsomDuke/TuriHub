@@ -81,6 +81,8 @@ public class Paquete {
 
 
     @ManyToOne
+    @Getter
+    @Setter
     @JoinColumn(name = "localizacion_id", nullable = false)
     private Localizacion localizacion;
 
@@ -95,6 +97,8 @@ public class Paquete {
 
 
     @ManyToOne
+    @Getter
+    @Setter
     @JoinColumn(name = "tipo_turismo_nombre", nullable = false)
     private TipoTurismo tipoTurismo;
 
@@ -109,6 +113,8 @@ public class Paquete {
 
 
     @ManyToOne
+    @Getter
+    @Setter
     @JoinColumn(name = "moneda_codigo", nullable = false)
     private Moneda moneda;
 
@@ -123,6 +129,8 @@ public class Paquete {
 
 
     @ManyToOne
+    @Getter
+    @Setter
     @JoinColumn(name = "guia_id", nullable = false)
     private Guia guia;
 
@@ -138,6 +146,8 @@ public class Paquete {
 
 
     @ManyToOne
+    @Getter
+    @Setter
     @JoinColumn(name = "estado_nombre", nullable = false)
     private EstadoPaquete estado;
 

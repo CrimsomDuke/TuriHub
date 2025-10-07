@@ -8,6 +8,8 @@ import com.turihub.backend.models.media.GuiaFotoCarnet;
 import com.turihub.backend.models.users.Guia;
 import com.turihub.backend.services.media.GuiaFotoCarnetService;
 import com.turihub.backend.services.users.GuiaService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/guias")
+@Tag(name = "Guía", description = "Endpoints para gestionar guías turísticos")
 public class GuiaController {
 
     private final GuiaFotoCarnetService guiaFotoCarnetService;
@@ -52,6 +55,7 @@ public class GuiaController {
         return result;
     }
 
+    @Operation(summary = "Crea un nuevo guía", description = "Crea un nuevo guía turístico en el sistema a partir de un usuario")
     @PostMapping(name="/", value = "", consumes = {"multipart/form-data"})
     public StandardResult<GuiaDTO> createGuia(@Valid @ModelAttribute GuiaCreateDTO guiaCreateDTO){
         StandardResult<GuiaDTO> result = new StandardResult<>();

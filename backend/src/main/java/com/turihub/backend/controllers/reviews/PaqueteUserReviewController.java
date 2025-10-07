@@ -6,6 +6,7 @@ import com.turihub.backend.dtos.reviews.PaqueteUserReviewCreateUpdateDTO;
 import com.turihub.backend.dtos.reviews.PaqueteUserReviewDTO;
 import com.turihub.backend.models.reviews.PaqueteUserReview;
 import com.turihub.backend.services.reviews.PaqueteUserReviewService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/reviews/paquete-user-reviews")
+@Tag(name = "PaqueteUserReview", description = "Gestionde las reseñas de usuarios a paquetes")
 public class PaqueteUserReviewController {
     private final PaqueteUserReviewService paqueteUserReviewService;
     private final ModelMapper modelMapper;

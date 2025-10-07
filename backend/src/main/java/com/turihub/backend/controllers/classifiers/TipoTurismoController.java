@@ -5,6 +5,7 @@ import com.turihub.backend.dtos.pojos.PagedResponse;
 import com.turihub.backend.dtos.pojos.StandardResult;
 import com.turihub.backend.models.classifiers.TipoTurismo;
 import com.turihub.backend.services.classifiers.TipoTurismoService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/tipos-turismo")
+@Tag(name = "Tipos de Turismo", description = "Endpoints para gestionar los tipos de turismo")
 public class TipoTurismoController {
 
     private final TipoTurismoService tipoTurismoService;
