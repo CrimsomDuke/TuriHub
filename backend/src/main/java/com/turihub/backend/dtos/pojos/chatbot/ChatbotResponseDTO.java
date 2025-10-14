@@ -1,4 +1,4 @@
-﻿package com.turihub.backend.dtos.pojos.chatbot;
+package com.turihub.backend.dtos.pojos.chatbot;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

@@ -2,6 +2,8 @@
 # Backend (Spring Boot / Java)
 # ===========================
 
+**.env
+
 # Maven
 /target/
 /.mvn/wrapper/maven-wrapper.jar

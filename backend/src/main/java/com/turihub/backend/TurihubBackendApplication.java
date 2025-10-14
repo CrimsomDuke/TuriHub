@@ -9,6 +9,7 @@ import org.springframework.boot.autoconfigure.domain.EntityScan;
 public class TurihubBackendApplication {
 
 	public static void main(String[] args) {
+
 		SpringApplication.run(TurihubBackendApplication.class, args);
 	}
 
