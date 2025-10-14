@@ -6,6 +6,7 @@ import com.turihub.backend.dtos.pojos.PagedResponse;
 import com.turihub.backend.dtos.pojos.StandardResult;
 import com.turihub.backend.models.classifiers.Localizacion;
 import com.turihub.backend.services.classifiers.LocalizacionService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +16,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/localizaciones")
+@Tag(name = "Localizaciones", description = "CRUD de Localizaciones")
 public class LocalizacionController {
     @Autowired
     private LocalizacionService localizacionService;

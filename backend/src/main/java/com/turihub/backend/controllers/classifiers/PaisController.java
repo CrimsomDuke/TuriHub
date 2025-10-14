@@ -6,6 +6,7 @@ import com.turihub.backend.dtos.pojos.PagedResponse;
 import com.turihub.backend.dtos.pojos.StandardResult;
 import com.turihub.backend.models.classifiers.Pais;
 import com.turihub.backend.services.classifiers.PaisService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +15,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/paises")
+@Tag(name = "Paises", description = "Endpoints para gestionar países")
 public class PaisController {
     @Autowired
     private PaisService paisService;

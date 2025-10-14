@@ -5,6 +5,7 @@ import com.turihub.backend.dtos.pojos.PagedResponse;
 import com.turihub.backend.dtos.pojos.StandardResult;
 import com.turihub.backend.models.classifiers.Moneda;
 import com.turihub.backend.services.classifiers.MonedaService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,6 +17,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/monedas")
+@Tag(name = "Monedas", description = "CRUD de Monedas")
 public class MonedaController {
 
     private final MonedaService monedaService;

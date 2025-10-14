@@ -15,6 +15,8 @@ public class GuiaFotoCarnet {
 
     @OneToOne
     @MapsId
+    @Getter
+    @Setter
     @JoinColumn(name = "guia_id")
     private Guia guia;
 

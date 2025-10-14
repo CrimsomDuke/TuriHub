@@ -5,6 +5,7 @@ import com.turihub.backend.dtos.pojos.PagedResponse;
 import com.turihub.backend.dtos.pojos.StandardResult;
 import com.turihub.backend.models.classifiers.EstadoPaquete;
 import com.turihub.backend.services.classifiers.EstadoPaqueteService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +14,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/estados-paquete")
+@Tag(name = "Estados de Paquete", description = "CRUD de Estados de Paquete")
 public class EstadoPaqueteController {
 
     private final EstadoPaqueteService estadoPaqueteService;

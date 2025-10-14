@@ -17,4 +17,23 @@ public class CiudadDTO {
     private Long paisId;
     @JsonView(ViewsConfiguration.Public.class)
     private Pais pais;
+
+    public static CiudadDTO fromModel(com.turihub.backend.models.classifiers.Ciudad ciudad) {
+        CiudadDTO dto = new CiudadDTO();
+        dto.id = ciudad.getId();
+        dto.nombre = ciudad.getNombre();
+        dto.paisId = ciudad.getPaisId();
+        if (ciudad.getPais() != null) {
+            dto.pais = ciudad.getPais();
+        }
+        return dto;
+    }
+
+    public static com.turihub.backend.models.classifiers.Ciudad toModel(CiudadDTO dto) {
+        com.turihub.backend.models.classifiers.Ciudad ciudad = new com.turihub.backend.models.classifiers.Ciudad();
+        ciudad.setId(dto.id);
+        ciudad.setNombre(dto.nombre);
+        ciudad.setPaisId(dto.paisId);
+        return ciudad;
+    }
 }

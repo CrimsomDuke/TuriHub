@@ -40,8 +40,9 @@ public class PaqueteParticipante {
     private Long paqueteId;
 
     @Getter
+    @Setter
     @ManyToOne
-    @JoinColumn(name = "paquete_id", insertable = false, updatable = false)
+    @JoinColumn(name = "paquete_id")
     private Paquete paquete;
 
     @Getter
@@ -50,7 +51,8 @@ public class PaqueteParticipante {
     private Long encargadoGrupoId;
 
     @Getter
+    @Setter
     @ManyToOne
-    @JoinColumn(name = "encargado_grupo_id", insertable = false, updatable = false)
+    @JoinColumn(name = "encargado_grupo_id")
     private User encargadoGrupo;
 }

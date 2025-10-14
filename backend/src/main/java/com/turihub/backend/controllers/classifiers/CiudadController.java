@@ -8,6 +8,7 @@ import com.turihub.backend.dtos.pojos.PagedResponse;
 import com.turihub.backend.dtos.pojos.StandardResult;
 import com.turihub.backend.models.classifiers.Ciudad;
 import com.turihub.backend.services.classifiers.CiudadService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +18,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/ciudades")
+@Tag(description = "CRUD de ciudades", name = "Ciudades")
 public class CiudadController {
     @Autowired
     private CiudadService ciudadService;
