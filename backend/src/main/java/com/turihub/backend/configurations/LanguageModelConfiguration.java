@@ -33,6 +33,7 @@ public class LanguageModelConfiguration {
         return OpenAiChatModel.builder()
                 .apiKey(openAIApiKey)
                 .modelName("gpt-5-nano")
+                .temperature(1.0)
                 .build();
     }
 

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "Chatbot controller for messaging with AI", description = "Endpoints for interacting with the AI chatbot")
+@Tag(name = "Chatbot controller", description = "Chatbot for messaging with AI")
 @RestController
 public class ChatbotController{
 
