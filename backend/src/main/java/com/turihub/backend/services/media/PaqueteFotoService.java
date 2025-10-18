@@ -35,4 +35,16 @@ public class PaqueteFotoService {
         }
         return fotos;
     }
+
+    public List<PaqueteFoto> getFotosByPaqueteId(Long paquete_id) {
+        return paqueteFotoRepository.findByPaqueteId(paquete_id);
+    }
+
+    public void deleteFotosByIds(List<Long> ids){
+        List<PaqueteFoto> fotos = paqueteFotoRepository.findByListIds(ids);
+        for(PaqueteFoto foto : fotos){
+            fileService.deleteFile(foto.getImagePath());
+        }
+        paqueteFotoRepository.deleteAll(fotos);
+    }
 }

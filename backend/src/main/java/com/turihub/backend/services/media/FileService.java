@@ -28,6 +28,15 @@ public class FileService {
         return filePath.toString();
     }
 
+    public boolean deleteFile(String filePath) {
+        File file = new File(filePath);
+        if (file.exists()) {
+          return file.delete();
+        }
+
+        return false;
+    }
+
     private String getExtension(String filename) {
         if (filename == null) return null;
         int dotIndex = filename.lastIndexOf('.');

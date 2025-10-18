@@ -1,4 +1,3 @@
-
 package com.turihub.backend.controllers.paquetes;
 
 import com.turihub.backend.dtos.paquetes.paquete_participantes.PaqueteParticipantesCreateDTO;
@@ -6,14 +5,15 @@ import com.turihub.backend.dtos.paquetes.paquete_participantes.PaqueteParticipan
 import com.turihub.backend.dtos.pojos.PagedResponse;
 import com.turihub.backend.dtos.pojos.SearchQuery;
 import com.turihub.backend.dtos.pojos.StandardResult;
+import com.turihub.backend.models.media.PaqueteFoto;
 import com.turihub.backend.models.paquetes.Paquete;
 import com.turihub.backend.models.paquetes.PaqueteParticipante;
+import com.turihub.backend.services.media.PaqueteFotoService;
 import com.turihub.backend.services.paquetes.PaqueteParticipanteService;
 import com.turihub.backend.services.paquetes.PaqueteService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.swagger.v3.oas.annotations.tags.Tags;
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +22,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 
 import com.turihub.backend.dtos.paquetes.PaqueteCreateDTO;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.bind.annotation.RequestPart;
 
 import java.util.List;
 
@@ -37,11 +39,14 @@ public class PaqueteController {
 
     private final PaqueteService paqueteService;
     private final PaqueteParticipanteService paqueteParticipanteService;
+    private final PaqueteFotoService paqueteFotoService;
 
     @Autowired
-    public PaqueteController(PaqueteService paqueteService, PaqueteParticipanteService paqueteParticipanteService) {
+    public PaqueteController(PaqueteService paqueteService, PaqueteParticipanteService paqueteParticipanteService,
+                             PaqueteFotoService paqueteFotoService) {
         this.paqueteService = paqueteService;
         this.paqueteParticipanteService = paqueteParticipanteService;
+        this.paqueteFotoService = paqueteFotoService;
     }
 
     @PostMapping(value = "", consumes = {"multipart/form-data"})
@@ -85,8 +90,8 @@ public class PaqueteController {
         return result;
     }
 
-    @GetMapping("/:paqueteId")
-    public StandardResult<Paquete> getPaqueteById(Long paqueteId){
+    @GetMapping("/{paqueteId}")
+    public StandardResult<Paquete> getPaqueteById(@PathVariable Long paqueteId){
         StandardResult<Paquete> result = new StandardResult<>();
         try{
             Paquete paquete = paqueteService.getPaqueteById(paqueteId);
@@ -131,7 +136,7 @@ public class PaqueteController {
     @Operation(summary = "Obtener participantes de un paquete",
             description = "Recupera la lista de participantes asociados a un paquete turístico específico.")
     @GetMapping("/participantes")
-    public StandardResult<List<PaqueteParticipantesDTO>> getParticipantesByPaqueteId(Long paqueteId){
+    public StandardResult<List<PaqueteParticipantesDTO>> getParticipantesByPaqueteId(@RequestParam("paqueteId") Long paqueteId){
         StandardResult<List<PaqueteParticipantesDTO>> result = new StandardResult<>();
         try{
             List<PaqueteParticipante> participantes = paqueteParticipanteService.getParticipantesByPaqueteId(paqueteId);
@@ -149,13 +154,74 @@ public class PaqueteController {
     }
 
     @GetMapping("/participantes/count")
-    public StandardResult<Integer> countParticipantesByPaqueteId(Long paqueteId){
+    public StandardResult<Integer> countParticipantesByPaqueteId(@RequestParam("paqueteId") Long paqueteId){
         StandardResult<Integer> result = new StandardResult<>();
         try{
             int count = paqueteParticipanteService.countParticipantesByPaqueteId(paqueteId);
             result.setData(count);
             result.setSuccess(true);
         }catch (Exception ex){
+            result.setSuccess(false);
+            result.setErrorMessage(ex.getMessage());
+        }
+        return result;
+    }
+
+    @Operation(summary = "Obtener todas las fotos de un paquete",
+            description = "Recupera todas las fotos asociadas a un paquete turístico específico.")
+    @GetMapping("/{paqueteId}/fotos")
+    public PagedResponse<PaqueteFoto> getPaquetePhotoUrls(@PathVariable Long paqueteId){
+        PagedResponse<PaqueteFoto> result = new PagedResponse<>();
+        try{
+            List<PaqueteFoto> photoUrls = paqueteFotoService.getFotosByPaqueteId(paqueteId);
+            result.setContent(photoUrls);
+            result.setPageSize(photoUrls.size());
+            result.setPageNumber(0);
+            result.setTotalElements(photoUrls.size());
+            result.setTotalPages(1);
+            result.setSuccess(true);
+
+        }catch (Exception ex){
+            result.setSuccess(false);
+            result.setErrorMessage(ex.getMessage());
+        }
+        return result;
+    }
+
+    @PutMapping(value = "/fotos/add-list", consumes = {"multipart/form-data"})
+    @Operation(summary = "Agregar lista de fotos a un paquete",
+            description = "Permite agregar múltiples fotos a un paquete turístico en una sola solicitud.")
+    public StandardResult<List<PaqueteFoto>> addPaqueteFotosByListId(
+            @RequestParam("paqueteId") Long paqueteId,
+            @RequestPart("imagenes") MultipartFile[] imagenes) {
+        StandardResult<List<PaqueteFoto>> result = new StandardResult<>();
+        try {
+            Paquete paquete = paqueteService.getPaqueteById(paqueteId);
+            if (paquete == null) {
+                result.setSuccess(false);
+                result.setErrorMessage("No se encontró el paquete");
+                return result;
+            }
+            List<PaqueteFoto> fotos = paqueteFotoService.saveFotos(paquete, imagenes);
+            result.setData(fotos);
+            result.setSuccess(true);
+        } catch (Exception ex) {
+            result.setSuccess(false);
+            result.setErrorMessage(ex.getMessage());
+        }
+        return result;
+    }
+
+    @DeleteMapping("/fotos/delete-list")
+    @Operation(summary = "Eliminar fotos de paquetes por lista de IDs",
+            description = "Elimina múltiples fotos de paquetes turísticos utilizando una lista de IDs. Devuelve un mensaje de éxito al concretarse.")
+    public StandardResult<String> deletePaqueteFotosByListId(@RequestBody List<Long> ids) {
+        StandardResult<String> result = new StandardResult<>();
+        try {
+            paqueteFotoService.deleteFotosByIds(ids);
+            result.setData("Fotos eliminadas correctamente");
+            result.setSuccess(true);
+        } catch (Exception ex) {
             result.setSuccess(false);
             result.setErrorMessage(ex.getMessage());
         }
