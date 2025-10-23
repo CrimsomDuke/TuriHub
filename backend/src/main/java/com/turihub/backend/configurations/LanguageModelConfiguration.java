@@ -35,6 +35,7 @@ public class LanguageModelConfiguration {
         return OpenAiEmbeddingModel.builder()
                 .apiKey(openAIApiKey)
                 .modelName("text-embedding-3-small")
+                .dimensions(512)
                 .build();
     }
 
@@ -49,6 +50,7 @@ public class LanguageModelConfiguration {
 
     @Bean
     public EmbeddingStore<TextSegment> embeddingStore() {
+
         return QdrantEmbeddingStore.builder()
                 .collectionName(qdrantCollectionName) // Or your preferred name
                 .host(qdrantCloudHost)

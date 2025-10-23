@@ -41,7 +41,7 @@ public class DataIngestor {
         List<Document> documents = FileSystemDocumentLoader.loadDocuments(
                 documentsDir.getAbsolutePath(),
                 new TextDocumentParser()
-        );
+        ).subList(0, 1);
 
         EmbeddingStoreIngestor ingestor = EmbeddingStoreIngestor.builder()
                 .documentSplitter(DocumentSplitters.recursive(300, 0))
@@ -49,6 +49,7 @@ public class DataIngestor {
                 .embeddingStore(embeddingStore)
                 .build();
 
+        //ingestor.ingest(documents);
         System.out.println("Finished Data Ingestor...");
     }
 }
