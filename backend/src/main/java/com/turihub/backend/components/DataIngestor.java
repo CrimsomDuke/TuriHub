@@ -49,7 +49,7 @@ public class DataIngestor {
                 .embeddingStore(embeddingStore)
                 .build();
 
-        //ingestor.ingest(documents);
+        ingestor.ingest(documents);
         System.out.println("Finished Data Ingestor...");
     }
 }

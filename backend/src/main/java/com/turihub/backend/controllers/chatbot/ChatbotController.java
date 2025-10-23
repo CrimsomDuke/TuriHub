@@ -26,7 +26,7 @@ public class ChatbotController{
     public StandardResult<ChatbotResponseDTO> sendMessage(ChatbotRequestDTO request){
         StandardResult<ChatbotResponseDTO> result = new StandardResult<>();
         try{
-            String response = this.chatbotService.getChatbotResponse(request);
+            String response = this.chatbotService.getChatbotResponseWithRag(request);
             ChatbotResponseDTO responseDTO = new ChatbotResponseDTO(response, true);
             result.setData(responseDTO);
             result.setSuccess(true);
