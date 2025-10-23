@@ -1,15 +1,15 @@
 package com.turihub.backend.configurations;
 
+import com.google.cloud.aiplatform.v1beta1.NearestNeighborQuery;
 import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.chat.ChatLanguageModel;
 import dev.langchain4j.model.embedding.EmbeddingModel;
-import dev.langchain4j.model.openai.OpenAiChatModel;
-import dev.langchain4j.model.openai.OpenAiEmbeddingModel;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.rag.content.retriever.EmbeddingStoreContentRetriever;
+import dev.langchain4j.model.vertexai.VertexAiGeminiChatModel;
+import dev.langchain4j.model.vertexai.VertexAiEmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingStore;
-import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
 import dev.langchain4j.store.embedding.qdrant.QdrantEmbeddingStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -18,8 +18,11 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class LanguageModelConfiguration {
 
-    @Value("${openai.api.key}")
-    private String openAIApiKey;
+    @Value("${google.project.id}")
+    private String googleProjectId;
+
+    @Value("${google.project.location}")
+    private String googleProjectLocation;
 
     @Value("${qdrant.cloud.host}")
     private String qdrantCloudHost;
@@ -32,25 +35,31 @@ public class LanguageModelConfiguration {
 
     @Bean
     public EmbeddingModel embeddingModel(){
-        return OpenAiEmbeddingModel.builder()
-                .apiKey(openAIApiKey)
-                .modelName("text-embedding-3-small")
-                .dimensions(512)
+        return VertexAiEmbeddingModel.builder()
+                .publisher("google")
+                .endpoint(String.format("%s-aiplatform.googleapis.com:443", googleProjectLocation))
+                .project(googleProjectId)
+                .location(googleProjectLocation)
+                .modelName("text-embedding-004") // Or another available embedding model like textembedding-gecko
+                // ADC handles authentication automatically
                 .build();
     }
 
     @Bean
     public ChatLanguageModel chatLanguageModel() {
-        return OpenAiChatModel.builder()
-                .apiKey(openAIApiKey)
-                .modelName("gpt-5-nano")
-                .temperature(1.0)
+        return VertexAiGeminiChatModel.builder()
+                .project(googleProjectId)
+                .location(googleProjectLocation)
+                .modelName("gemini-2.5-flash") // Or another available Gemini model
+                .temperature(0.7f)
+                .maxOutputTokens(1024)
+                .topP(0.95f)
+                .topK(40)
                 .build();
     }
 
     @Bean
     public EmbeddingStore<TextSegment> embeddingStore() {
-
         return QdrantEmbeddingStore.builder()
                 .collectionName(qdrantCollectionName) // Or your preferred name
                 .host(qdrantCloudHost)

@@ -6,6 +6,7 @@ import com.turihub.backend.dtos.pojos.chatbot.ChatbotResponseDTO;
 import com.turihub.backend.services.chatbot.ChatbotService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,9 +32,11 @@ public class ChatbotController{
             result.setSuccess(true);
         }catch(Exception e){
             result.setSuccess(false);
-            result.setErrorMessage("Error al procesar la solicitud");
+            result.setErrorMessage("Error al procesar la solicitud: " + e.getMessage());
         }
         return result;
     }
+
+
 
 }
