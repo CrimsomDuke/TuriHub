@@ -10,6 +10,7 @@ import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.rag.content.retriever.EmbeddingStoreContentRetriever;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.inmemory.InMemoryEmbeddingStore;
+import dev.langchain4j.store.embedding.qdrant.QdrantEmbeddingStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,6 +20,15 @@ public class LanguageModelConfiguration {
 
     @Value("${openai.api.key}")
     private String openAIApiKey;
+
+    @Value("${qdrant.cloud.host}")
+    private String qdrantCloudHost;
+
+    @Value("${qdrant.cloud.api.key}")
+    private String qdrantCloudApiKey;
+
+    @Value("${qdrant.cloud.collection.name}")
+    private String qdrantCollectionName;
 
     @Bean
     public EmbeddingModel embeddingModel(){
@@ -39,7 +49,13 @@ public class LanguageModelConfiguration {
 
     @Bean
     public EmbeddingStore<TextSegment> embeddingStore() {
-        return new InMemoryEmbeddingStore<>();
+        return QdrantEmbeddingStore.builder()
+                .collectionName(qdrantCollectionName) // Or your preferred name
+                .host(qdrantCloudHost)
+                .port(6334)        // Default gRPC port for Qdrant
+                .useTls(true)      // Required for cloud connections
+                .apiKey(qdrantCloudApiKey)
+                .build();
     }
 
     @Bean

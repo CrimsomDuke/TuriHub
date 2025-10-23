@@ -12,13 +12,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.nio.file.Paths;
 import java.util.List;
 
-@Component
-public class DataIngestor implements CommandLineRunner {
+@Service
+public class DataIngestor {
 
     @Autowired
     private EmbeddingStore<TextSegment> embeddingStore;
@@ -29,8 +30,7 @@ public class DataIngestor implements CommandLineRunner {
     @Value("${context.files.dir}")
     private String contextDir;
 
-    @Override
-    public void run(String... args) throws Exception {
+    public void ingestData() throws Exception {
         System.out.println("Starting Data Ingestor...");
         File documentsDir = Paths.get(contextDir).toFile();
         if(!documentsDir.exists()){
