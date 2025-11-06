@@ -16,7 +16,7 @@ public class Ciudad {
 
     @Getter
     @Setter
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String nombre;
 
     @Getter
