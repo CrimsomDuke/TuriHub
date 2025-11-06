@@ -45,7 +45,7 @@ public class Payment {
 
     @Getter
     @Setter
-    @Column(name = "user_id", nullable = false)
+    @Column(name = "user_id", nullable = true)
     private Long userId;
 
     @ManyToOne
@@ -66,7 +66,7 @@ public class Payment {
 
     @Getter
     @Setter
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(name = "created_at", nullable = true, updatable = false)
     private LocalDateTime createdAt;
 
     @Getter

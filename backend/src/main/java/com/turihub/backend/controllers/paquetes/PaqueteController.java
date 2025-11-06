@@ -112,13 +112,13 @@ public class PaqueteController {
         return result;
     }
 
-    @PostMapping("/participantes/add-group")
+    @PostMapping("/{paqueteId}/participantes/add-group")
     @Operation(summary = "Agregar lista de participantes a un paquete",
             description = "Permite agregar múltiples participantes a un paquete turístico en una sola solicitud.")
-    public StandardResult<List<PaqueteParticipantesDTO>> addParticipantesToPaquete(@RequestBody List<PaqueteParticipantesCreateDTO> participantesDTO){
+    public StandardResult<List<PaqueteParticipantesDTO>> addParticipantesToPaquete(Long paqueteId, @RequestBody List<PaqueteParticipantesCreateDTO> participantesDTO){
         StandardResult<List<PaqueteParticipantesDTO>> result = new StandardResult<>();
         try{
-            List<PaqueteParticipante> participantes = paqueteParticipanteService.createParticipantes(participantesDTO);
+            List<PaqueteParticipante> participantes = paqueteParticipanteService.createParticipantes(paqueteId, participantesDTO);
 
             List<PaqueteParticipantesDTO> participantesDTOList = participantes.stream()
                     .map(PaqueteParticipantesDTO::fromModel)

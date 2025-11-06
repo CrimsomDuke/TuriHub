@@ -11,18 +11,18 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class PaqueteParticipantesCreateDTO {
     @NotEmpty
-    public String nombreParticipante;
+    private String nombreParticipante;
     @NotEmpty
-    public String ciParticipante;
+    private String ciParticipante;
 
-    public Long paqueteId;
-    public Long encargadoGrupoId;
+    @NotNull
+    private Long encargadoGrupoId;
 
-    public static com.turihub.backend.models.paquetes.PaqueteParticipante toModel(PaqueteParticipantesCreateDTO dto) {
+    public static com.turihub.backend.models.paquetes.PaqueteParticipante toModel(Long paqueteId, PaqueteParticipantesCreateDTO dto) {
         com.turihub.backend.models.paquetes.PaqueteParticipante participante = new com.turihub.backend.models.paquetes.PaqueteParticipante();
         participante.setNombreParticipante(dto.nombreParticipante);
         participante.setCiParticipante(dto.ciParticipante);
-        participante.setPaqueteId(dto.paqueteId);
+        participante.setPaqueteId(paqueteId);
         participante.setEncargadoGrupoId(dto.encargadoGrupoId);
         return participante;
     }

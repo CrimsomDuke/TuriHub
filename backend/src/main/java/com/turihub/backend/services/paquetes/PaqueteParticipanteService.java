@@ -26,11 +26,11 @@ public class PaqueteParticipanteService {
         this.userService = userService;
     }
 
-    public List<PaqueteParticipante> createParticipantes(List<PaqueteParticipantesCreateDTO> participantesDTO) {
+    public List<PaqueteParticipante> createParticipantes(Long paqueteId, List<PaqueteParticipantesCreateDTO> participantesDTO) {
 
-        Paquete paquete = paqueteService.getPaqueteById(participantesDTO.get(0).paqueteId);
+        Paquete paquete = paqueteService.getPaqueteById(paqueteId);
         if(paquete == null) {
-            throw new IllegalArgumentException("Paquete con ID " + participantesDTO.get(0).paqueteId + " no existe.");
+            throw new IllegalArgumentException("Paquete con ID " + paquete+ " no existe.");
         }
 
         int existingParticipantes = paqueteParticipanteRepository.countByPaqueteId(paquete.getId());
@@ -40,13 +40,13 @@ public class PaqueteParticipanteService {
             throw new IllegalArgumentException("El numero de participantes excede el limite, total actual: " + existingParticipantes + "/" + paquete.getLimitePersonas());
         }
 
-        User encargadoGrupo = userService.getUserById(participantesDTO.get(0).encargadoGrupoId);
+        User encargadoGrupo = userService.getUserById(participantesDTO.get(0).getEncargadoGrupoId());
         if(encargadoGrupo == null) {
-            throw new IllegalArgumentException("Encargado de grupo con ID " + participantesDTO.get(0).encargadoGrupoId + " no existe.");
+            throw new IllegalArgumentException("Encargado de grupo con ID " + participantesDTO.get(0).getEncargadoGrupoId() + " no existe.");
         }
 
         List<PaqueteParticipante> participantes = participantesDTO.stream()
-                .map(PaqueteParticipantesCreateDTO::toModel)
+                .map(p -> PaqueteParticipantesCreateDTO.toModel(paqueteId, p))
                 .toList();
 
         for (PaqueteParticipante p : participantes) {

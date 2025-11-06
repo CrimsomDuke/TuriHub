@@ -18,7 +18,7 @@ public class CorsConfiguration {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**") // Apply to all paths
-                        .allowedOrigins("http://localhost:5000", "http://localhost:5173") // Specify allowed origins
+                        .allowedOrigins("http://localhost:5000", "http://localhost:5173", "http://127.0.0.1:5500") // Specify allowed origins
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // Specify allowed HTTP methods
                         .allowedHeaders("*") // Allow all headers
                         .allowCredentials(true) // Allow sending of credentials (e.g., cookies, authorization headers)
