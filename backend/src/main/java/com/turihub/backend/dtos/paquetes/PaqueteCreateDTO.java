@@ -43,18 +43,13 @@ public class PaqueteCreateDTO {
 
     @NotNull(message = "La localización no puede estar vacía")
     private Long localizacionId;
-    
+
     @NotNull(message = "El tipo de turismo no puede estar vacío")
     @NotBlank(message = "El tipo de turismo no puede estar vacío")
     private String tipoTurismoNombre;
-    
-    @NotNull(message = "El estado no puede estar vacío")
-    private String monedaCodigo;
 
     @NotNull(message = "El guía no puede estar vacío")
     private Long guiaId;
 
-    @NotNull(message = "El estado no puede estar vacío")
-    private String estadoNombre;
     private MultipartFile[] imagenes;
 }

@@ -88,23 +88,21 @@ public class PaqueteService {
 
         // Setear manualmente los campos FK y las entidades relacionadas
         paquete.setLocalizacionId(dto.getLocalizacionId());
-        Localizacion localizacion = localizacionRepository.findById(dto.getLocalizacionId()).orElse(null);
+        Localizacion localizacion = localizacionRepository.findById(dto.getLocalizacionId()).orElseThrow();
         paquete.setLocalizacion(localizacion);
 
         paquete.setTipoTurismoNombre(dto.getTipoTurismoNombre());
-        TipoTurismo tipoTurismo = tipoTurismoRepository.findById(dto.getTipoTurismoNombre()).orElse(null);
+        TipoTurismo tipoTurismo = tipoTurismoRepository.findById(dto.getTipoTurismoNombre()).orElse(getDefaultTipoTurismo());
         paquete.setTipoTurismo(tipoTurismo);
 
-        paquete.setMonedaCodigo(dto.getMonedaCodigo());
-        Moneda moneda = monedaRepository.findById(dto.getMonedaCodigo()).orElse(null);
+        Moneda moneda = getDefaultMoneda();
         paquete.setMoneda(moneda);
 
         paquete.setGuiaId(dto.getGuiaId());
-        Guia guia = guiaRepository.findById(dto.getGuiaId()).orElse(null);
+        Guia guia = guiaRepository.findById(dto.getGuiaId()).orElseThrow();
         paquete.setGuia(guia);
 
-        paquete.setEstadoNombre(dto.getEstadoNombre());
-        EstadoPaquete estado = estadoPaqueteRepository.findById(dto.getEstadoNombre()).orElse(null);
+        EstadoPaquete estado = getDefaultEstadoPaquete();
         paquete.setEstado(estado);
 
         // Guardar paquete primero (para obtener ID)
@@ -112,5 +110,17 @@ public class PaqueteService {
         // Guardar imágenes
         paqueteFotoService.saveFotos(savedPaquete, dto.getImagenes());
         return savedPaquete;
+    }
+
+    private Moneda getDefaultMoneda(){
+        return monedaRepository.findById("USD").orElse(null);
+    }
+
+    private TipoTurismo getDefaultTipoTurismo(){
+        return tipoTurismoRepository.findById("Aventura").orElse(null);
+    }
+
+    private EstadoPaquete getDefaultEstadoPaquete(){
+        return estadoPaqueteRepository.findById("ACTIVO").orElse(null);
     }
 }
