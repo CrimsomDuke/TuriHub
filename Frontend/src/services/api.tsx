@@ -17,14 +17,5 @@ api.interceptors.request.use(
     (error) => Promise.reject(error)
 );
 
-export const getCurrentUser = async () => {
-    try {
-        const response = await api.get('/api/users/me'); // Endpoint para obtener usuario actual
-        return response.data;
-    } catch (error) {
-        console.error('Error obteniendo usuario:', error);
-        throw error;
-    }
-};
 
 export default api;

@@ -1,7 +1,10 @@
 import React, { useState } from "react";
 import { Form, Button, Alert, Row, Col } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
+import { AxiosError } from "axios";
 import "../../styles/GuiaForm/guiaForm.css";
+import { createGuia } from "../../services/guia";
+import { getMe} from "../../services/user";
 
 // Lista de códigos de países más comunes
 const countryCodes = [
@@ -71,6 +74,8 @@ export default function GuideForm() {
     setError(null);
     setSuccess(null);
 
+    const userId = await getMe()
+
     const validationError = validate();
     if (validationError) {
       setError(validationError);
@@ -85,6 +90,7 @@ export default function GuideForm() {
       )}${phoneNumber}`;
 
       const form = new FormData();
+      form.append("userId", userId.id);
       form.append("descripcion", descripcion);
       form.append("linkContacto", whatsappLink);
       if (fotosCarnet) {
@@ -93,25 +99,11 @@ export default function GuideForm() {
         );
       }
 
-      const token =
-        "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJwcnVlYmEwMDEiLCJpYXQiOjE3NjI2NjE0MjcsImV4cCI6MTc2MjY2MVc4N30.2ZyqC8ny11YGZNHQQV7sg8NpvypsUXvmqf5RJfkk-_s";
-      const res = await fetch("/api/guias", {
-        method: "POST",
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-        body: form,
-      });
+      const result = await createGuia(form);
 
-      const json = await res.json().catch(() => null);
-
-      if (!res.ok) {
-        const msg =
-          (json && (json.errorMessage || json.error || json.message)) ||
-          `Error ${res.status}: ${res.statusText}`;
-        throw new Error(String(msg));
-      }
-
-      if (json && json.success === false) {
-        throw new Error(json.errorMessage || "No se pudo crear el guía.");
+      // Verificar respuesta del backend
+      if (result && result.success === false) {
+        throw new Error(result.errorMessage || "No se pudo crear el guía.");
       }
 
       setSuccess("Guía creado correctamente.");
@@ -120,9 +112,21 @@ export default function GuideForm() {
       }, 900);
     } catch (err: unknown) {
       console.error(err);
-      setError(
-        err instanceof Error ? err.message : "Ocurrió un error inesperado."
-      );
+
+      // Manejo de errores mejorado
+      let errorMessage = "Ocurrió un error inesperado.";
+
+      if (err instanceof Error) {
+        errorMessage = err.message;
+      } else if (err instanceof AxiosError) {
+        errorMessage =
+          err.response?.data?.errorMessage ||
+          err.response?.data?.message ||
+          err.message ||
+          errorMessage;
+      }
+
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -202,7 +206,6 @@ export default function GuideForm() {
                   />
                 </Col>
               </Row>
-
             </Form.Group>
 
             <Form.Group className="mb-3" controlId="fotosCarnet">
