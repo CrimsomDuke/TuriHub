@@ -1,5 +1,6 @@
 // ...existing code...
 import { Navbar, Nav } from "react-bootstrap";
+import { Link } from "react-router-dom";
 import logo from "../assets/Logo_de_TuriHub_copy.png";
 import CircularGallery from "../components/CircularGallery";
 import React, { useState } from "react";
@@ -9,7 +10,8 @@ export default function Register() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
-  const [userName, setUserName] = useState("");
+  // renombrado a 'username' para coincidir con convenciones backend
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
 
@@ -19,53 +21,46 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setLoading(true);
-    setError(null);
+  event.preventDefault();
+  setLoading(true);
+  setError(null);
 
-    // TODO: Implementar validaciones más robustas en el cliente
-    // - email con formato válido
-    // - password >= 8 caracteres
-    // - username sin espacios, 4-20 caracteres
+  try {
+    const res = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        firstName,
+        lastName,
+        email,
+        username,
+        password,
+        phoneNumber,
+      }),
+    });
 
-    try {
-      const response = await fetch("/api/auth/register", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          firstName,
-          lastName,
-          email,
-          userName,
-          password,
-          phoneNumber,
-        }),
-      });
+    const text = await res.text();
+    let data: any;
+    try { data = JSON.parse(text); } catch { data = text; }
 
-      const data = await response.json();
-
-      // Si la respuesta no es OK (status no es 2xx), leemos el error del backend.
-      if (!response.ok) {
-        throw new Error(
-          data.error || "No se pudo completar el registro. Inténtalo de nuevo."
-        );
-      }
-
-      // Éxito: Redirigir al login
-      alert("¡Registro exitoso! Ahora puedes iniciar sesión.");
-      navigate("/login");
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("Ocurrió un error inesperado.");
-      }
-    } finally {
-      setLoading(false);
+    if (!res.ok) {
+      console.error("Register failed:", res.status, data);
+      const serverMsg =
+        (data && (data.errorMessage || data.error)) ||
+        (typeof data === "string" ? data : JSON.stringify(data)) ||
+        `HTTP ${res.status}`;
+      throw new Error(serverMsg);
     }
-  };
+
+    console.log("Registro exitoso:", data);
+    navigate("/login");
+  } catch (err) {
+    if (err instanceof Error) setError(err.message);
+    else setError("Ocurrió un error inesperado.");
+  } finally {
+    setLoading(false);
+  }
+};
   return (
     <>
       <div className="main-container">
@@ -79,8 +74,8 @@ export default function Register() {
               />
             </Navbar.Brand>
             <Nav className="">
-              <Nav.Link href="#register" className="register-link">
-                Registrarse
+              <Nav.Link as={Link} to="/login" className="register-link">
+                Iniciar sesión
               </Nav.Link>
             </Nav>
           </Navbar>
@@ -128,8 +123,8 @@ export default function Register() {
                   type="text"
                   className="form-control"
                   id="userName"
-                  value={userName}
-                  onChange={(e) => setUserName(e.target.value)}
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
                   placeholder="Nombre de Usuario"
                   required
                   disabled={loading}

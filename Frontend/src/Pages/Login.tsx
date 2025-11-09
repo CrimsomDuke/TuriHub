@@ -1,13 +1,16 @@
 import "../styles/login.css";
 import logo from "../assets/Logo_de_TuriHub_copy.png";
 import { Navbar, Nav } from "react-bootstrap";
-// import { Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 import CircularGallery from "../components/CircularGallery";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 
 export default function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const navigate = useNavigate()
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -26,19 +29,21 @@ export default function Login() {
       });
 
       const data = await response.json();
-
-      if (!response.ok) {
-        // El backend devuelve un JSON con una propiedad "error"
+  // manejar StandardResponse { success, errorMessage, data }
+      if (!response.ok || data?.success === false) {
+        console.error("Login error response:", data);
         throw new Error(
-          data.error ||
-            "Credenciales incorrectas. Por favor, inténtalo de nuevo."
+          data?.errorMessage || data?.error || "Credenciales incorrectas. Por favor, inténtalo de nuevo."
         );
       }
-
-      // Éxito: Imprimir el token en la consola
-      console.log("Login exitoso. Token:", data.token);
-      // Aquí podrías guardar el token y redirigir al usuario
-      // Por ejemplo: localStorage.setItem('token', data.token); navigate('/dashboard');
+ // token puede venir en data.token o data.data.token según implementación
+      const token = data?.token || data?.data?.token;
+      console.log("Login exitoso. Token:", token);
+       if (token) localStorage.setItem("token", token);
+       navigate("/home");
+      // guardar token y redirigir según tu flujo:
+      // localStorage.setItem('token', token);
+      // navigate('/dashboard');
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
@@ -63,7 +68,7 @@ export default function Login() {
               />
             </Navbar.Brand>
             <Nav className="">
-              <Nav.Link href="#register" className="register-link">Registrarse</Nav.Link>
+              <Nav.Link as={Link} to="/register" className="register-link">Registrarse</Nav.Link>
             </Nav>
           </Navbar>
         </header>
