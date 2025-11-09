@@ -1,6 +1,7 @@
 package com.turihub.backend.dtos.paquetes;
 
 
+import jakarta.annotation.Nullable;
 import lombok.Data;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -51,5 +52,6 @@ public class PaqueteCreateDTO {
     @NotNull(message = "El guía no puede estar vacío")
     private Long guiaId;
 
+    @Nullable
     private MultipartFile[] imagenes;
 }

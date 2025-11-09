@@ -1,5 +1,7 @@
 package com.turihub.backend.controllers.paquetes;
 
+import com.turihub.backend.dtos.paquetes.PaqueteAdvancedSearchDTO;
+import com.turihub.backend.dtos.paquetes.PaqueteDTO;
 import com.turihub.backend.dtos.paquetes.paquete_participantes.PaqueteParticipantesCreateDTO;
 import com.turihub.backend.dtos.paquetes.paquete_participantes.PaqueteParticipantesDTO;
 import com.turihub.backend.dtos.pojos.PagedResponse;
@@ -60,6 +62,7 @@ public class PaqueteController {
         } catch (Exception ex) {
             result.setSuccess(false);
             result.setErrorMessage(ex.getMessage());
+            System.out.println(ex.getLocalizedMessage());
             return ResponseEntity.badRequest().body(result);
         }
     }
@@ -81,6 +84,33 @@ public class PaqueteController {
             result.setPageSize(pageSize);
             result.setTotalElements(totalItems);
             result.setTotalPages((int) Math.ceil((double) totalItems / pageSize));
+            result.setSuccess(true);
+        }catch (Exception ex){
+            result.setSuccess(false);
+            result.setErrorMessage(ex.getMessage());
+        }
+
+        return result;
+    }
+
+    @GetMapping("/advanced-search")
+    public PagedResponse<Paquete> advancedSearchPaquetes(
+            // Spring automáticamente crea este objeto desde los query params
+            @ModelAttribute @Valid PaqueteAdvancedSearchDTO advancedSearchDTO,
+            @RequestParam(value = "estado", defaultValue = "ACTIVO") String estado
+    ){
+        PagedResponse<Paquete> result = new PagedResponse<>();
+        try{
+            if (estado == null || estado.isEmpty()) {
+                estado = "ACTIVO"; // Valor por defecto si no se proporciona estado
+            }
+            Long totalItems = paqueteService.countPaquetesAdvancedSearch(advancedSearchDTO, estado);
+
+            result.setContent(paqueteService.getPaquetesAdvancedSearch(advancedSearchDTO, estado));
+            result.setPageNumber(advancedSearchDTO.getPage());
+            result.setPageSize(advancedSearchDTO.getPageSize());
+            result.setTotalElements(totalItems);
+            result.setTotalPages((int) Math.ceil((double) totalItems / advancedSearchDTO.getPageSize()));
             result.setSuccess(true);
         }catch (Exception ex){
             result.setSuccess(false);
@@ -112,9 +142,9 @@ public class PaqueteController {
         return result;
     }
 
-    @PostMapping("/{paqueteId}/participantes/add-group")
-    @Operation(summary = "Agregar lista de participantes a un paquete",
-            description = "Permite agregar múltiples participantes a un paquete turístico en una sola solicitud.")
+    @PostMapping("/testing-only/{paqueteId}/participantes/add-group")
+    @Operation(summary = "TESTEAR Agregar lista de participantes a un paquete",
+            description = "SOLO PARA PROPOSITOS DE PRUEBAS: Permite agregar múltiples participantes a un paquete turístico en una sola solicitud.")
     public StandardResult<List<PaqueteParticipantesDTO>> addParticipantesToPaquete(Long paqueteId, @RequestBody List<PaqueteParticipantesCreateDTO> participantesDTO){
         StandardResult<List<PaqueteParticipantesDTO>> result = new StandardResult<>();
         try{

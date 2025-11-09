@@ -66,4 +66,8 @@ public class UserService {
         return user;
     }
 
+    public User getByUsername(String username){
+        return userRepository.findByUsername(username);
+    }
+
 }
