@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { AxiosError } from "axios";
 import "../../styles/GuiaForm/guiaForm.css";
 import { createGuia } from "../../services/guia";
-import { getMe} from "../../services/user";
+import { getMe } from "../../services/user";
 
 // Lista de códigos de países más comunes
 const countryCodes = [
@@ -30,7 +30,8 @@ export default function GuideForm() {
   const [descripcion, setDescripcion] = useState("");
   const [countryCode, setCountryCode] = useState("+57");
   const [phoneNumber, setPhoneNumber] = useState("");
-  const [fotosCarnet, setFotosCarnet] = useState<FileList | null>(null);
+  const [fotoAnverso, setFotoAnverso] = useState<File | null>(null);
+  const [fotoReverso, setFotoReverso] = useState<File | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -44,29 +45,39 @@ export default function GuideForm() {
     if (!/^\d{7,15}$/.test(phoneNumber.trim()))
       return "El número de teléfono debe contener entre 7 y 15 dígitos.";
 
-    if (!fotosCarnet || fotosCarnet.length === 0) {
-      return "Adjunta las fotos del carnet.";
-    }
-
-    if (fotosCarnet.length !== 2) {
-      return `Debes adjuntar exactamente 2 fotos del carnet. Actualmente tienes ${fotosCarnet.length}.`;
-    }
+    if (!fotoAnverso) return "Adjunta la foto del anverso del carnet.";
+    if (!fotoReverso) return "Adjunta la foto del reverso del carnet.";
 
     return null;
   };
 
-  const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
+  const handleAnversoFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setFotoAnverso(file);
+    setError(null);
+  };
 
-    // Validar que solo se seleccionen 2 archivos
-    if (files && files.length > 2) {
-      setError("Solo puedes seleccionar máximo 2 archivos.");
-      e.target.value = ""; // Limpiar la selección
-      return;
+  const handleReversoFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0] || null;
+    setFotoReverso(file);
+    setError(null);
+  };
+
+  const getUserData = async (): Promise<string> => {
+    try {
+      console.log("🔍 Obteniendo datos del usuario...");
+      const userData = await getMe();
+      
+      const userId = userData.id.toString();
+      console.log("ID de usuario obtenido:", userId);
+      
+      return userId;
+    } catch (error) {
+      console.error("Error obteniendo datos del usuario:", error);
+      throw new Error(
+        "No se pudo obtener la información del usuario. Por favor, inicia sesión nuevamente."
+      );
     }
-
-    setFotosCarnet(files);
-    setError(null); // Limpiar errores previos
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -74,7 +85,7 @@ export default function GuideForm() {
     setError(null);
     setSuccess(null);
 
-    const userId = await getMe()
+    
 
     const validationError = validate();
     if (validationError) {
@@ -84,20 +95,22 @@ export default function GuideForm() {
 
     setLoading(true);
     try {
+      // Obtener datos del usuario
+      const userId = await getUserData();
+
       const whatsappLink = `https://wa.me/${countryCode.replace(
         "+",
         ""
       )}${phoneNumber}`;
 
       const form = new FormData();
-      form.append("userId", userId.id);
+      form.append("userId", userId);
       form.append("descripcion", descripcion);
       form.append("linkContacto", whatsappLink);
-      if (fotosCarnet) {
-        Array.from(fotosCarnet).forEach((file) =>
-          form.append("fotosCarnet", file)
-        );
-      }
+
+      // Agregar las dos imágenes
+      if (fotoAnverso) form.append("fotosCarnet", fotoAnverso);
+      if (fotoReverso) form.append("fotosCarnet", fotoReverso);
 
       const result = await createGuia(form);
 
@@ -208,30 +221,35 @@ export default function GuideForm() {
               </Row>
             </Form.Group>
 
-            <Form.Group className="mb-3" controlId="fotosCarnet">
-              <Form.Label>Fotos del carnet (exactamente 2)</Form.Label>
+            <Form.Group className="mb-3">
+              <Form.Label>Foto del Anverso del Carnet</Form.Label>
               <div className="file-field">
                 <Form.Control
                   type="file"
                   accept="image/*"
-                  multiple
-                  onChange={handleFiles}
+                  onChange={handleAnversoFile}
                   disabled={loading}
                 />
-                <Form.Text className="text-muted file-hint">
-                  Adjunta exactamente 2 fotos: anverso y reverso del carnet
-                  (JPG/PNG). Máx. 5MB c/u.
-                </Form.Text>
+                {fotoAnverso && (
+                  <div className="file-preview">
+                    ✅ {fotoAnverso.name} ({(fotoAnverso.size / 1024 / 1024).toFixed(2)} MB)
+                  </div>
+                )}
+              </div>
+            </Form.Group>
 
-                {/* Mostrar archivos seleccionados */}
-                {fotosCarnet && fotosCarnet.length > 0 && (
-                  <div className="selected-files">
-                    {Array.from(fotosCarnet).map((file, index) => (
-                      <div key={index} className="file-item">
-                        📷 {file.name} ({(file.size / 1024 / 1024).toFixed(2)}{" "}
-                        MB)
-                      </div>
-                    ))}
+            <Form.Group className="mb-3">
+              <Form.Label>Foto del Reverso del Carnet</Form.Label>
+              <div className="file-field">
+                <Form.Control
+                  type="file"
+                  accept="image/*"
+                  onChange={handleReversoFile}
+                  disabled={loading}
+                />
+                {fotoReverso && (
+                  <div className="file-preview">
+                    ✅ {fotoReverso.name} ({(fotoReverso.size / 1024 / 1024).toFixed(2)} MB)
                   </div>
                 )}
               </div>
