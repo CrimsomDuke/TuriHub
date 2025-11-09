@@ -5,7 +5,6 @@ import "../styles/home.css";
 import "../styles/package-card.css";
 
 
-
 type Paquete = any;
 
 export default function Home() {
@@ -22,28 +21,8 @@ export default function Home() {
       );
       const data = await res.json();
       const content = data?.content ?? [];
-      
-      // Traer primera foto para cada paquete (concurrente)
-      const packagesWithPhotos = await Promise.all(
-        content.map(async (p: any) => {
-          const id = p.id ?? p.paqueteId;
-          if (!id) return { ...p, imageUrl: null };
-          try {
-            const fotosRes = await fetch(`/api/paquetes/${id}/fotos`);
-            const fotosJson = await fotosRes.json();
-            const fotos = fotosJson?.content ?? [];
-            const first = fotos[0];
-            // el backend expone PaqueteFoto.imagePath
-            const imagePath = first?.imagePath ?? first?.url ?? null;
-            // si imagePath es relativo, asegúrate que sea accesible (puede necesitar prefijo)
-            return { ...p, imageUrl: imagePath ?? null };
-          } catch (err) {
-            return { ...p, imageUrl: null };
-          }
-        })
-      );
-      // PagedResponse: { content: [...], ... }
-      setPackages(data?.content ?? []);
+
+      setPackages(content);
     } catch (e) {
       console.error("Error fetching paquetes", e);
       setPackages([]);
