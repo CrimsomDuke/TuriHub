@@ -1,7 +1,9 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import Login from './Pages/Login';
-import Register from './Pages/Register';
-import Home from './Pages/Home';
+import Login from './pages/Login';
+import Register from './pages/Register';
+import Home from './pages/Home';
+
+import GuideForm from './pages/Forms/GuiaForm';
 
 import './App.css';
 
@@ -12,7 +14,10 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/home" element={<Home />} />
-        
+
+        {/* Forms */}
+        <Route path="/guiaform" element={<GuideForm />} />
+
         <Route path="/" element={<Navigate to="/login" />} />
       </Routes>
     </Router>

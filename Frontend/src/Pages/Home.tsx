@@ -1,11 +1,20 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import PackageCard from "../components/PackageCard";
 import "../styles/home.css";
 import "../styles/package-card.css";
 
 
-type Paquete = any;
+
+type Paquete = {
+  id?: string | number;
+  paqueteId?: string | number;
+  title?: string;
+  description?: string;
+  images?: { url?: string }[];
+  // allow other properties from the API but avoid `any`
+  [key: string]: unknown;
+};
 
 export default function Home() {
   const [query, setQuery] = useState("");
@@ -13,7 +22,7 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [pageSize] = useState(12);
 
-  async function fetchPackages(q = "") {
+  const fetchPackages = useCallback(async (q = "") => {
     setLoading(true);
     try {
       const res = await fetch(
@@ -21,7 +30,10 @@ export default function Home() {
       );
       const data = await res.json();
       const content = data?.content ?? [];
+      
+      // Traer primera foto para cada paquete (concurrente)
 
+      // PagedResponse: { content: [...], ... }
       setPackages(content);
     } catch (e) {
       console.error("Error fetching paquetes", e);
@@ -29,17 +41,17 @@ export default function Home() {
     } finally {
       setLoading(false);
     }
-  }
+  }, [pageSize]);
 
   useEffect(() => {
     fetchPackages();
-  }, []);
+  }, [fetchPackages]);
 
   // simple debounce
   useEffect(() => {
     const t = setTimeout(() => fetchPackages(query), 350);
     return () => clearTimeout(t);
-  }, [query]);
+  }, [fetchPackages, query]);
 
   return (
     <div className="home-page">

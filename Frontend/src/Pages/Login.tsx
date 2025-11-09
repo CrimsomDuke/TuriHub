@@ -1,6 +1,6 @@
 import "../styles/login.css";
 import logo from "../assets/Logo_de_TuriHub_copy.png";
-import { Navbar, Nav } from "react-bootstrap";
+import { Navbar, Nav, Alert } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import CircularGallery from "../components/CircularGallery";
 import { useState } from "react";
@@ -78,7 +78,13 @@ export default function Login() {
             <CircularGallery />
           </div>
           <div className="form-login-container">
+            
             <div className="container">
+              {error && (
+                <Alert variant="danger" className="mb-3" role="alert">
+                  {error}
+                </Alert>
+              )}
               <div className="heading">Log In</div>
               <form action="" className="form" onSubmit={handleSubmit}>
                 <input
