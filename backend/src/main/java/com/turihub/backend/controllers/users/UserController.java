@@ -2,6 +2,7 @@ package com.turihub.backend.controllers.users;
 
 import com.turihub.backend.dtos.auth.LoginDTO;
 import com.turihub.backend.dtos.auth.RegisterDTO;
+import com.turihub.backend.dtos.pojos.StandardResult;
 import com.turihub.backend.dtos.pojos.TokenAuth;
 import com.turihub.backend.dtos.users.UserDTO;
 import com.turihub.backend.models.users.User;
@@ -68,6 +69,23 @@ public class UserController {
             ex.printStackTrace();
             Map<String, String> errorResponse = Map.of("error", ex.getMessage());
             return ResponseEntity.badRequest().body(errorResponse);
+        }
+    }
+
+    @Operation(summary = "Obtiene la informacion del usuario actual", description = "Retorna la informacion del usuario autenticado")
+    @GetMapping("/me")
+    public ResponseEntity<StandardResult<UserDTO>> getCurrentUser(@RequestHeader("Authorization") String authorizationHeader) {
+        try {
+            String token = authorizationHeader.replace("Bearer ", "");
+            String username = jwtService.extractUsername(token);
+            User user = userService.getByUsername(username);
+            UserDTO userDTO = modelMapper.map(user, UserDTO.class);
+            StandardResult<UserDTO> result = new StandardResult<>(true, "Usuario obtenido exitosamente", userDTO);
+            return ResponseEntity.ok(result);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            StandardResult<UserDTO> result = new StandardResult<>(false, "Error al obtener el usuario: " + ex.getMessage(), null);
+            return ResponseEntity.badRequest().body(result);
         }
     }
 }
