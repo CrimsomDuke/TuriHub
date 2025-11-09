@@ -2,8 +2,11 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Login from './Pages/Login';
 import Register from './Pages/Register';
 import Home from './Pages/Home';
+import PackageDetails from './Pages/PackageDetail';
+import Footer from './components/Footer';
 
 import './App.css';
+
 
 function App() {
   return (
@@ -12,9 +15,10 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/home" element={<Home />} />
-        
+        <Route path="/paquete/:id" element={<PackageDetails />} />
         <Route path="/" element={<Navigate to="/login" />} />
       </Routes>
+      <Footer />
     </Router>
   );
 }

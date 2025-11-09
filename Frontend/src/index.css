@@ -24,11 +24,19 @@ a:hover {
 
 body {
   margin: 0;
-  display: flex;
-  place-items: center;
+  /* Use normal document flow so page can scroll with the mouse wheel */
+  display: block;
   min-width: 320px;
   min-height: 100vh;
 }
+
+/* Debug / fallback: forzar scroll del documento si alguna regla lo está bloqueando.
+   Esta regla es temporal y se puede eliminar una vez identifiquemos la causa real. */
+html, body, #root {
+  overflow: auto !important;
+  height: auto !important;
+}
+html { scroll-behavior: smooth; }
 
 h1 {
   font-size: 3.2em;
