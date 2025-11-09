@@ -112,9 +112,9 @@ public class PaqueteController {
         return result;
     }
 
-    @PostMapping("/{paqueteId}/participantes/add-group")
-    @Operation(summary = "Agregar lista de participantes a un paquete",
-            description = "Permite agregar múltiples participantes a un paquete turístico en una sola solicitud.")
+    @PostMapping("/testing-only/{paqueteId}/participantes/add-group")
+    @Operation(summary = "TESTEAR Agregar lista de participantes a un paquete",
+            description = "SOLO PARA PROPOSITOS DE PRUEBAS: Permite agregar múltiples participantes a un paquete turístico en una sola solicitud.")
     public StandardResult<List<PaqueteParticipantesDTO>> addParticipantesToPaquete(Long paqueteId, @RequestBody List<PaqueteParticipantesCreateDTO> participantesDTO){
         StandardResult<List<PaqueteParticipantesDTO>> result = new StandardResult<>();
         try{

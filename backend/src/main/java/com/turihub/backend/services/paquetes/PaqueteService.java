@@ -112,6 +112,8 @@ public class PaqueteService {
         return savedPaquete;
     }
 
+
+
     private Moneda getDefaultMoneda(){
         return monedaRepository.findById("USD").orElse(null);
     }
