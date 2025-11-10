@@ -1,5 +1,6 @@
 package com.turihub.backend.services.paquetes;
 
+import com.turihub.backend.dtos.paquetes.PaqueteAdvancedSearchDTO;
 import com.turihub.backend.dtos.paquetes.paquete_participantes.PaqueteParticipantesDTO;
 import com.turihub.backend.dtos.pojos.SearchQuery;
 import com.turihub.backend.models.paquetes.Paquete;
@@ -25,6 +26,8 @@ import org.modelmapper.ModelMapper;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 @Service
@@ -88,7 +91,10 @@ public class PaqueteService {
 
         // Setear manualmente los campos FK y las entidades relacionadas
         paquete.setLocalizacionId(dto.getLocalizacionId());
-        Localizacion localizacion = localizacionRepository.findById(dto.getLocalizacionId()).orElseThrow();
+        Localizacion localizacion = localizacionRepository.findById(dto.getLocalizacionId()).orElse(null);
+        if(localizacion == null){
+            throw new Exception("Localización no encontrada con ID: " + dto.getLocalizacionId());
+        }
         paquete.setLocalizacion(localizacion);
 
         paquete.setTipoTurismoNombre(dto.getTipoTurismoNombre());
@@ -99,17 +105,77 @@ public class PaqueteService {
         paquete.setMoneda(moneda);
 
         paquete.setGuiaId(dto.getGuiaId());
-        Guia guia = guiaRepository.findById(dto.getGuiaId()).orElseThrow();
+        Guia guia = guiaRepository.findById(dto.getGuiaId()).orElse(null);
+        if(guia == null){
+            throw new Exception("Guía no encontrado con ID: " + dto.getGuiaId());
+        }
         paquete.setGuia(guia);
 
         EstadoPaquete estado = getDefaultEstadoPaquete();
+        paquete.setEstadoNombre(estado.getNombre());
+        if(estado == null){
+            throw new Exception("Estado de paquete por defecto no encontrado.");
+        }
         paquete.setEstado(estado);
 
         // Guardar paquete primero (para obtener ID)
         Paquete savedPaquete = paqueteRepository.save(paquete);
         // Guardar imágenes
-        paqueteFotoService.saveFotos(savedPaquete, dto.getImagenes());
+        if(dto.getImagenes() != null && dto.getImagenes().length > 0){
+            paqueteFotoService.saveFotos(savedPaquete, dto.getImagenes());
+        }
         return savedPaquete;
+    }
+
+    public List<Paquete> getPaquetesAdvancedSearch(PaqueteAdvancedSearchDTO dto, String estado) {
+        String titulo = (dto.getTitulo() != null && !dto.getTitulo().isEmpty()) ? dto.getTitulo() : null;
+        String descripcion = (dto.getDescripcion() != null && !dto.getDescripcion().isEmpty()) ? dto.getDescripcion() : null;
+        String referencia = (dto.getReferencia() != null && !dto.getReferencia().isEmpty()) ? dto.getReferencia() : null;
+
+        Float precioMinimo = dto.getPrecioMinimo();
+        Float precioMaximo = dto.getPrecioMaximo();
+        Integer limitePersonasMinimo = dto.getLimitePersonasMinimo();
+        Integer limitePersonasMaximo = dto.getLimitePersonasMaximo();
+        Long localizacionId = dto.getLocalizacionId();
+
+        Pageable pageable = PageRequest.of(dto.getPage(), dto.getPageSize());
+        return paqueteRepository.advancedSearch(
+            titulo,
+            descripcion,
+            referencia,
+            precioMinimo,
+            precioMaximo,
+            limitePersonasMinimo,
+            limitePersonasMaximo,
+            localizacionId,
+            estado,
+            pageable
+        );
+    }
+
+    public long countPaquetesAdvancedSearch(PaqueteAdvancedSearchDTO dto, String estado) {
+        if(estado == null || estado.isEmpty()) {
+            estado = "ACTIVO"; // Valor por defecto si no se proporciona
+        }
+        String titulo = (dto.getTitulo() != null && !dto.getTitulo().isEmpty()) ? dto.getTitulo() : null;
+        String descripcion = (dto.getDescripcion() != null && !dto.getDescripcion().isEmpty()) ? dto.getDescripcion() : null;
+        String referencia = (dto.getReferencia() != null && !dto.getReferencia().isEmpty()) ? dto.getReferencia() : null;
+        Float precioMinimo = dto.getPrecioMinimo();
+        Float precioMaximo = dto.getPrecioMaximo();
+        Integer limitePersonasMinimo = dto.getLimitePersonasMinimo();
+        Integer limitePersonasMaximo = dto.getLimitePersonasMaximo();
+        Long localizacionId = dto.getLocalizacionId();
+        return paqueteRepository.countAdvancedSearch(
+            titulo,
+            descripcion,
+            referencia,
+            precioMinimo,
+            precioMaximo,
+            limitePersonasMinimo,
+            limitePersonasMaximo,
+            localizacionId,
+            estado
+        );
     }
 
     private Moneda getDefaultMoneda(){
