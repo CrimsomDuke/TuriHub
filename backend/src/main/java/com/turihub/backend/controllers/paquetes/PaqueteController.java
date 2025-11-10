@@ -262,11 +262,15 @@ public class PaqueteController {
     private void validatePaqueteCreateDTO(PaqueteCreateDTO dto) throws Exception {
 
         if(dto.getTitulo() == null || dto.getTitulo().length() < 10 || dto.getTitulo().length() > 300) {
-            throw new IllegalArgumentException("El titulo debe tener al menos 10 caracteres.");
+            throw new IllegalArgumentException("El título debe tener entre 10 y 300 caracteres.");
         }
 
         if(dto.getDescripcion() == null || dto.getDescripcion().length() < 100 || dto.getDescripcion().length() > 3000) {
-            throw new IllegalArgumentException("La descripción debe tener al menos 100 caracteres.");
+            throw new IllegalArgumentException("La descripción debe tener  entre 100 y 3000 caracteres.");
+        }
+
+        if(dto.getReferencia() == null || dto.getReferencia().length() < 50 || dto.getReferencia().length() > 1000) {
+            throw new IllegalArgumentException("La referencia debe tener entre 50 y 1000 caracteres.");
         }
 
         if(dto.getFechaInicio() == null || dto.getFechaFin() == null) {
