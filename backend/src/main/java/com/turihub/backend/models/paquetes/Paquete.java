@@ -36,7 +36,7 @@ public class Paquete {
     @Getter
     @Setter
     @Column(nullable = true)
-    @Size(min = 100, max = 1000)
+    @Size(min = 50, max = 1000)
     private String referencia;
 
     @Getter

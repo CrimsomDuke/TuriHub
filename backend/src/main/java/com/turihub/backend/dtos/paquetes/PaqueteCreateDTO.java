@@ -53,5 +53,5 @@ public class PaqueteCreateDTO {
     private Long guiaId;
 
     @Nullable
-    private MultipartFile[] imagenes;
+    private MultipartFile[] imagenes = null;
 }

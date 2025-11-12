@@ -55,6 +55,7 @@ public class PaqueteController {
     public ResponseEntity<StandardResult<Paquete>> createPaquete(@Valid @ModelAttribute PaqueteCreateDTO paqueteCreateDTO) {
         StandardResult<Paquete> result = new StandardResult<>();
         try {
+            validatePaqueteCreateDTO(paqueteCreateDTO);
             Paquete paquete = paqueteService.createPaqueteWithFotos(paqueteCreateDTO);
             result.setData(paquete);
             result.setSuccess(true);
@@ -256,6 +257,28 @@ public class PaqueteController {
             result.setErrorMessage(ex.getMessage());
         }
         return result;
+    }
+
+    private void validatePaqueteCreateDTO(PaqueteCreateDTO dto) throws Exception {
+
+        if(dto.getTitulo() == null || dto.getTitulo().length() < 10 || dto.getTitulo().length() > 300) {
+            throw new IllegalArgumentException("El título debe tener entre 10 y 300 caracteres.");
+        }
+
+        if(dto.getDescripcion() == null || dto.getDescripcion().length() < 100 || dto.getDescripcion().length() > 3000) {
+            throw new IllegalArgumentException("La descripción debe tener  entre 100 y 3000 caracteres.");
+        }
+
+        if(dto.getReferencia() == null || dto.getReferencia().length() < 50 || dto.getReferencia().length() > 1000) {
+            throw new IllegalArgumentException("La referencia debe tener entre 50 y 1000 caracteres.");
+        }
+
+        if(dto.getFechaInicio() == null || dto.getFechaFin() == null) {
+            throw new IllegalArgumentException("Las fechas de inicio y fin no pueden ser nulas.");
+        }
+        if (dto.getFechaFin().isBefore(dto.getFechaInicio())) {
+            throw new IllegalArgumentException("La fecha de fin no puede ser anterior a la fecha de inicio.");
+        }
     }
 
 }
