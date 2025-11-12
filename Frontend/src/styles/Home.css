@@ -132,3 +132,22 @@ body { background: linear-gradient(180deg,#f8fafc 0%,var(--bg) 100%); font-famil
   .hero { flex-direction: column; align-items: flex-start; }
   .down-btn { align-self:flex-end; }
 }
+
+/* Advanced filters panel */
+.advanced-filters {
+  background:#fff;
+  border:1px solid #e5e7eb;
+  border-radius:12px;
+  padding:16px;
+  margin:12px auto 0;
+  max-width:1100px;
+  box-shadow:0 2px 6px rgba(0,0,0,.05);
+}
+.advanced-filters h3 { margin:0 0 12px; font-size:1rem; font-weight:600; }
+.filters-grid { display:grid; gap:8px; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); margin-bottom:12px; }
+.filters-grid input { padding:8px 10px; border:1px solid #d1d5db; border-radius:8px; font-size:.85rem; }
+.filters-grid input:focus { outline:2px solid #2563eb33; border-color:#2563eb; }
+.filters-actions { display:flex; gap:12px; justify-content:flex-end; }
+.filters-actions button { padding:8px 14px; border:none; border-radius:8px; cursor:pointer; font-size:.85rem; background:#2563eb; color:#fff; }
+.filters-actions button:last-child { background:#6b7280; }
+.filters-actions button:disabled { opacity:.5; cursor:not-allowed; }
