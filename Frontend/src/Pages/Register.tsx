@@ -40,13 +40,23 @@ export default function Register() {
     });
 
     const text = await res.text();
-    let data: any;
+    let data: unknown;
     try { data = JSON.parse(text); } catch { data = text; }
+
+    const getStringProp = (obj: unknown, ...keys: string[]): string | undefined => {
+      if (obj && typeof obj === "object") {
+        for (const k of keys) {
+          const val = (obj as Record<string, unknown>)[k];
+          if (typeof val === "string") return val;
+        }
+      }
+      return undefined;
+    };
 
     if (!res.ok) {
       console.error("Register failed:", res.status, data);
       const serverMsg =
-        (data && (data.errorMessage || data.error)) ||
+        getStringProp(data, "errorMessage", "error") ||
         (typeof data === "string" ? data : JSON.stringify(data)) ||
         `HTTP ${res.status}`;
       throw new Error(serverMsg);
