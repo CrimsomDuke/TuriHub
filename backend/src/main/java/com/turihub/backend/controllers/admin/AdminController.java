@@ -31,7 +31,6 @@ public class AdminController {
     public StandardResult<String> ingestData(@RequestParam("code") String code){
         StandardResult<String> result = new StandardResult<>();
         try{
-            System.out.println("Admin code provided: " + adminCode);
             if(!adminCode.equals(code)){
                 throw new Exception("Unauthorized: Invalid admin code.");
             }

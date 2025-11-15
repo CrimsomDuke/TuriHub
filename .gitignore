@@ -2,6 +2,9 @@
 # Backend (Spring Boot / Java)
 # ===========================
 
+
+**/**.env
+
 **.env
 
 # Maven
@@ -51,6 +54,7 @@ hs_err_pid*
 /Frontend/.nuxt/
 
 # Local env files
+/Frontend/**.env
 /Frontend/.env
 /Frontend/.env.local
 /Frontend/.env.development

@@ -1,9 +1,6 @@
 package com.turihub.backend.components;
 
 import dev.langchain4j.data.document.Document;
-import dev.langchain4j.data.document.loader.FileSystemDocumentLoader;
-import dev.langchain4j.data.document.parser.TextDocumentParser;
-import dev.langchain4j.data.document.splitter.DocumentSplitters;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingStore;
@@ -15,7 +12,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
+import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -32,24 +31,45 @@ public class DataIngestor {
 
     public void ingestData() throws Exception {
         System.out.println("Starting Data Ingestor...");
+
         File documentsDir = Paths.get(contextDir).toFile();
-        if(!documentsDir.exists()){
-            System.out.println("Context directory does not exist: " + contextDir);
+        if (!documentsDir.exists() || !documentsDir.isDirectory()) {
+            System.out.println("Context directory does not exist or is not a directory: " + contextDir);
             return;
         }
 
-        List<Document> documents = FileSystemDocumentLoader.loadDocuments(
-                documentsDir.getAbsolutePath(),
-                new TextDocumentParser()
-        ).subList(0, 1);
+        File[] files = documentsDir.listFiles((f) -> f.isFile() && f.getName().endsWith(".md"));
+        if (files == null || files.length == 0) {
+            System.out.println("No text files found in: " + contextDir);
+            return;
+        }
 
+        List<Document> documents = new ArrayList<>();
+
+        int chunkSize = 300; // characters per segment
+        for (File file : files) {
+            String content = Files.readString(file.toPath());
+
+            // split file into chunks manually
+            for (int i = 0; i < content.length(); i += chunkSize) {
+                int end = Math.min(content.length(), i + chunkSize);
+                String chunk = content.substring(i, end);
+
+                Document doc = Document.from(chunk);
+
+                documents.add(doc);
+            }
+        }
+
+        // Ingest all documents into the embedding store
         EmbeddingStoreIngestor ingestor = EmbeddingStoreIngestor.builder()
-                .documentSplitter(DocumentSplitters.recursive(300, 0))
                 .embeddingModel(embeddingModel)
                 .embeddingStore(embeddingStore)
                 .build();
 
         ingestor.ingest(documents);
-        System.out.println("Finished Data Ingestor...");
+
+        System.out.println("Finished Data Ingestor. Ingested " + documents.size() + " document segments.");
+
     }
 }
