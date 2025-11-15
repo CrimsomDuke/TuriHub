@@ -1,0 +1,39 @@
+version: '3.8'
+
+# This loads the file for substitution
+env_file:
+  - ./backend/.env
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "5000:5000"
+    
+    # This injects the file into the container
+    env_file:
+      - ./backend/.env
+      
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/turihub-db
+      - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
+      - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - media_storage:/app/media
+    depends_on:
+      - db
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=turihub-db
+      - POSTGRES_USER=${DB_USERNAME}
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+volumes:
+  postgres_data:
+  media_storage:
