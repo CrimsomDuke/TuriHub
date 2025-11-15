@@ -7,12 +7,13 @@ services:
       - "5000:5000"
     
     # This injects the file into the container
-    env_file: "./backend/backend.env"
+    env_file: "./.env"
       
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/turihub-db
       - SPRING_DATASOURCE_USERNAME=${DB_USERNAME}
       - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD}
+      - MEDIA_PATH=/app/media
     volumes:
       - media_storage:/app/media
     depends_on:
