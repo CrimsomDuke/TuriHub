@@ -1,8 +1,4 @@
-version: '3.8'
-
-# This loads the file for substitution
-env_file:
-  - ./backend/.env
+version: '3.9'
 
 services:
   backend:
@@ -11,8 +7,7 @@ services:
       - "5000:5000"
     
     # This injects the file into the container
-    env_file:
-      - ./backend/.env
+    env_file: "./backend/backend.env"
       
     environment:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/turihub-db
