@@ -5,10 +5,11 @@ import dev.langchain4j.data.document.Document;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.chat.ChatLanguageModel;
 import dev.langchain4j.model.embedding.EmbeddingModel;
+import dev.langchain4j.model.googleai.GoogleAiEmbeddingModel;
+import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
+import dev.langchain4j.rag.RetrievalAugmentor;
 import dev.langchain4j.rag.content.retriever.ContentRetriever;
 import dev.langchain4j.rag.content.retriever.EmbeddingStoreContentRetriever;
-import dev.langchain4j.model.vertexai.VertexAiGeminiChatModel;
-import dev.langchain4j.model.vertexai.VertexAiEmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import dev.langchain4j.store.embedding.qdrant.QdrantEmbeddingStore;
 import org.springframework.beans.factory.annotation.Value;
@@ -33,27 +34,25 @@ public class LanguageModelConfiguration {
     @Value("${qdrant.cloud.collection.name}")
     private String qdrantCollectionName;
 
+    @Value("${google.api.key}")
+    private String googleApiKey;
+
     @Bean
     public EmbeddingModel embeddingModel(){
-        return VertexAiEmbeddingModel.builder()
-                .publisher("google")
-                .endpoint(String.format("%s-aiplatform.googleapis.com:443", googleProjectLocation))
-                .project(googleProjectId)
-                .location(googleProjectLocation)
+        return GoogleAiEmbeddingModel.builder()
+                .apiKey(googleApiKey)
                 .modelName("text-embedding-004") // Or another available embedding model like textembedding-gecko
-                // ADC handles authentication automatically
                 .build();
     }
 
     @Bean
     public ChatLanguageModel chatLanguageModel() {
-        return VertexAiGeminiChatModel.builder()
-                .project(googleProjectId)
-                .location(googleProjectLocation)
+        return GoogleAiGeminiChatModel.builder()
+                .apiKey(googleApiKey)
                 .modelName("gemini-2.5-flash") // Or another available Gemini model
-                .temperature(0.7f)
+                .temperature(1.0)
                 .maxOutputTokens(1024)
-                .topP(0.95f)
+                .topP(0.92)
                 .topK(40)
                 .build();
     }
@@ -74,7 +73,7 @@ public class LanguageModelConfiguration {
         return EmbeddingStoreContentRetriever.builder()
                 .embeddingStore(embeddingStore)
                 .embeddingModel(embeddingModel)
-                .maxResults(2)
+                .maxResults(5)
                 .build();
     }
 
