@@ -7,6 +7,7 @@ import "../components/Chatbot"
 import type { Paquete } from "../types/Paquete";
 import Chatbot from "../components/Chatbot";
 
+
 export default function Home() {
   const [query, setQuery] = useState("");
   const [packages, setPackages] = useState<Paquete[]>([]);
@@ -17,7 +18,7 @@ export default function Home() {
   const fetchAbort = useRef<AbortController | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
-  const [advLoading, setAdvLoading] = useState(false);
+  const [_advLoading, setAdvLoading] = useState(false);
   const [filters, setFilters] = useState({
     titulo: "",
     descripcion: "",
@@ -30,6 +31,7 @@ export default function Home() {
   });
   const [localizaciones, setLocalizaciones] = useState<Array<import("../types/Paquete").LocalizacionDTO>>([]);
   const navigate = useNavigate();
+  
 
   function filenameFromPath(p?: string) {
     if (!p) return null;
@@ -112,24 +114,25 @@ export default function Home() {
 
     useEffect(() => { fetchPackages(); }, []);
 
-    // Cargar localizaciones para mostrar como opciones en el filtro (si el backend lo expone)
+    
+
+    // Cargar localizaciones desde el backend para el combobox
     useEffect(() => {
       let mounted = true;
       (async () => {
-        const tryUrls = ["/api/localizaciones/all", "/api/localizaciones", "/api/locations"];
-        for (const url of tryUrls) {
-          try {
-            const res = await fetch(url);
-            if (!res.ok) continue;
-            const json = await res.json();
-            const list = json?.content ?? json ?? [];
-            if (Array.isArray(list) && mounted) {
-              setLocalizaciones(list);
-              break;
-            }
-          } catch (e) {
-            
+        try {
+          const token = localStorage.getItem("token");
+          // Cargar todas las localizaciones disponibles (sin filtro de búsqueda)
+          const res = await fetch("/api/localizaciones/search?search=&page=0&pageSize=100", {
+            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+          });
+          if (!res.ok) return;
+          const json = await res.json();
+          if (json?.success && Array.isArray(json.content) && mounted) {
+            setLocalizaciones(json.content);
           }
+        } catch (e) {
+          console.error("Error cargando localizaciones", e);
         }
       })();
       return () => { mounted = false; };
@@ -261,8 +264,8 @@ export default function Home() {
               <button
                 className="menu-item"
                 onClick={() => {
-                  // aún sin funcionalidad, solo cierra el menú por ahora
                   setMenuOpen(false);
+                  navigate("/guia/form");
                 }}
               >
                 Convertirse en guía
@@ -308,16 +311,14 @@ export default function Home() {
             </div>
             <div>
               <label>Localización</label>
-              {localizaciones && localizaciones.length > 0 ? (
-                <select name="localizacionId" value={filters.localizacionId} onChange={handleFilterChange}>
-                  <option value="">-- cualquier --</option>
-                  {localizaciones.map((l: any) => (
-                    <option key={l.id} value={l.id}>{l.nombre ?? l.name ?? l.descripcion ?? l.id}</option>
-                  ))}
-                </select>
-              ) : (
-                <input name="localizacionId" value={filters.localizacionId} onChange={handleFilterChange} placeholder="ID localización" />
-              )}
+              <select name="localizacionId" value={filters.localizacionId} onChange={handleFilterChange}>
+                <option value="">-- Todas las localizaciones --</option>
+                {localizaciones.map((loc: any) => (
+                  <option key={loc.id} value={loc.id}>
+                    {loc.nombre || `Localización ${loc.id}`}
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
           <div className="filters-actions">

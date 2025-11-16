@@ -5,8 +5,7 @@ import Home from './Pages/Home';
 import PackageDetails from './Pages/PackageDetail';
 import Footer from './components/Footer';
 import GuiaForm from './Pages/Forms/GuiaForm';
-
-
+import ProtectedRoute from './components/ProtectedRoute';
 
 import './App.css';
 
@@ -17,9 +16,30 @@ function App() {
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/home" element={<Home />} />
-        <Route path="/paquete/:id" element={<PackageDetails />} />
-        <Route path="/guia/form" element={<GuiaForm />} />
+        <Route 
+          path="/home" 
+          element={
+            <ProtectedRoute>
+              <Home />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/paquete/:id" 
+          element={
+            <ProtectedRoute>
+              <PackageDetails />
+            </ProtectedRoute>
+          } 
+        />
+        <Route 
+          path="/guia/form" 
+          element={
+            <ProtectedRoute>
+              <GuiaForm />
+            </ProtectedRoute>
+          } 
+        />
         <Route path="/" element={<Navigate to="/login" />} />
       </Routes>
       <Footer />

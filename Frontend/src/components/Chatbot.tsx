@@ -11,6 +11,8 @@ export default function Chatbot() {
         { id: "welcome", sender: "bot", content: "Hola — soy el asistente de TuriHub. ¿En qué puedo ayudarte?" }
     ]);
     const scrollRef = useRef<HTMLDivElement | null>(null);
+    const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+    const openBtnRef = useRef<HTMLButtonElement | null>(null);
 
     useEffect(() => {
         scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -60,14 +62,21 @@ export default function Chatbot() {
     }
 
     return (
-        <div className={`home-chatbot ${open ? "open" : "closed"}`} aria-hidden={!open}>
-            <div className="chatbot-window" role="dialog" aria-label="Chatbot TuriHub" aria-modal="false">
+        <div className={`home-chatbot ${open ? "open" : "closed"}`}>
+            <div className="chatbot-window" role="dialog" aria-label="Chatbot TuriHub" aria-modal="false" aria-hidden={!open}>
                 <div className="chatbot-header">
                     <div className="chatbot-title">Asistente TuriHub</div>
                     <div className="chatbot-actions">
                         <button
                             className="chatbot-btn"
-                            onClick={() => setOpen(false)}
+                            ref={closeBtnRef}
+                            onClick={() => {
+                                // remove focus from the close button before hiding the dialog
+                                try { closeBtnRef.current?.blur(); } catch (e) {}
+                                setOpen(false);
+                                // after state update, move focus to the open button
+                                setTimeout(() => { try { openBtnRef.current?.focus(); } catch (e) {} }, 0);
+                            }}
                             aria-label="Cerrar chat"
                             title="Cerrar"
                         >
@@ -95,7 +104,12 @@ export default function Chatbot() {
             {/* Icono flotante: siempre renderizado, su visibilidad se gestiona por CSS para animación */}
             <button
                 className="chatbot-open-btn"
-                onClick={() => setOpen(true)}
+                ref={openBtnRef}
+                onClick={() => {
+                    setOpen(true);
+                    // focus the input after opening (give time for render)
+                    setTimeout(() => { try { scrollRef.current?.querySelector('input')?.focus(); } catch (e) {} }, 50);
+                }}
                 aria-label="Abrir chatbot"
                 title="Abrir asistente"
                 aria-expanded={open}
