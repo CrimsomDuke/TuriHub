@@ -7,6 +7,7 @@ import com.turihub.backend.dtos.paquetes.paquete_participantes.PaqueteParticipan
 import com.turihub.backend.dtos.pojos.PagedResponse;
 import com.turihub.backend.dtos.pojos.SearchQuery;
 import com.turihub.backend.dtos.pojos.StandardResult;
+import com.turihub.backend.globals.GlobalValues;
 import com.turihub.backend.models.media.PaqueteFoto;
 import com.turihub.backend.models.paquetes.Paquete;
 import com.turihub.backend.models.paquetes.PaqueteParticipante;
@@ -69,18 +70,20 @@ public class PaqueteController {
     }
 
     @GetMapping("/search")
-    public PagedResponse<Paquete> searchPaquetes(
+    public PagedResponse<PaqueteDTO> searchPaquetes(
             @RequestParam("search") String searchTerm,
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "pageSize", defaultValue = "10") int pageSize)
     {
 
-        PagedResponse<Paquete> result = new PagedResponse<Paquete>();
+        PagedResponse<PaqueteDTO> result = new PagedResponse<PaqueteDTO>();
         try{
             SearchQuery searchQuery = new SearchQuery(searchTerm, page, pageSize);
             int totalItems = paqueteService.countPaquetesBySearch(searchTerm);
 
-            result.setContent(paqueteService.getPaquetesBySearch(searchQuery));
+            List<PaqueteDTO> paquetes = paqueteService.getPaquetesBySearch(searchQuery)
+                    .stream().map(m -> PaqueteDTO.fromModel(m)).toList();
+            result.setContent(paquetes);
             result.setPageNumber(page);
             result.setPageSize(pageSize);
             result.setTotalElements(totalItems);
@@ -95,19 +98,22 @@ public class PaqueteController {
     }
 
     @GetMapping("/advanced-search")
-    public PagedResponse<Paquete> advancedSearchPaquetes(
+    public PagedResponse<PaqueteDTO> advancedSearchPaquetes(
             // Spring automáticamente crea este objeto desde los query params
             @ModelAttribute @Valid PaqueteAdvancedSearchDTO advancedSearchDTO,
             @RequestParam(value = "estado", defaultValue = "ACTIVO") String estado
     ){
-        PagedResponse<Paquete> result = new PagedResponse<>();
+        PagedResponse<PaqueteDTO> result = new PagedResponse<>();
         try{
             if (estado == null || estado.isEmpty()) {
                 estado = "ACTIVO"; // Valor por defecto si no se proporciona estado
             }
+            if(advancedSearchDTO.getPageSize() == 0) advancedSearchDTO.setPageSize(20);
             Long totalItems = paqueteService.countPaquetesAdvancedSearch(advancedSearchDTO, estado);
 
-            result.setContent(paqueteService.getPaquetesAdvancedSearch(advancedSearchDTO, estado));
+            List<PaqueteDTO> paquetes = paqueteService.getPaquetesAdvancedSearch(advancedSearchDTO, estado)
+                            .stream().map(m -> PaqueteDTO.fromModel(m)).toList();
+            result.setContent(paquetes);
             result.setPageNumber(advancedSearchDTO.getPage());
             result.setPageSize(advancedSearchDTO.getPageSize());
             result.setTotalElements(totalItems);
@@ -255,6 +261,31 @@ public class PaqueteController {
         } catch (Exception ex) {
             result.setSuccess(false);
             result.setErrorMessage(ex.getMessage());
+        }
+        return result;
+    }
+
+    @GetMapping("/guia/{guiaId}")
+    public PagedResponse<PaqueteDTO> getPaquetesByGuiaId(Long guiaId,
+            @RequestParam(value = "pageSize", defaultValue = "20") int pageSize,
+            @RequestParam(value = "page", defaultValue = "0") int page
+    ){
+        PagedResponse<PaqueteDTO> result = new PagedResponse<>();
+        try{
+            if(pageSize == 0) pageSize = GlobalValues.DEFAULT_PAGE_SIZE;
+
+            long totalItems = paqueteService.countPaquetesByGuiaId(guiaId);
+            List<PaqueteDTO> paquetes = paqueteService.getPaquetesByGuiaId(guiaId, page, pageSize)
+                    .stream().map(m -> PaqueteDTO.fromModel(m)).toList();
+
+            result.setContent(paquetes);
+            result.setPageNumber(page);
+            result.setPageSize(pageSize);
+            result.setTotalElements(totalItems);
+            result.setSuccess(true);
+        }catch(Exception ex){
+            result.setSuccess(false);
+            result.setErrorMessage("Error en la busqueda por guia id: " + ex.getMessage());
         }
         return result;
     }
