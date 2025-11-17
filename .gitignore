@@ -47,6 +47,8 @@ hs_err_pid*
 /Frontend/.pnp
 /Frontend/.pnp.js
 
+/Frontend/public/turihub_media/
+
 # Build outputs
 /Frontend/build/
 /Frontend/dist/

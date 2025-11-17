@@ -45,12 +45,12 @@ public class GuiaUserReviewService {
     public GuiaUserReview createGuiaUserReview(GuiaUserReviewCreateUpdateDTO guiaUserReviewDTO) {
 
         Guia theGuia = guiaService.getGuiaByUserId(guiaUserReviewDTO.getGuiaId());
-        if(theGuia == null) {
+        if (theGuia == null) {
             throw new IllegalArgumentException("El guía no existe");
         }
 
         User theUser = userService.getUserById(guiaUserReviewDTO.getUserId());
-        if(theUser == null) {
+        if (theUser == null) {
             throw new IllegalArgumentException("El usuario no existe");
         }
 
