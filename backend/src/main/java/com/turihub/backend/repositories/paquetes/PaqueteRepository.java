@@ -77,4 +77,15 @@ public interface PaqueteRepository extends JpaRepository<Paquete, Long> {
         @Param("estado") String estado
     );
 
+    @Query("""
+        SELECT p FROM Paquete p
+        WHERE p.guiaId = :guiaId
+    """)
+    List<Paquete> findByGuiaId(Long guiaId, Pageable pageable);
+
+    @Query("""
+        SELECT COUNT(p) FROM Paquete p
+        WHERE p.guiaId = :guiaId
+    """)
+    long countByGuiaId(Long guiaId);
 }
