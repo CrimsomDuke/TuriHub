@@ -2,13 +2,11 @@ package com.turihub.backend.controllers.admin;
 
 import com.turihub.backend.components.DataIngestor;
 import com.turihub.backend.dtos.pojos.StandardResult;
+import com.turihub.backend.interfaces.services.IStorageService;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.io.Console;
 
@@ -25,6 +23,9 @@ public class AdminController {
     public AdminController(DataIngestor dataIngestor) {
         this.dataIngestor = dataIngestor;
     }
+
+    @Autowired
+    public IStorageService storageService;
 
     @PostMapping("/ingest-data")
     @Operation(summary = "Ingest data into the system (Admin only)")
@@ -43,5 +44,25 @@ public class AdminController {
         }
         return result;
     }
+
+    @GetMapping("/extract-filename")
+    @Operation(summary = "Extract public filename from a given URL (Admin only)")
+    public StandardResult<String> extractFilename(@RequestParam("code") String code,
+                                                  @RequestParam("url") String url){
+        StandardResult<String> result = new StandardResult<>();
+        try{
+            if(!adminCode.equals(code)) {
+                throw new Exception("Unauthorized: Invalid admin code.");
+            }
+            String filename = storageService.getPublicFilenameFromUrl(url);
+            result.setSuccess(true);
+            result.setData(filename);
+        }catch (Exception ex){
+            result.setSuccess(false);
+            result.setErrorMessage("Filename extraction failed: " + ex.getMessage());
+        }
+        return result;
+    }
+
 
 }

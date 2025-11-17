@@ -61,15 +61,15 @@ public class PaqueteService {
         return paqueteRepository.findById(paqueteId).orElse(null);
     }
 
-    public List<Paquete> getPaquetesBySearch(SearchQuery searchQuery) {
+    public List<Paquete> getPaquetesBySearch(SearchQuery searchQuery, String estado) {
         String searchTerm = "%" + searchQuery.searchTerm + "%";
         Pageable pageable = PageRequest.of(searchQuery.page, searchQuery.pageSize);
-        return paqueteRepository.findBySearch(searchTerm, pageable);
+        return paqueteRepository.findBySearch(searchTerm, estado, pageable);
     }
 
-    public int countPaquetesBySearch(String searchTerm) {
+    public int countPaquetesBySearch(String searchTerm, String estado) {
         String search = "%" + searchTerm + "%";
-        return (int) paqueteRepository.countBySearch(search);
+        return (int) paqueteRepository.countBySearch(search, estado);
     }
 
     /**
