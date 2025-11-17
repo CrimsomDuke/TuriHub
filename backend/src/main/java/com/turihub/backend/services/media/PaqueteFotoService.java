@@ -1,5 +1,6 @@
 package com.turihub.backend.services.media;
 
+import com.turihub.backend.globals.GlobalValues;
 import com.turihub.backend.models.media.PaqueteFoto;
 import com.turihub.backend.models.paquetes.Paquete;
 import com.turihub.backend.repositories.media.PaqueteFotoRepository;
@@ -26,10 +27,10 @@ public class PaqueteFotoService {
         List<PaqueteFoto> fotos = new ArrayList<>();
         if (imagenes != null) {
             for (MultipartFile imagen : imagenes) {
-                String path = fileService.saveFile(imagen);
+                String filename = GlobalValues.MEDIA_FOLDER_PREFIX + fileService.saveFile(imagen);
                 PaqueteFoto foto = new PaqueteFoto();
                 foto.setPaquete(paquete);
-                foto.setImagePath(path);
+                foto.setImagePath(filename);
                 fotos.add(paqueteFotoRepository.save(foto));
             }
         }

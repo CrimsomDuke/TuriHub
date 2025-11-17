@@ -16,6 +16,9 @@ public class FileService {
     @Value("${media.path}")
     private String mediaPath;
 
+    /**
+     * RETURNS THE SAVED FILENAME
+     * */
     public String saveFile(MultipartFile file) throws IOException {
         String extension = getExtension(file.getOriginalFilename());
         String filename = UUID.randomUUID().toString() + (extension != null ? "." + extension : "");
@@ -25,7 +28,7 @@ public class FileService {
         }
         Path filePath = dirPath.resolve(filename);
         file.transferTo(filePath.toFile());
-        return filePath.toString();
+        return filename;
     }
 
     public boolean deleteFile(String filePath) {

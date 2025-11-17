@@ -1,5 +1,6 @@
 package com.turihub.backend.services.media;
 
+import com.turihub.backend.globals.GlobalValues;
 import com.turihub.backend.models.media.GuiaFotoCarnet;
 import com.turihub.backend.models.users.Guia;
 import com.turihub.backend.repositories.media.GuiaFotoCarnetRepository;
@@ -26,13 +27,13 @@ public class GuiaFotoCarnetService {
             throw new IllegalArgumentException("Se requieren exactamente dos archivos: anverso y reverso.");
         }
 
-        String fotoAnversoPath = fileService.saveFile(files[0]);
-        String fotoReversoPath = fileService.saveFile(files[1]);
+        String fotoAnversoFilename = fileService.saveFile(files[0]);
+        String fotoReversoFilename = fileService.saveFile(files[1]);
 
         GuiaFotoCarnet guiaFotoCarnet = new GuiaFotoCarnet();
         guiaFotoCarnet.setGuia(guia);
-        guiaFotoCarnet.setFotoAnversoPath(fotoAnversoPath);
-        guiaFotoCarnet.setFotoReversoPath(fotoReversoPath);
+        guiaFotoCarnet.setFotoAnversoPath(GlobalValues.MEDIA_FOLDER_PREFIX + fotoAnversoFilename);
+        guiaFotoCarnet.setFotoReversoPath(GlobalValues.MEDIA_FOLDER_PREFIX + fotoReversoFilename);
 
         return guiaFotoCarnetRepository.save(guiaFotoCarnet);
     }
