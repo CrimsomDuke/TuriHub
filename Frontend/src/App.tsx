@@ -6,6 +6,8 @@ import PackageDetails from './Pages/PackageDetail';
 import Footer from './components/Footer';
 import GuiaForm from './Pages/Forms/GuiaForm';
 import ProtectedRoute from './components/ProtectedRoute';
+import HomeGuia from './Pages/Guia/HomeGuia';
+import CreateFormPaquete from './Pages/Forms/CreatePaqueteForm';  
 
 import './App.css';
 
@@ -40,6 +42,22 @@ function App() {
               <GuiaForm />
             </ProtectedRoute>
           } 
+        />
+        <Route
+        path="/guia/home"
+        element={
+          <ProtectedRoute>
+            <HomeGuia/>
+          </ProtectedRoute>
+        }
+        />
+        <Route
+          path="/guia/paquete"
+          element={
+            <ProtectedRoute>
+              <CreateFormPaquete />
+            </ProtectedRoute>
+          }
         />
         <Route path="/" element={<Navigate to="/login" />} />
       </Routes>

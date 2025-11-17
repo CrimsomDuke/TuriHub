@@ -263,17 +263,14 @@ async function checkGuia() {
     console.log("Usuario actual ID:", userId);
     const guiaData = await getGuiaByUserId(userId);
 
-    // Verificar tanto success como errorMessage
     if (guiaData && guiaData.success === true && !guiaData.errorMessage && guiaData.data) {
-      console.log("Bienvenido al home guía", guiaData);
-      // Usuario SÍ es guía, se queda en home
+      navigate("/guia/home");
     } else {
       console.log("Usuario no registrado como guía, redirigiendo...");
       navigate("/guia/form");
     }
   } catch (error) {
     console.error("Error verificando guía:", error);
-    // Si hay error de red, redirigir
     navigate("/guia/form");
   }
 }
