@@ -17,5 +17,10 @@ public class PagedResponse<T> {
     private boolean last;
     private boolean isSuccess;
     private String errorMessage = "";
+
+    public int getTotalPages() {
+        if(pageSize == 0) return 0;
+        return (int) Math.ceil((double) totalElements / pageSize);
+    }
 }
 

@@ -131,7 +131,6 @@ public class PaqueteService {
         String titulo = (dto.getTitulo() != null && !dto.getTitulo().isEmpty()) ? dto.getTitulo() : null;
         String descripcion = (dto.getDescripcion() != null && !dto.getDescripcion().isEmpty()) ? dto.getDescripcion() : null;
         String referencia = (dto.getReferencia() != null && !dto.getReferencia().isEmpty()) ? dto.getReferencia() : null;
-
         Float precioMinimo = dto.getPrecioMinimo();
         Float precioMaximo = dto.getPrecioMaximo();
         Integer limitePersonasMinimo = dto.getLimitePersonasMinimo();
@@ -176,6 +175,15 @@ public class PaqueteService {
             localizacionId,
             estado
         );
+    }
+
+    public List<Paquete> getPaquetesByGuiaId(Long guiaId, int page, int pageSize) {
+        Pageable pageable = PageRequest.of(page, pageSize);
+        return paqueteRepository.findByGuiaId(guiaId, pageable);
+    }
+
+    public long countPaquetesByGuiaId(Long guiaId) {
+        return paqueteRepository.countByGuiaId(guiaId);
     }
 
     private Moneda getDefaultMoneda(){

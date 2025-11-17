@@ -11,6 +11,8 @@ public class GuiaUserReviewDTO {
     private Long id;
     private Long guiaId;
     private Long userId;
+    private String username;
+    private String guiaName;
     private String comentario;
     private String fechaCreacion;
 
@@ -19,6 +21,8 @@ public class GuiaUserReviewDTO {
             review.getId(),
             review.getGuiaId(),
             review.getUserId(),
+            review.getUser().getUsername(),
+            (review.getGuia().getUser().getFirstName() + " " + review.getGuia().getUser().getLastName()),
             review.getComentario(),
             review.getFechaCreacion().toString()
         );
