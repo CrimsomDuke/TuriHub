@@ -2,14 +2,13 @@
 # Stage 1: The Builder (Compiles the application)
 # --------------------------------------------------------------------------
 # Use a full Maven image which includes JDK and the build tools
-FROM maven:3.9.6-openjdk-19 AS build
+FROM maven:3.8.7-eclipse-temurin-19 AS build
 
 WORKDIR /app
 
 COPY pom.xml .
-RUN mvn dependency:go-offline
-
 COPY src ./src
+
 
 # Build the project, creating the JAR file in /app/target/
 RUN mvn clean package -DskipTests
