@@ -14,17 +14,19 @@ public interface PaqueteRepository extends JpaRepository<Paquete, Long> {
 
     @Query("""
         SELECT p FROM Paquete p
-        WHERE p.descripcion LIKE :search
-        OR p.referencia LIKE :search
+        WHERE (p.descripcion LIKE :search
+        OR p.referencia LIKE :search)
+        AND (p.estadoNombre = COALESCE(:estado, p.estadoNombre))
     """)
-    List<Paquete> findBySearch(@Param("search") String search, Pageable pageable);
+    List<Paquete> findBySearch(@Param("search") String search, @Param("estado") String estado, Pageable pageable);
 
     @Query("""
         SELECT COUNT(p) FROM Paquete p
-        WHERE p.descripcion LIKE :search
-        OR p.referencia LIKE :search
+        WHERE (p.descripcion LIKE :search
+        OR p.referencia LIKE :search)
+        AND (p.estadoNombre = COALESCE(:estado, p.estadoNombre))
     """)
-    long countBySearch(@Param("search") String search);
+    long countBySearch(@Param("search") String search, @Param("estado") String estado);
 
 
     @Query("""
