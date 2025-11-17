@@ -88,14 +88,23 @@ function ReserveForm({ paqueteId, paqueteTitulo, paquetePrecio, onClose, onSucce
       }
 
       // Obtener userId antes de crear el payment intent
-      const userData = await getMe();
-      const userId = userData.id;
-      
-      if (!userId || userId <= 0) {
-        throw new Error('No se pudo obtener la información del usuario');
-      }
+      try {
+        const userData = await getMe();
+        const userId = userData.id;
+        
+        if (!userId || userId <= 0) {
+          throw new Error('No se pudo obtener la información del usuario');
+        }
 
-      console.log('UserId obtenido:', userId);
+        console.log('UserId obtenido:', userId);
+      } catch (authError: any) {
+        console.error('Error de autenticación:', authError);
+        // Si el token expiró o es inválido, mostrar mensaje claro
+        if (authError.message?.includes('JWT expired') || authError.message?.includes('expired')) {
+          throw new Error('Tu sesión ha expirado. Por favor, cierra sesión e inicia sesión nuevamente.');
+        }
+        throw authError;
+      }
 
       // Crear Payment Intent
       const paymentIntentData = await paymentService.createPaymentIntent({

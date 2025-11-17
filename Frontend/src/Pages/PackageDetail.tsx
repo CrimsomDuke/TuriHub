@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from "react";
 /// <reference types="google.maps" />
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 import { useParams, useNavigate, Link } from "react-router-dom";
+import { API_BASE_URL } from "../services/url";
 import type { Paquete, PaqueteFoto } from "../types/Paquete";
 import type { PaqueteUserReviewDTO } from "../types/Review";
 import ReviewCard from "../components/ReviewCard";
@@ -11,6 +12,16 @@ import "../styles/package-detail.css";
 import "../styles/reviews.css";
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+
+// Helper para normalizar rutas de imágenes
+const normalizeImagePath = (path: string): string | null => {
+  if (!path) return null;
+  // Si ya es una ruta relativa correcta (/media/... o /images/...), devolverla tal cual
+  if (path.startsWith('/media/') || path.startsWith('/images/')) {
+    return path;
+  }
+  return null;
+};
 
 // Configure Google Maps loader once globally
 if (typeof window !== 'undefined') {
@@ -141,8 +152,10 @@ export default function PackageDetail() {
 
   useEffect(() => {
     if (fotos.length > 0) {
-      const fn = (fotos[0].imagePath || "").split(/[/\\]+/).pop();
-      const url = fn ? `/turihub_media/${fn}` : paquete?.imageUrl ?? "/placeholder.jpg";
+      const imagePath = fotos[0].imagePath || "";
+      // Normalizar ruta y construir URL completa
+      const normalizedPath = normalizeImagePath(imagePath);
+      const url = normalizedPath ? `${API_BASE_URL}${normalizedPath}` : "/placeholder.jpg";
       setMainImageUrl(url);
     } else {
       setMainImageUrl(paquete?.imageUrl ?? "/placeholder.jpg");
@@ -369,8 +382,10 @@ export default function PackageDetail() {
             <h4>Galería</h4>
             <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 6 }}>
               {fotos.map((f) => {
-                const fn = (f.imagePath || "").split(/[/\\]+/).pop();
-                const url = fn ? `/turihub_media/${fn}` : "/placeholder.jpg";
+                const imagePath = f.imagePath || "";
+                // Normalizar ruta y construir URL completa
+                const normalizedPath = normalizeImagePath(imagePath);
+                const url = normalizedPath ? `${API_BASE_URL}${normalizedPath}` : "/placeholder.jpg";
                 const isActive = mainImageUrl === url;
                 return (
                   <img

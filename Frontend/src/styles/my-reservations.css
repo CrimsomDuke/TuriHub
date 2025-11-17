@@ -1,0 +1,228 @@
+.my-reservations {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.my-reservations h2 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 24px;
+}
+
+.reservations-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.reservation-card {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.reservation-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+.reservation-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+.reservation-image {
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  background: #f3f4f6;
+}
+
+.reservation-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+
+.reservation-card:hover .reservation-image img {
+  transform: scale(1.05);
+}
+
+.reservation-content {
+  padding: 16px;
+}
+
+.reservation-content h3 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+
+.reservation-details {
+  margin-bottom: 16px;
+}
+
+.reservation-details p {
+  font-size: 14px;
+  color: #6b7280;
+  margin: 8px 0;
+  line-height: 1.5;
+}
+
+.reservation-details strong {
+  color: #374151;
+  font-weight: 600;
+}
+
+.participant-name {
+  color: #2563eb !important;
+}
+
+.view-details-btn {
+  width: 100%;
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #e91e63 0%, #c2185b 100%);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.view-details-btn:hover {
+  background: linear-gradient(135deg, #c2185b 0%, #ad1457 100%);
+  transform: translateY(-1px);
+}
+
+.empty-message,
+.error-message {
+  text-align: center;
+  padding: 48px 24px;
+  font-size: 16px;
+  color: #6b7280;
+}
+
+.error-message {
+  color: #dc2626;
+  background: #fee2e2;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+@media (max-width: 768px) {
+  .my-reservations {
+    padding: 16px;
+  }
+
+  .my-reservations h2 {
+    font-size: 24px;
+  }
+
+  .reservations-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+/* Estilos para lista de participantes */
+.participant-count {
+  color: #2563eb !important;
+  font-size: 15px !important;
+  font-weight: 500;
+}
+
+.participants-list {
+  margin: 16px 0;
+  padding: 12px;
+  background: #f9fafb;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.participants-list h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 12px;
+}
+
+.participant-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px;
+  background: white;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.participant-item:last-child {
+  margin-bottom: 0;
+}
+
+.participant-number {
+  font-weight: 600;
+  color: #6b7280;
+  min-width: 20px;
+}
+
+.participant-info {
+  flex: 1;
+}
+
+.participant-info .participant-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #1f2937;
+  margin: 0 0 4px 0;
+}
+
+.participant-info .participant-ci {
+  font-size: 13px;
+  color: #6b7280;
+  margin: 0;
+}
+
+.reservation-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.toggle-participants-btn {
+  flex: 1;
+  padding: 10px 16px;
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.toggle-participants-btn:hover {
+  background: #e5e7eb;
+  border-color: #9ca3af;
+}
+
+.view-details-btn {
+  flex: 1;
+  text-decoration: none;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

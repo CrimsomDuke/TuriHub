@@ -53,10 +53,9 @@ export default function ReviewCard({ review }: ReviewCardProps) {
     );
   };
 
-  // Backend solo envía userId, no el objeto user completo
-  // Por ahora mostramos un nombre genérico
-  const userName = 'Usuario';
-  const userInitial = 'U';
+  // Obtener username del usuario desde el DTO
+  const userName = review.username || 'Usuario';
+  const userInitial = userName.charAt(0).toUpperCase();
   const profilePicture = undefined;
 
   return (

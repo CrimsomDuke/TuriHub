@@ -4,13 +4,14 @@ import type {
   PaymentRegistrationRequestDTO,
   PaqueteParticipantesDTO 
 } from '../types/Payment';
+import { API_BASE_URL } from './url';
 
-const API_BASE = '/api';
+const API_BASE = API_BASE_URL;
 
 export const paymentService = {
   async createPaymentIntent(data: PaymentIntentStripeDTO): Promise<PaymentIntentDataDTO> {
     const token = localStorage.getItem('token');
-    const response = await fetch(`${API_BASE}/paquete-participacion/create-payment-intent`, {
+    const response = await fetch(`${API_BASE}/api/paquete-participacion/create-payment-intent`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -30,7 +31,7 @@ export const paymentService = {
 
   async registerParticipation(data: PaymentRegistrationRequestDTO): Promise<PaqueteParticipantesDTO[]> {
     const token = localStorage.getItem('token');
-    const response = await fetch(`${API_BASE}/paquete-participacion/register-participation`, {
+    const response = await fetch(`${API_BASE}/api/paquete-participacion/register-participation`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

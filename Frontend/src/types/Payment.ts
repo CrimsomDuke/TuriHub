@@ -32,15 +32,9 @@ export interface PaymentRegistrationRequestDTO {
 
 export interface PaqueteParticipantesDTO {
   id: number;
+  nombreParticipante: string;
+  ciParticipante: string;
+  fechaRegistro: string;
   paqueteId: number;
   encargadoGrupoId: number;
-  nombre: string;
-  apellido: string;
-  edad: number;
-  genero: string;
-  documentoIdentidad: string;
-  tipoDocumento: string;
-  email?: string;
-  telefono?: string;
-  fechaRegistro: string;
 }

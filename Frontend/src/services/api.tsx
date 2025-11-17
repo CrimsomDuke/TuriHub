@@ -1,10 +1,8 @@
 import axios from 'axios';
-
-// Usar ruta relativa para que Vite proxy maneje la redirección
-const API_URL = '/api/';
+import { API_BASE_URL } from './url';
 
 const api = axios.create({
-  baseURL: API_URL,
+  baseURL: API_BASE_URL,
 });
 
 api.interceptors.request.use(

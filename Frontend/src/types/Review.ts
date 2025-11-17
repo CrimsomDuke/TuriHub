@@ -2,6 +2,7 @@ export interface PaqueteUserReviewDTO {
   id: number;
   paqueteId: number;
   userId: number;
+  username: string;
   rating: number;
   comentario: string;
   fechaCreacion: string;

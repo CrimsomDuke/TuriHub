@@ -1,12 +1,23 @@
 import React, { useEffect, useState, useRef } from "react";
 import { Link,useNavigate } from "react-router-dom";
 import PackageCard from "../components/PackageCard";
+import MyReservations from "../components/MyReservations";
+import { API_BASE_URL } from "../services/url";
 import "../styles/home.css";
 import "../styles/package-card.css";
 import "../components/Chatbot"
 import type { Paquete } from "../types/Paquete";
 import Chatbot from "../components/Chatbot";
 
+// Helper para normalizar rutas de imágenes
+const normalizeImagePath = (path: string): string | null => {
+  if (!path) return null;
+  // Si ya es una ruta relativa correcta (/media/... o /images/...), devolverla tal cual
+  if (path.startsWith('/media/') || path.startsWith('/images/')) {
+    return path;
+  }
+  return null;
+};
 
 export default function Home() {
   const [query, setQuery] = useState("");
@@ -18,6 +29,7 @@ export default function Home() {
   const fetchAbort = useRef<AbortController | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  const [showMyReservations, setShowMyReservations] = useState(false);
   const [_advLoading, setAdvLoading] = useState(false);
   const [filters, setFilters] = useState({
     titulo: "",
@@ -33,10 +45,6 @@ export default function Home() {
   const navigate = useNavigate();
   
 
-  function filenameFromPath(p?: string) {
-    if (!p) return null;
-    return p.split(/[/\\]+/).pop() ?? null;
-  }
    // logout: eliminar token y navegar a login
   function handleLogout() {
     localStorage.removeItem("token");
@@ -87,8 +95,11 @@ export default function Home() {
             const fotosJson = await fotosRes.json();
             const first = fotosJson?.content?.[0];
             const imagePath = first?.imagePath ?? null;
-            const filename = filenameFromPath(imagePath);
-            const imageUrl = filename ? `/turihub_media/${filename}` : null;
+            
+            // Normalizar ruta y construir URL completa
+            const normalizedPath = normalizeImagePath(imagePath);
+            const imageUrl = normalizedPath ? `${API_BASE_URL}${normalizedPath}` : null;
+            
             return { ...p, imageUrl };
           } catch (err: any) {
             if (err?.name === "AbortError") throw err; 
@@ -184,8 +195,11 @@ export default function Home() {
               const fotosJson = await fotosRes.json();
               const first = fotosJson?.content?.[0];
               const imagePath = first?.imagePath ?? null;
-              const filename = filenameFromPath(imagePath);
-              const imageUrl = filename ? `/turihub_media/${filename}` : null;
+              
+              // Normalizar ruta y construir URL completa
+              const normalizedPath = normalizeImagePath(imagePath);
+              const imageUrl = normalizedPath ? `${API_BASE_URL}${normalizedPath}` : null;
+              
               return { ...p, imageUrl };
             } catch (err: any) {
               if (err?.name === "AbortError") throw err;
@@ -261,6 +275,15 @@ export default function Home() {
 
           {menuOpen && (
             <div className="menu-dropdown" role="menu">
+              <button
+                className="menu-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setShowMyReservations(!showMyReservations);
+                }}
+              >
+                Mis Reservas
+              </button>
               <button
                 className="menu-item"
                 onClick={() => {
@@ -342,6 +365,12 @@ export default function Home() {
           ↓
         </button>
       </div>
+
+      {showMyReservations && (
+        <div style={{ background: 'white', borderBottom: '1px solid #e5e7eb' }}>
+          <MyReservations />
+        </div>
+      )}
 
       <main id="home-main" className="home-main">
         {packages.length > 0 ? (
