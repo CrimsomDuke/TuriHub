@@ -3,8 +3,12 @@ import React, { useEffect, useState, useRef } from "react";
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import type { Paquete, PaqueteFoto } from "../types/Paquete";
+import type { PaqueteUserReviewDTO } from "../types/Review";
+import ReviewCard from "../components/ReviewCard";
+import ReserveModal from "../components/ReserveModal";
 import "../styles/package-card.css";
 import "../styles/package-detail.css";
+import "../styles/reviews.css";
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
@@ -20,6 +24,12 @@ export default function PackageDetail() {
   const [fotos, setFotos] = useState<PaqueteFoto[]>([]);
   const [loading, setLoading] = useState(true);
   const [mainImageUrl, setMainImageUrl] = useState<string | null>(null);
+  const [reviews, setReviews] = useState<PaqueteUserReviewDTO[]>([]);
+  const [reviewsLoading, setReviewsLoading] = useState(false);
+  const [reviewsPage, setReviewsPage] = useState(0);
+  const [reviewsTotalPages, setReviewsTotalPages] = useState(0);
+  const [averageRating, setAverageRating] = useState(0);
+  const [totalReviews, setTotalReviews] = useState(0);
   const token = localStorage.getItem("token");
   const mapRef = useRef<HTMLDivElement | null>(null);
   const googleMap = useRef<google.maps.Map | null>(null);
@@ -28,6 +38,7 @@ export default function PackageDetail() {
   const [mapError, setMapError] = useState<string | null>(null);
   const [mapLoading, setMapLoading] = useState(false);
   const [showMap, setShowMap] = useState(false);
+  const [showReserveModal, setShowReserveModal] = useState(false);
 
   // Formatear precio según la moneda que devuelve la API.
   // La API puede enviar `monedaCodigo` o un objeto `moneda: { codigo: 'USD' }`.
@@ -37,6 +48,22 @@ export default function PackageDetail() {
   const formattedPrice = paquete?.precio != null
     ? new Intl.NumberFormat(locale || undefined, { style: "currency", currency: currencyCode }).format(paquete.precio)
     : null;
+
+  // Función para formatear fechas
+  const formatDate = (dateString: string | null | undefined): string => {
+    if (!dateString) return "—";
+    try {
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return "—";
+      return date.toLocaleDateString('es', { 
+        day: 'numeric', 
+        month: 'long', 
+        year: 'numeric' 
+      });
+    } catch {
+      return "—";
+    }
+  };
 
   useEffect(() => {
     if (!id) {
@@ -63,6 +90,9 @@ export default function PackageDetail() {
         const fotosJson = await fotosRes.json();
         const content = fotosJson?.content ?? [];
         setFotos(content);
+
+        // GET reviews
+        fetchReviews(0);
       } catch (err) {
         console.error(err);
       } finally {
@@ -70,6 +100,44 @@ export default function PackageDetail() {
       }
     })();
   }, [id, navigate, token]);
+
+  // Fetch reviews function
+  const fetchReviews = async (page: number) => {
+    if (!id) return;
+    setReviewsLoading(true);
+    try {
+      const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+      const res = await fetch(`/api/reviews/paquete-user-reviews/by-paquete/${id}?page=${page}&pageSize=6`, { headers });
+      const json = await res.json();
+      
+      if (json?.success && json.content) {
+        if (page === 0) {
+          setReviews(json.content);
+        } else {
+          setReviews(prev => [...prev, ...json.content]);
+        }
+        setReviewsPage(page);
+        setReviewsTotalPages(json.totalPages ?? 0);
+        setTotalReviews(json.totalElements ?? 0);
+        
+        // Calculate average rating
+        if (json.content.length > 0) {
+          const avg = json.content.reduce((sum: number, r: PaqueteUserReviewDTO) => sum + r.rating, 0) / json.content.length;
+          setAverageRating(avg);
+        }
+      }
+    } catch (err) {
+      console.error("Error fetching reviews:", err);
+    } finally {
+      setReviewsLoading(false);
+    }
+  };
+
+  const loadMoreReviews = () => {
+    if (reviewsPage < reviewsTotalPages - 1) {
+      fetchReviews(reviewsPage + 1);
+    }
+  };
 
   useEffect(() => {
     if (fotos.length > 0) {
@@ -197,12 +265,41 @@ export default function PackageDetail() {
             <p style={{ color: "#6b7280" }}>{paquete.descripcion}</p>
             {formattedPrice && <div className="price">{formattedPrice}</div>}
             <div style={{ marginTop: 12 }}>
-              <strong>Fecha inicio:</strong> {paquete.fechaInicio ?? "—"}
+              <strong>Fecha inicio:</strong> {formatDate(paquete.fechaInicio)}
               <br />
-              <strong>Fecha fin:</strong> {paquete.fechaFin ?? "—"}
+              <strong>Fecha fin:</strong> {formatDate(paquete.fechaFin)}
               <br />
               <strong>Localización:</strong> {paquete.localizacion?.nombre ?? "—"}
             </div>
+
+            <button 
+              className="reserve-btn"
+              onClick={() => setShowReserveModal(true)}
+              style={{
+                marginTop: 20,
+                width: '100%',
+                padding: '14px 24px',
+                background: 'linear-gradient(135deg, #e91e63 0%, #c2185b 100%)',
+                color: 'white',
+                border: 'none',
+                borderRadius: 12,
+                fontSize: 16,
+                fontWeight: 600,
+                cursor: 'pointer',
+                transition: 'all 0.2s',
+                boxShadow: '0 4px 12px rgba(233, 30, 99, 0.3)'
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = '0 6px 18px rgba(233, 30, 99, 0.4)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = '0 4px 12px rgba(233, 30, 99, 0.3)';
+              }}
+            >
+              Reserve
+            </button>
           </div>
         </div>
 
@@ -297,7 +394,64 @@ export default function PackageDetail() {
             </div>
           </section>
         )}
+
+        {/* Reviews Section */}
+        <section className="reviews-section">
+          <div className="reviews-header">
+            <div className="reviews-rating-summary">
+              <span className="reviews-rating-icon">★</span>
+              <span className="reviews-rating-number">
+                {averageRating > 0 ? averageRating.toFixed(1) : "—"}
+              </span>
+              <span className="reviews-count">
+                · {totalReviews} {totalReviews === 1 ? "reseña" : "reseñas"}
+              </span>
+            </div>
+          </div>
+
+          {reviewsLoading && reviews.length === 0 ? (
+            <div className="reviews-loading">Cargando reseñas...</div>
+          ) : reviews.length > 0 ? (
+            <>
+              <div className="reviews-grid">
+                {reviews.map((review) => (
+                  <ReviewCard key={review.id} review={review} />
+                ))}
+              </div>
+              
+              {reviewsPage < reviewsTotalPages - 1 && (
+                <div className="reviews-show-more">
+                  <button
+                    className="reviews-show-more-btn"
+                    onClick={loadMoreReviews}
+                    disabled={reviewsLoading}
+                  >
+                    {reviewsLoading ? "Cargando..." : "Mostrar más reseñas"}
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="reviews-empty">
+              <div className="reviews-empty-icon">💬</div>
+              <h3>Aún no hay reseñas</h3>
+              <p>Sé el primero en compartir tu experiencia</p>
+            </div>
+          )}
+        </section>
       </div>
+
+      <ReserveModal
+        paqueteId={Number(id)}
+        paqueteTitulo={paquete?.titulo ?? 'Paquete turístico'}
+        paquetePrecio={paquete?.precio ?? 0}
+        isOpen={showReserveModal}
+        onClose={() => setShowReserveModal(false)}
+        onSuccess={() => {
+          alert('¡Reserva realizada con éxito!');
+          // Opcional: Recargar reviews o redirigir
+        }}
+      />
     </div>
   );
 }

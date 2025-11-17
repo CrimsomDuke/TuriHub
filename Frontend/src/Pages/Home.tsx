@@ -91,7 +91,7 @@ export default function Home() {
             const imageUrl = filename ? `/turihub_media/${filename}` : null;
             return { ...p, imageUrl };
           } catch (err: any) {
-            if (err?.name === "AbortError") throw err; // propagar para cancelar Promise.all
+            if (err?.name === "AbortError") throw err; 
             console.error("Error fotos paquete", id, err);
             return { ...p, imageUrl: null };
           }

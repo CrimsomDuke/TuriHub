@@ -16,9 +16,18 @@ interface UserDTO {
 }
 
 export const getMe = async (): Promise<UserDTO> => {
-  const res = await api.get<StandardResult<UserDTO>>('/api/auth/me');
-  if (!res.data || !res.data.success || !res.data.data) {
-    throw new Error(res.data?.errorMessage || 'Error al obtener usuario');
+  try {
+    const res = await api.get<StandardResult<UserDTO>>('/auth/me');
+    console.log('Respuesta de /auth/me:', res.data);
+    
+    if (!res.data || !res.data.success || !res.data.data) {
+      throw new Error(res.data?.errorMessage || 'Error al obtener usuario');
+    }
+    return res.data.data;
+  } catch (error: any) {
+    console.error('Error completo en getMe:', error);
+    console.error('Response data:', error.response?.data);
+    console.error('Response status:', error.response?.status);
+    throw new Error(error.response?.data?.errorMessage || error.message || 'Error al obtener usuario');
   }
-  return res.data.data;
 };

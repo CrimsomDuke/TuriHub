@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:5000/';
+// Usar ruta relativa para que Vite proxy maneje la redirección
+const API_URL = '/api/';
 
 const api = axios.create({
   baseURL: API_URL,
