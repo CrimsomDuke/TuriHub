@@ -3,13 +3,16 @@ import React, { useEffect, useState, useRef } from "react";
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { API_BASE_URL } from "../services/url";
+import { getMe } from "../services/user";
 import type { Paquete, PaqueteFoto } from "../types/Paquete";
 import type { PaqueteUserReviewDTO } from "../types/Review";
 import ReviewCard from "../components/ReviewCard";
+import ReviewForm from "../components/ReviewForm";
 import ReserveModal from "../components/ReserveModal";
 import "../styles/package-card.css";
 import "../styles/package-detail.css";
 import "../styles/reviews.css";
+
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
@@ -50,6 +53,9 @@ export default function PackageDetail() {
   const [mapLoading, setMapLoading] = useState(false);
   const [showMap, setShowMap] = useState(false);
   const [showReserveModal, setShowReserveModal] = useState(false);
+  const [userId, setUserId] = useState<number | null>(null);
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [userHasReview, setUserHasReview] = useState(false);
 
   // Formatear precio según la moneda que devuelve la API.
   // La API puede enviar `monedaCodigo` o un objeto `moneda: { codigo: 'USD' }`.
@@ -85,6 +91,24 @@ export default function PackageDetail() {
 
     (async () => {
       try {
+        // GET user info
+        if (token) {
+          try {
+            const user = await getMe();
+            setUserId(user.id);
+            
+            // Check if user already has a review for this package
+            const reviewCheckRes = await fetch(
+              `/api/reviews/paquete-user-reviews/by-paquete-and-user/${id}/${user.id}`,
+              { headers }
+            );
+            const reviewCheckJson = await reviewCheckRes.json();
+            setUserHasReview(reviewCheckJson?.success === true);
+          } catch (err) {
+            console.error("Error getting user info:", err);
+          }
+        }
+
         // GET paquete (StandardResult -> data)
         const res = await fetch(`/api/paquetes/${id}`, { headers });
         const json = await res.json();
@@ -148,6 +172,13 @@ export default function PackageDetail() {
     if (reviewsPage < reviewsTotalPages - 1) {
       fetchReviews(reviewsPage + 1);
     }
+  };
+
+  const handleReviewSuccess = () => {
+    setShowReviewForm(false);
+    setUserHasReview(true);
+    // Reload reviews to show the new one
+    fetchReviews(0);
   };
 
   useEffect(() => {
@@ -422,7 +453,43 @@ export default function PackageDetail() {
                 · {totalReviews} {totalReviews === 1 ? "reseña" : "reseñas"}
               </span>
             </div>
+            {userId && !userHasReview && !showReviewForm && (
+              <button
+                className="reviews-add-btn"
+                onClick={() => setShowReviewForm(true)}
+                style={{
+                  padding: '10px 20px',
+                  background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+                  color: 'white',
+                  border: 'none',
+                  borderRadius: 8,
+                  fontSize: 14,
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                  transition: 'all 0.2s'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.transform = 'translateY(-1px)';
+                  e.currentTarget.style.boxShadow = '0 4px 12px rgba(59, 130, 246, 0.3)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.boxShadow = 'none';
+                }}
+              >
+                ✍️ Escribir reseña
+              </button>
+            )}
           </div>
+
+          {showReviewForm && userId && (
+            <ReviewForm
+              paqueteId={Number(id)}
+              userId={userId}
+              onSuccess={handleReviewSuccess}
+              onCancel={() => setShowReviewForm(false)}
+            />
+          )}
 
           {reviewsLoading && reviews.length === 0 ? (
             <div className="reviews-loading">Cargando reseñas...</div>
@@ -468,5 +535,8 @@ export default function PackageDetail() {
         }}
       />
     </div>
+    
   );
+  
+  
 }

@@ -1,13 +1,15 @@
 import React, { useEffect, useState, useRef } from "react";
-import { Link,useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import PackageCard from "../components/PackageCard";
 import MyReservations from "../components/MyReservations";
+import Pagination from "../components/Pagination";
 import { API_BASE_URL } from "../services/url";
 import "../styles/home.css";
 import "../styles/package-card.css";
 import "../components/Chatbot"
 import type { Paquete } from "../types/Paquete";
 import Chatbot from "../components/Chatbot";
+import Header from "../components/Header";
 
 // Helper para normalizar rutas de imágenes
 const normalizeImagePath = (path: string): string | null => {
@@ -23,11 +25,12 @@ export default function Home() {
   const [query, setQuery] = useState("");
   const [packages, setPackages] = useState<Paquete[]>([]);
   const [loading, setLoading] = useState(false);
-  const [pageSize] = useState(12);
+  const [currentPage, setCurrentPage] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+  const [pageSize] = useState(8);
   
   // Ref para manejo de cancelación de fetch
   const fetchAbort = useRef<AbortController | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [showMyReservations, setShowMyReservations] = useState(false);
   const [_advLoading, setAdvLoading] = useState(false);
@@ -43,16 +46,8 @@ export default function Home() {
   });
   const [localizaciones, setLocalizaciones] = useState<Array<import("../types/Paquete").LocalizacionDTO>>([]);
   const navigate = useNavigate();
-  
 
-   // logout: eliminar token y navegar a login
-  function handleLogout() {
-    localStorage.removeItem("token");
-    setMenuOpen(false);
-    navigate("/login");
-  }
-
-  async function fetchPackages(q = "") {
+  async function fetchPackages(q = "", page = 0) {
     if (fetchAbort.current) {
       fetchAbort.current.abort();
     }
@@ -62,7 +57,7 @@ export default function Home() {
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
-        `/api/paquetes/search?search=${encodeURIComponent(q)}&page=0&pageSize=${pageSize}`,
+        `/api/paquetes/search?search=${encodeURIComponent(q)}&page=${page}&pageSize=${pageSize}`,
         {
           headers: token ? { Authorization: `Bearer ${token}` } : undefined,
           signal: controller.signal,
@@ -77,10 +72,14 @@ export default function Home() {
       const data = await res.json();
       if (data?.success === false) {
         setPackages([]);
+        setTotalPages(0);
         return;
       }
 
       const content = (data?.content ?? []) as Paquete[];
+      setTotalPages(data?.totalPages ?? 0);
+      setCurrentPage(page);
+      console.log('Pagination data:', { page, totalPages: data?.totalPages, contentLength: content.length, pageSize });
 
       const withImages = await Promise.all(
         content.map(async (p) => {
@@ -123,7 +122,7 @@ export default function Home() {
     }
 }
 
-    useEffect(() => { fetchPackages(); }, []);
+    useEffect(() => { fetchPackages("", 0); }, []);
 
     
 
@@ -235,6 +234,13 @@ export default function Home() {
       fetchPackages(query);
     }
 
+    function handlePageChange(page: number) {
+      setCurrentPage(page);
+      fetchPackages(query, page);
+      // Scroll al inicio de la página
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
   // Ya no hacemos búsquedas automáticas al tipear. La búsqueda se ejecuta
   // únicamente cuando el usuario pulsa el botón de búsqueda o presiona Enter.
   useEffect(() => {
@@ -247,59 +253,14 @@ export default function Home() {
 
   return (
     <div className="home-page">
-      <header className="home-header">
-        <div className="brand"><Link to="/home">TuriHub</Link></div>
-
-        <div className="search-area">
-          <input
-            aria-label="Buscar paquetes"
-            placeholder="Buscar destino, actividad, fecha..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter") fetchPackages(query); }}
-            className="search-input"
-          />
-          <button className="search-btn" title="Buscar" onClick={() => fetchPackages(query)} aria-label="Buscar">🔍</button>
-          <button className="filter-btn" title="Filtros" onClick={() => setShowFilters(s => !s)} aria-expanded={showFilters}>⚙️</button>
-        </div>
-
-        {/* menu hamburguesa */}
-        <div className="header-menu">
-          <button
-            className="menu-btn"
-            aria-label="Abrir menú"
-            onClick={() => setMenuOpen((s) => !s)}
-          >
-            <span className="hamburger" />
-          </button>
-
-          {menuOpen && (
-            <div className="menu-dropdown" role="menu">
-              <button
-                className="menu-item"
-                onClick={() => {
-                  setMenuOpen(false);
-                  setShowMyReservations(!showMyReservations);
-                }}
-              >
-                Mis Reservas
-              </button>
-              <button
-                className="menu-item"
-                onClick={() => {
-                  setMenuOpen(false);
-                  navigate("/guia/form");
-                }}
-              >
-                Convertirse en guía
-              </button>
-              <button className="menu-item danger" onClick={handleLogout}>
-                Salir
-              </button>
-            </div>
-          )}
-        </div>
-      </header>
+      <Header
+        searchQuery={query}
+        onSearchQueryChange={setQuery}
+        onSearch={fetchPackages}
+        onFilterToggle={() => setShowFilters(s => !s)}
+        showFilters={showFilters}
+        onMyReservations={() => setShowMyReservations(!showMyReservations)}
+      />
 
       {showFilters && (
         <div className="advanced-filters">
@@ -382,6 +343,11 @@ export default function Home() {
                 <PackageCard key={p.id} paquete={p} />
               ))}
             </div>
+            <Pagination
+              currentPage={currentPage + 1}
+              totalPages={totalPages}
+              onPageChange={(page) => handlePageChange(page - 1)}
+            />
           </>
         ) : loading ? (
           

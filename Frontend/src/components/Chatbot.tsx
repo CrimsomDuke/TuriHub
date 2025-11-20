@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import ChatbotMessage from "./ChatbotMessage";
+import { getMe } from "../services/user";
 import "../styles/chatbot.css";
 
 type Msg = { sender: "user" | "bot"; content: string; id: string };
@@ -28,7 +29,15 @@ export default function Chatbot() {
         setMessages((s) => [...s, userMsg, { id: pendingId, sender: "bot", content: "Escribiendo..." }]);
         setInput("");
 
-        const username = localStorage.getItem("username") ?? "Usuario";
+        // Obtener username desde la API
+        let username = "Usuario";
+        try {
+            const userData = await getMe();
+            username = userData.username || userData.firstName || "Usuario";
+        } catch (err) {
+            console.log("No se pudo obtener usuario autenticado, usando 'Usuario' por defecto");
+        }
+
         const token = localStorage.getItem("token");
 
         try {
@@ -52,8 +61,10 @@ export default function Chatbot() {
                 const errMsg = json.errorMessage ?? "Error del servidor";
                 setMessages((prev) => prev.map((m) => (m.id === pendingId ? { ...m, content: errMsg } : m)));
             } else {
-                const content = json?.data?.content ?? json?.content ?? json ?? "No hay respuesta.";
-                setMessages((prev) => prev.map((m) => (m.id === pendingId ? { ...m, content: String(content) } : m)));
+                let content = json?.data?.content ?? json?.content ?? json ?? "No hay respuesta.";
+                // Limpiar los corchetes [[nombre]] de la respuesta
+                content = String(content).replace(/\[\[([^\]]+)\]\]/g, '$1');
+                setMessages((prev) => prev.map((m) => (m.id === pendingId ? { ...m, content } : m)));
             }
         } catch (err: any) {
             setMessages((prev) => prev.map((m) => (m.id === pendingId ? { ...m, content: "Error al conectar con el chatbot." } : m)));

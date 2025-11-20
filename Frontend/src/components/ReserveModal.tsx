@@ -38,6 +38,23 @@ function ReserveForm({ paqueteId, paqueteTitulo, paquetePrecio, onClose, onSucce
   const paymentElementRef = useRef<any>(null);
   const paymentContainerRef = useRef<HTMLFormElement>(null);
 
+  // Cargar datos del usuario logueado como primer participante
+  useEffect(() => {
+    const loadUserData = async () => {
+      try {
+        const userData = await getMe();
+        setParticipants([{
+          nombre: userData.firstName || '',
+          apellido: userData.lastName || '',
+          ciParticipante: userData.phoneNumber || '' // O el campo que uses para CI
+        }]);
+      } catch (err) {
+        console.error('Error cargando datos del usuario:', err);
+      }
+    };
+    loadUserData();
+  }, []);
+
   const addParticipant = () => {
     setParticipants([...participants, {
       nombre: '',
@@ -47,6 +64,8 @@ function ReserveForm({ paqueteId, paqueteTitulo, paquetePrecio, onClose, onSucce
   };
 
   const removeParticipant = (index: number) => {
+    // No permitir eliminar el primer participante (encargado)
+    if (index === 0) return;
     if (participants.length > 1) {
       setParticipants(participants.filter((_, i) => i !== index));
     }
@@ -244,8 +263,8 @@ function ReserveForm({ paqueteId, paqueteTitulo, paquetePrecio, onClose, onSucce
           {participants.map((p, index) => (
             <div key={index} className="participant-form">
               <div className="participant-header">
-                <h4>Participante {index + 1}</h4>
-                {participants.length > 1 && (
+                <h4>Participante {index + 1} {index === 0 && '(Encargado)'}</h4>
+                {index > 0 && (
                   <button 
                     type="button" 
                     onClick={() => removeParticipant(index)}
