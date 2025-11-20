@@ -3,6 +3,7 @@ package com.turihub.backend.controllers.admin;
 import com.turihub.backend.components.DataIngestor;
 import com.turihub.backend.dtos.pojos.StandardResult;
 import com.turihub.backend.interfaces.services.IStorageService;
+import com.turihub.backend.services.users.AdministratorService;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,13 +16,15 @@ import java.io.Console;
 public class AdminController {
 
     private final DataIngestor dataIngestor;
+    private final AdministratorService administratorService;
 
     @Value("${admin.code}")
     private String adminCode;
 
     @Autowired
-    public AdminController(DataIngestor dataIngestor) {
+    public AdminController(DataIngestor dataIngestor, AdministratorService administratorService) {
         this.dataIngestor = dataIngestor;
+        this.administratorService = administratorService;
     }
 
     @Autowired
@@ -61,6 +64,26 @@ public class AdminController {
             result.setSuccess(false);
             result.setErrorMessage("Filename extraction failed: " + ex.getMessage());
         }
+        return result;
+    }
+
+    @PostMapping("/add-admin")
+    @Operation(summary = "Add a new administrator (Admin only)")
+    public StandardResult<String> addAdministrator(@RequestParam("code") String code,
+                                                    @RequestParam("userId") Long userId){
+        StandardResult<String> result = new StandardResult<>();
+        try{
+            if(!adminCode.equals(code)) {
+                throw new Exception("Unauthorized: Invalid admin code.");
+            }
+            administratorService.createAdministrator(userId);
+            result.setSuccess(true);
+            result.setData("Administrator added successfully.");
+        }catch (Exception ex){
+            result.setSuccess(false);
+            result.setErrorMessage("Adding administrator failed: " + ex.getMessage());
+        }
+
         return result;
     }
 

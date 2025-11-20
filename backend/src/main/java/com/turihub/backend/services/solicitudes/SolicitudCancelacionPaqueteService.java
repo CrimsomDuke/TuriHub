@@ -4,8 +4,10 @@ import com.turihub.backend.dtos.pojos.SearchQuery;
 import com.turihub.backend.dtos.solicitudes.SolicitudCancelacionPaqueteCreateDTO;
 import com.turihub.backend.models.solicitudes.SolicitudCancelacionPaquete;
 import com.turihub.backend.repositories.solicitudes.SolicitudCancelacionPaqueteRepository;
+import com.turihub.backend.services.paquetes.PaqueteService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -13,10 +15,12 @@ import java.util.List;
 public class SolicitudCancelacionPaqueteService {
 
     private final SolicitudCancelacionPaqueteRepository solicitudCancelacionPaqueteRepository;
+    private final PaqueteService paqueteService;
 
     @Autowired
-    public SolicitudCancelacionPaqueteService(SolicitudCancelacionPaqueteRepository solicitudCancelacionPaqueteRepository) {
+    public SolicitudCancelacionPaqueteService(SolicitudCancelacionPaqueteRepository solicitudCancelacionPaqueteRepository, PaqueteService paqueteService) {
         this.solicitudCancelacionPaqueteRepository = solicitudCancelacionPaqueteRepository;
+        this.paqueteService = paqueteService;
     }
 
     public SolicitudCancelacionPaquete createSolicitud(SolicitudCancelacionPaqueteCreateDTO solicitudDTO) {
@@ -38,10 +42,12 @@ public class SolicitudCancelacionPaqueteService {
         return solicitudCancelacionPaqueteRepository.findById(id).orElse(null);
     }
 
-    public SolicitudCancelacionPaquete acceptSolicitud(Long id){
+    @Transactional
+    public SolicitudCancelacionPaquete acceptSolicitud(Long id) throws Exception {
         SolicitudCancelacionPaquete solicitud = getSolicitudById(id);
         if(solicitud != null){
             solicitud.setEstado("ACEPTADA");
+            paqueteService.deactivatePaquete(solicitud.getPaquete().getId());
             return solicitudCancelacionPaqueteRepository.save(solicitud);
         }
         return null;
