@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import PackageCard from "../components/PackageCard";
 import MyReservations from "../components/MyReservations";
 import Pagination from "../components/Pagination";
-import { API_BASE_URL } from "../services/url";
+import { API_BASE_URL, MEDIA_SERVER_URL } from "../services/url";
 import "../styles/home.css";
 import "../styles/package-card.css";
 import "../components/Chatbot"
@@ -95,9 +95,8 @@ export default function Home() {
             const first = fotosJson?.content?.[0];
             const imagePath = first?.imagePath ?? null;
             
-            // Normalizar ruta y construir URL completa
-            const normalizedPath = normalizeImagePath(imagePath);
-            const imageUrl = normalizedPath ? `${API_BASE_URL}${normalizedPath}` : null;
+            // Normalizar ruta y construir URL comple
+            const imageUrl = imagePath ? `${MEDIA_SERVER_URL}${imagePath}` : null;
             
             return { ...p, imageUrl };
           } catch (err: any) {
