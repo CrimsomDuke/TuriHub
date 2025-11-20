@@ -1,3 +1,5 @@
+import { API_BASE_URL } from './url';
+
 interface SendMessageReq {
   message: string;
   username?: string;
@@ -8,7 +10,7 @@ interface SendMessageRes {
   isSuccess?: boolean;
 }
 
-const API_BASE = ""; // empty -> same origin, calls to /api/*
+const API_BASE = API_BASE_URL;
 
 async function sendMessage(req: SendMessageReq): Promise<SendMessageRes> {
   const body = {

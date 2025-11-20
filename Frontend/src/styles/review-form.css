@@ -1,0 +1,188 @@
+.review-form-container {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-bottom: 24px;
+}
+
+.review-form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.review-form-header h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.review-form-close {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 4px 8px;
+  line-height: 1;
+  transition: color 0.2s;
+}
+
+.review-form-close:hover {
+  color: #1f2937;
+}
+
+.review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.review-form-error {
+  background: #fee2e2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.review-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.review-form-field label {
+  font-weight: 500;
+  color: #374151;
+  font-size: 14px;
+}
+
+.review-form-stars {
+  display: flex;
+  gap: 8px;
+}
+
+.review-form-star {
+  background: transparent;
+  border: none;
+  font-size: 32px;
+  color: #d1d5db;
+  cursor: pointer;
+  padding: 0;
+  transition: all 0.2s;
+  line-height: 1;
+}
+
+.review-form-star:hover {
+  transform: scale(1.1);
+}
+
+.review-form-star.active {
+  color: #fbbf24;
+}
+
+.review-form-field textarea {
+  padding: 12px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: inherit;
+  resize: vertical;
+  transition: border-color 0.2s;
+}
+
+.review-form-field textarea:focus {
+  outline: none;
+  border-color: #3b82f6;
+}
+
+.review-form-field textarea:disabled {
+  background: #f9fafb;
+  cursor: not-allowed;
+}
+
+.review-form-char-count {
+  font-size: 12px;
+  color: #6b7280;
+  text-align: right;
+}
+
+.review-form-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.review-form-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.review-form-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.review-form-btn-cancel {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.review-form-btn-cancel:hover:not(:disabled) {
+  background: #e5e7eb;
+}
+
+.review-form-btn-submit {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: white;
+}
+
+.review-form-btn-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .review-form-container {
+    padding: 20px;
+  }
+
+  .review-form-header h3 {
+    font-size: 18px;
+  }
+
+  .review-form-star {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  .review-form-container {
+    padding: 16px;
+  }
+
+  .review-form-star {
+    font-size: 24px;
+    gap: 6px;
+  }
+
+  .review-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .review-form-btn {
+    width: 100%;
+  }
+}
