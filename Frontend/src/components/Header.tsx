@@ -102,7 +102,7 @@ export default function Header({
             <button
               className="menu-item"
               onClick={() => {
-                navigate("/create-guide");
+                navigate("/guia/form");
                 setMenuOpen(false);
               }}
             >
