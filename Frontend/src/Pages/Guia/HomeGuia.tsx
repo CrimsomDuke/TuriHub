@@ -4,7 +4,7 @@ import type { Paquete } from "../../types/Paquete";
 import PaqueteGuiaCard from "../../components/Guia/PaqueteGuiaCard";
 import { getMe } from "../../services/user";
 import { getGuiaByUserId } from "../../services/guia";
-import { getPaquetesByGuiaId } from "../../services/paquete";
+import { getPaquetesByGuiaId, cancelePaqueteById } from '../../services/paquete';
 import "../../styles/Home.css";
 
 export default function HomeGuia() {
@@ -134,6 +134,28 @@ export default function HomeGuia() {
     navigate("/guia/paquete");
   }
 
+  const cancelePaqueteByIdHandler = async (paqueteId: number) => {
+      try {
+          console.log('[HomeGuia] Cancelando paquete ID:', paqueteId);
+          await cancelePaqueteById(paqueteId);
+          console.log('[HomeGuia] Paquete cancelado exitosamente');
+          
+          // Actualizar el estado local removiendo el paquete cancelado
+          setPackages(prevPackages => 
+              prevPackages.filter(paquete => paquete.id !== paqueteId)
+          );
+          
+          // Opcional: mostrar mensaje de éxito
+          console.log('[HomeGuia] Paquete removido de la lista local');
+          
+      } catch (error) {
+          console.error('[HomeGuia] Error cancelando paquete:', error);
+          // Opcional: mostrar mensaje de error al usuario
+          alert('Error al cancelar el paquete. Inténtalo de nuevo.');
+      }
+  }
+
+
   // Inicializar al cargar el componente
   useEffect(() => {
     const initGuiaHome = async () => {
@@ -237,10 +259,7 @@ export default function HomeGuia() {
                 key={paquete.id} 
                 paquete={paquete}
                 onEdit={(id) => navigate(`/paquete/${id}/edit`)}
-                onDelete={(id) => {
-                  // Aquí puedes implementar la lógica de eliminación
-                  console.log('Eliminar paquete:', id);
-                }}
+                onDelete={(id) => cancelePaqueteByIdHandler(id)}
                 onToggleStatus={(id, status) => {
                   // Aquí puedes implementar la lógica de cambio de estado
                   console.log('Cambiar estado del paquete:', id, status);

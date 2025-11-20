@@ -36,3 +36,16 @@ export const createPaquete = async (paqueteData: FormData) => {
         throw error;
     }
 };
+
+export const cancelePaqueteById = async (paqueteId: number) => {
+    try {
+        const url = `/api/paquetes/${paqueteId}/cancel`;
+        console.log('[paquete.service] POST', url);
+        const response = await api.put(url);
+        console.log('[paquete.service] status', response.status);
+        return response.data;
+    } catch (error) {
+        console.error('Error cancelando paquete por ID:', error);
+        throw error;
+    }
+}
