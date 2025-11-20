@@ -1,5 +1,7 @@
-package com.turihub.backend.services.media;
+package com.turihub.backend.services.media.providers;
 
+import com.turihub.backend.globals.GlobalValues;
+import com.turihub.backend.interfaces.services.IStorageService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -11,8 +13,8 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.UUID;
 
-@Service
-public class FileService {
+
+public class LocalStorageService implements IStorageService {
     @Value("${media.path}")
     private String mediaPath;
 
@@ -28,16 +30,27 @@ public class FileService {
         }
         Path filePath = dirPath.resolve(filename);
         file.transferTo(filePath.toFile());
-        return filename;
+        //returns /media/filename.ext
+        return GlobalValues.MEDIA_FOLDER_PREFIX + filename;
     }
 
     public boolean deleteFile(String filePath) {
-        File file = new File(filePath);
+        String realPath = filePath.replace(GlobalValues.MEDIA_FOLDER_PREFIX, mediaPath);
+        File file = new File(realPath);
         if (file.exists()) {
           return file.delete();
         }
 
         return false;
+    }
+
+    public String getPublicFilenameFromUrl(String url) {
+
+        if (url == null || url.isEmpty()) {
+            return null;
+        }
+        String realPath = url.replace(GlobalValues.MEDIA_FOLDER_PREFIX, mediaPath);
+        return new File(realPath).getName();
     }
 
     private String getExtension(String filename) {

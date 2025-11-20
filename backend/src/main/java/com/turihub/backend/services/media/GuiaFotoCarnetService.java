@@ -1,24 +1,25 @@
 package com.turihub.backend.services.media;
 
 import com.turihub.backend.globals.GlobalValues;
+import com.turihub.backend.interfaces.services.IStorageService;
 import com.turihub.backend.models.media.GuiaFotoCarnet;
 import com.turihub.backend.models.users.Guia;
 import com.turihub.backend.repositories.media.GuiaFotoCarnetRepository;
+import com.turihub.backend.services.media.providers.LocalStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.List;
 
 @Service
 public class GuiaFotoCarnetService {
-    private final FileService fileService;
+    private final IStorageService storageService;
     private final GuiaFotoCarnetRepository guiaFotoCarnetRepository;
 
     @Autowired
-    public GuiaFotoCarnetService(FileService fileService, GuiaFotoCarnetRepository guiaFotoCarnetRepository) {
-        this.fileService = fileService;
+    public GuiaFotoCarnetService(IStorageService storageService, GuiaFotoCarnetRepository guiaFotoCarnetRepository) {
+        this.storageService = storageService;
         this.guiaFotoCarnetRepository = guiaFotoCarnetRepository;
     }
 
@@ -27,13 +28,13 @@ public class GuiaFotoCarnetService {
             throw new IllegalArgumentException("Se requieren exactamente dos archivos: anverso y reverso.");
         }
 
-        String fotoAnversoFilename = fileService.saveFile(files[0]);
-        String fotoReversoFilename = fileService.saveFile(files[1]);
+        String fotoAnversoFilename = storageService.saveFile(files[0]);
+        String fotoReversoFilename = storageService.saveFile(files[1]);
 
         GuiaFotoCarnet guiaFotoCarnet = new GuiaFotoCarnet();
         guiaFotoCarnet.setGuia(guia);
-        guiaFotoCarnet.setFotoAnversoPath(GlobalValues.MEDIA_FOLDER_PREFIX + fotoAnversoFilename);
-        guiaFotoCarnet.setFotoReversoPath(GlobalValues.MEDIA_FOLDER_PREFIX + fotoReversoFilename);
+        guiaFotoCarnet.setFotoAnversoPath(fotoAnversoFilename);
+        guiaFotoCarnet.setFotoReversoPath(fotoReversoFilename);
 
         return guiaFotoCarnetRepository.save(guiaFotoCarnet);
     }

@@ -73,15 +73,17 @@ public class PaqueteController {
     public PagedResponse<PaqueteDTO> searchPaquetes(
             @RequestParam("search") String searchTerm,
             @RequestParam(value = "page", defaultValue = "0") int page,
-            @RequestParam(value = "pageSize", defaultValue = "10") int pageSize)
+            @RequestParam(value = "pageSize", defaultValue = "10") int pageSize,
+            @RequestParam(value = "estado", defaultValue = "ACTIVO") String estado
+    )
     {
 
         PagedResponse<PaqueteDTO> result = new PagedResponse<PaqueteDTO>();
         try{
             SearchQuery searchQuery = new SearchQuery(searchTerm, page, pageSize);
-            int totalItems = paqueteService.countPaquetesBySearch(searchTerm);
+            int totalItems = paqueteService.countPaquetesBySearch(searchTerm, estado);
 
-            List<PaqueteDTO> paquetes = paqueteService.getPaquetesBySearch(searchQuery)
+            List<PaqueteDTO> paquetes = paqueteService.getPaquetesBySearch(searchQuery, estado)
                     .stream().map(m -> PaqueteDTO.fromModel(m)).toList();
             result.setContent(paquetes);
             result.setPageNumber(page);
