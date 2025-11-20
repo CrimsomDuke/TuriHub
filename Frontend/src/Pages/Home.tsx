@@ -6,7 +6,7 @@ import Pagination from "../components/Pagination";
 import { API_BASE_URL, MEDIA_SERVER_URL } from "../services/url";
 import "../styles/home.css";
 import "../styles/package-card.css";
-import "../components/Chatbot"
+import "../components/Chatbot";
 import type { Paquete } from "../types/Paquete";
 import Chatbot from "../components/Chatbot";
 import Header from "../components/Header";
@@ -44,7 +44,9 @@ export default function Home() {
     limitePersonasMaximo: "",
     localizacionId: "",
   });
-  const [localizaciones, setLocalizaciones] = useState<Array<import("../types/Paquete").LocalizacionDTO>>([]);
+  const [localizaciones, setLocalizaciones] = useState<
+    Array<import("../types/Paquete").LocalizacionDTO>
+  >([]);
   const navigate = useNavigate();
 
   async function fetchPackages(q = "", page = 0) {
@@ -119,119 +121,143 @@ export default function Home() {
       setLoading(false);
       fetchAbort.current = null;
     }
-}
+  }
 
-    useEffect(() => { fetchPackages("", 0); }, []);
+  useEffect(() => { fetchPackages("", 0); }, []);
 
-    
-
-    // Cargar localizaciones desde el backend para el combobox
-    useEffect(() => {
-      let mounted = true;
-      (async () => {
-        try {
-          const token = localStorage.getItem("token");
-          // Cargar todas las localizaciones disponibles (sin filtro de búsqueda)
-          const res = await fetch("/api/localizaciones/search?search=&page=0&pageSize=100", {
-            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-          });
-          if (!res.ok) return;
-          const json = await res.json();
-          if (json?.success && Array.isArray(json.content) && mounted) {
-            setLocalizaciones(json.content);
-          }
-        } catch (e) {
-          console.error("Error cargando localizaciones", e);
-        }
-      })();
-      return () => { mounted = false; };
-    }, []);
-
-    function buildAdvancedParams() {
-      const params = new URLSearchParams();
-      if (filters.titulo) params.append("titulo", filters.titulo);
-      if (filters.descripcion) params.append("descripcion", filters.descripcion);
-      if (filters.referencia) params.append("referencia", filters.referencia);
-      if (filters.precioMinimo) params.append("precioMinimo", filters.precioMinimo);
-      if (filters.precioMaximo) params.append("precioMaximo", filters.precioMaximo);
-      if (filters.limitePersonasMinimo) params.append("limitePersonasMinimo", filters.limitePersonasMinimo);
-      if (filters.limitePersonasMaximo) params.append("limitePersonasMaximo", filters.limitePersonasMaximo);
-      if (filters.localizacionId) params.append("localizacionId", filters.localizacionId);
-      params.append("page", "0");
-      params.append("pageSize", pageSize.toString());
-      params.append("estado", "ACTIVO");
-      return params.toString();
-    }
-
-    async function fetchAdvanced() {
-      if (fetchAbort.current) fetchAbort.current.abort();
-      const controller = new AbortController();
-      fetchAbort.current = controller;
-      setAdvLoading(true);
-      setLoading(true);
+  // Cargar localizaciones desde el backend para el combobox
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
       try {
         const token = localStorage.getItem("token");
-        const qs = buildAdvancedParams();
-        const res = await fetch(`/api/paquetes/advanced-search?${qs}`, {
+        const res = await fetch("/api/localizaciones/search?search=&page=0&pageSize=100", {
           headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-          signal: controller.signal,
         });
-        if (!res.ok) { setPackages([]); return; }
-        const data = await res.json();
-        const content = (data?.content ?? []) as Paquete[];
-
-        const withImages = await Promise.all(
-          content.map(async (p) => {
-            const id = p.id;
-            if (!id) return { ...p, imageUrl: null };
-            try {
-              const fotosRes = await fetch(`/api/paquetes/${id}/fotos`, {
-                headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-                signal: controller.signal,
-              });
-              if (!fotosRes.ok) return { ...p, imageUrl: null };
-              const fotosJson = await fotosRes.json();
-              const first = fotosJson?.content?.[0];
-              const imagePath = first?.imagePath ?? null;
-              
-              // Normalizar ruta y construir URL completa
-              const normalizedPath = normalizeImagePath(imagePath);
-              const imageUrl = normalizedPath ? `${API_BASE_URL}${normalizedPath}` : null;
-              
-              return { ...p, imageUrl };
-            } catch (err: any) {
-              if (err?.name === "AbortError") throw err;
-              console.error("Error fotos paquete", id, err);
-              return { ...p, imageUrl: null };
-            }
-          })
-        );
-
-        setPackages(withImages);
-      } catch (e: any) {
-        if (e?.name !== "AbortError") { console.error("Error advanced search", e); setPackages([]); }
-      } finally {
-        setAdvLoading(false);
-        setLoading(false);
-        fetchAbort.current = null;
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json?.success && Array.isArray(json.content) && mounted) {
+          setLocalizaciones(json.content);
+        }
+      } catch (e) {
+        console.error("Error cargando localizaciones", e);
       }
-    }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
-    function hasAdvancedFilters() {
-      return Object.values(filters).some((v) => v && v.toString().trim() !== "");
-    }
+  function buildAdvancedParams() {
+    const params = new URLSearchParams();
+    if (filters.titulo) params.append("titulo", filters.titulo);
+    if (filters.descripcion) params.append("descripcion", filters.descripcion);
+    if (filters.referencia) params.append("referencia", filters.referencia);
+    if (filters.precioMinimo)
+      params.append("precioMinimo", filters.precioMinimo);
+    if (filters.precioMaximo)
+      params.append("precioMaximo", filters.precioMaximo);
+    if (filters.limitePersonasMinimo)
+      params.append("limitePersonasMinimo", filters.limitePersonasMinimo);
+    if (filters.limitePersonasMaximo)
+      params.append("limitePersonasMaximo", filters.limitePersonasMaximo);
+    if (filters.localizacionId)
+      params.append("localizacionId", filters.localizacionId);
+    params.append("page", "0");
+    params.append("pageSize", pageSize.toString());
+    params.append("estado", "ACTIVO");
+    return params.toString();
+  }
 
-    function handleFilterChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
-      const { name, value } = e.target as HTMLInputElement;
-      setFilters((prev) => ({ ...prev, [name]: value }));
-    }
+  async function fetchAdvanced() {
+    if (fetchAbort.current) fetchAbort.current.abort();
+    const controller = new AbortController();
+    fetchAbort.current = controller;
+    setAdvLoading(true);
+    setLoading(true);
+    try {
+      const token = localStorage.getItem("token");
+      const qs = buildAdvancedParams();
+      const res = await fetch(`/api/paquetes/advanced-search?${qs}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        signal: controller.signal,
+      });
+      if (!res.ok) {
+        setPackages([]);
+        return;
+      }
+      const data = await res.json();
+      const content = (data?.content ?? []) as Paquete[];
 
-    function handleApplyFilters() { fetchAdvanced(); }
+      const withImages = await Promise.all(
+        content.map(async (p) => {
+          const id = p.id;
+          if (!id) return { ...p, imageUrl: null };
+          try {
+            const fotosRes = await fetch(`/api/paquetes/${id}/fotos`, {
+              headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+              signal: controller.signal,
+            });
+            if (!fotosRes.ok) return { ...p, imageUrl: null };
+            const fotosJson = await fotosRes.json();
+            const first = fotosJson?.content?.[0];
+            const imagePath = first?.imagePath ?? null;
+            
+            // Construir URL completa usando MEDIA_SERVER_URL
+            const imageUrl = imagePath ? `${MEDIA_SERVER_URL}${imagePath}` : null;
+            
+            return { ...p, imageUrl };
+          } catch (err: any) {
+            if (err?.name === "AbortError") throw err;
+            console.error("Error fotos paquete", id, err);
+            return { ...p, imageUrl: null };
+          }
+        })
+      );
 
-    function handleClearFilters() {
-      setFilters({ titulo: "", descripcion: "", referencia: "", precioMinimo: "", precioMaximo: "", limitePersonasMinimo: "", limitePersonasMaximo: "", localizacionId: "" });
-      fetchPackages(query);
+      setPackages(withImages);
+    } catch (e: any) {
+      if (e?.name !== "AbortError") {
+        console.error("Error advanced search", e);
+        setPackages([]);
+      }
+    } finally {
+      setAdvLoading(false);
+      setLoading(false);
+      fetchAbort.current = null;
     }
+  }
+
+  function hasAdvancedFilters() {
+    return Object.values(filters).some((v) => v && v.toString().trim() !== "");
+  }
+
+  function handleFilterChange(
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) {
+    const { name, value } = e.target as HTMLInputElement;
+    setFilters((prev) => ({ ...prev, [name]: value }));
+  }
+
+  function handleApplyFilters() {
+    fetchAdvanced();
+  }
+
+  function handleClearFilters() {
+    setFilters({
+      titulo: "",
+      descripcion: "",
+      referencia: "",
+      precioMinimo: "",
+      precioMaximo: "",
+      limitePersonasMinimo: "",
+      limitePersonasMaximo: "",
+      localizacionId: "",
+    });
+    fetchPackages(query);
+  }
+
+
 
     function handlePageChange(page: number) {
       setCurrentPage(page);
@@ -266,35 +292,71 @@ export default function Home() {
           <div className="filters-grid">
             <div>
               <label>Título</label>
-              <input name="titulo" value={filters.titulo} onChange={handleFilterChange} />
+              <input
+                name="titulo"
+                value={filters.titulo}
+                onChange={handleFilterChange}
+              />
             </div>
             <div>
               <label>Descripción</label>
-              <input name="descripcion" value={filters.descripcion} onChange={handleFilterChange} />
+              <input
+                name="descripcion"
+                value={filters.descripcion}
+                onChange={handleFilterChange}
+              />
             </div>
             <div>
               <label>Referencia</label>
-              <input name="referencia" value={filters.referencia} onChange={handleFilterChange} />
+              <input
+                name="referencia"
+                value={filters.referencia}
+                onChange={handleFilterChange}
+              />
             </div>
             <div>
               <label>Precio mínimo</label>
-              <input name="precioMinimo" value={filters.precioMinimo} onChange={handleFilterChange} type="number" />
+              <input
+                name="precioMinimo"
+                value={filters.precioMinimo}
+                onChange={handleFilterChange}
+                type="number"
+              />
             </div>
             <div>
               <label>Precio máximo</label>
-              <input name="precioMaximo" value={filters.precioMaximo} onChange={handleFilterChange} type="number" />
+              <input
+                name="precioMaximo"
+                value={filters.precioMaximo}
+                onChange={handleFilterChange}
+                type="number"
+              />
             </div>
             <div>
               <label>Límite personas mínimo</label>
-              <input name="limitePersonasMinimo" value={filters.limitePersonasMinimo} onChange={handleFilterChange} type="number" />
+              <input
+                name="limitePersonasMinimo"
+                value={filters.limitePersonasMinimo}
+                onChange={handleFilterChange}
+                type="number"
+              />
             </div>
             <div>
               <label>Límite personas máximo</label>
-              <input name="limitePersonasMaximo" value={filters.limitePersonasMaximo} onChange={handleFilterChange} type="number" />
+              <input
+                name="limitePersonasMaximo"
+                value={filters.limitePersonasMaximo}
+                onChange={handleFilterChange}
+                type="number"
+              />
             </div>
             <div>
               <label>Localización</label>
-              <select name="localizacionId" value={filters.localizacionId} onChange={handleFilterChange}>
+              <select
+                name="localizacionId"
+                value={filters.localizacionId}
+                onChange={handleFilterChange}
+              >
                 <option value="">-- Todas las localizaciones --</option>
                 {localizaciones.map((loc: any) => (
                   <option key={loc.id} value={loc.id}>
@@ -305,7 +367,12 @@ export default function Home() {
             </div>
           </div>
           <div className="filters-actions">
-            <button onClick={handleApplyFilters} disabled={!hasAdvancedFilters()}>Aplicar</button>
+            <button
+              onClick={handleApplyFilters}
+              disabled={!hasAdvancedFilters()}
+            >
+              Aplicar
+            </button>
             <button onClick={handleClearFilters}>Limpiar</button>
           </div>
         </div>
@@ -320,7 +387,11 @@ export default function Home() {
         <button
           className="down-btn"
           aria-label="Bajar al contenido"
-          onClick={() => document.getElementById("home-main")?.scrollIntoView({ behavior: "smooth" })}
+          onClick={() =>
+            document
+              .getElementById("home-main")
+              ?.scrollIntoView({ behavior: "smooth" })
+          }
         >
           ↓
         </button>
@@ -336,7 +407,9 @@ export default function Home() {
         {packages.length > 0 ? (
           <>
             {/* Si ya hay resultados mostramos la lista y solo un banner sutil mientras carga */}
-            {loading && <div className="loading-banner">Buscando paquetes...</div>}
+            {loading && (
+              <div className="loading-banner">Buscando paquetes...</div>
+            )}
             <div className="packages-grid">
               {packages.map((p) => (
                 <PackageCard key={p.id} paquete={p} />
@@ -349,15 +422,12 @@ export default function Home() {
             />
           </>
         ) : loading ? (
-          
           <div>Buscando paquetes...</div>
         ) : (
-        
           <div>No se encontraron paquetes.</div>
         )}
       </main>
       <Chatbot />
     </div>
-    
   );
 }

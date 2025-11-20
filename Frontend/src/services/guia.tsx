@@ -13,3 +13,13 @@ export const createGuia = async (guia: FormData) => {
         throw error;
     }
 }
+
+export const getGuiaByUserId = async (userId: string) => {
+    try {
+        const response = await api.get(`/api/guias/:userId?userId=${userId}`);
+        return response.data;
+    } catch (error) {
+        console.error('Error obteniendo guía por ID de usuario:', error);
+        throw error;
+    }
+}

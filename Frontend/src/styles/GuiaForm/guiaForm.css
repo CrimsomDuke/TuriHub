@@ -45,7 +45,7 @@
     linear-gradient(135deg, #f8fafb 0%, #e1e8ed 100%);
   position: relative;
   overflow-x: hidden;
-  overflow-y: auto;
+  overflow-y: hidden;
 }
 
 .guia-form-wrapper::before {

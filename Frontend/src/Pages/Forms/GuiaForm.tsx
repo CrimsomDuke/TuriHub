@@ -121,7 +121,7 @@ export default function GuideForm() {
 
       setSuccess("Guía creado correctamente.");
       setTimeout(() => {
-        navigate("/user/guia");
+        navigate("/guia/home");
       }, 900);
     } catch (err: unknown) {
       console.error(err);

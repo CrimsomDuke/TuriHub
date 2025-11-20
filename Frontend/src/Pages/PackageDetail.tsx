@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef } from "react";
 /// <reference types="google.maps" />
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { API_BASE_URL } from "../services/url";
+import { MEDIA_SERVER_URL } from "../services/url";
 import { getMe } from "../services/user";
 import type { Paquete, PaqueteFoto } from "../types/Paquete";
 import type { PaqueteUserReviewDTO } from "../types/Review";
@@ -185,9 +185,8 @@ export default function PackageDetail() {
     if (fotos.length > 0) {
       const imagePath = fotos[0].imagePath || "";
       // Normalizar ruta y construir URL completa
-      const normalizedPath = normalizeImagePath(imagePath);
-      const url = normalizedPath ? `${API_BASE_URL}${normalizedPath}` : "/placeholder.jpg";
-      setMainImageUrl(url);
+      const imageUrl = imagePath ? `${MEDIA_SERVER_URL}${imagePath}` : "/placeholder.jpg";
+      setMainImageUrl(imageUrl);
     } else {
       setMainImageUrl(paquete?.imageUrl ?? "/placeholder.jpg");
     }
@@ -415,8 +414,7 @@ export default function PackageDetail() {
               {fotos.map((f) => {
                 const imagePath = f.imagePath || "";
                 // Normalizar ruta y construir URL completa
-                const normalizedPath = normalizeImagePath(imagePath);
-                const url = normalizedPath ? `${API_BASE_URL}${normalizedPath}` : "/placeholder.jpg";
+                const url = imagePath ? `${MEDIA_SERVER_URL}${imagePath}` : "/placeholder.jpg";
                 const isActive = mainImageUrl === url;
                 return (
                   <img
