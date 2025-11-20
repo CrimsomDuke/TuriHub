@@ -40,15 +40,16 @@
   width:320px;
   max-width: calc(100vw - 32px);
   height:420px;
-  background:#fff;
+  background: var(--card-bg);
   border-radius:12px;
-  box-shadow:0 10px 30px rgba(2,6,23,0.2);
+  box-shadow:0 10px 30px var(--card-shadow);
   display:flex;
   flex-direction:column;
   overflow:hidden;
-  transition: transform 180ms ease, opacity 180ms ease;
+  transition: transform 180ms ease, opacity 180ms ease, background-color 0.3s ease;
   transform: translateY(0);
   opacity: 1;
+  border: 1px solid var(--border-color);
 }
 
 /* Si quieres efecto al abrir, inicialmente la ventana puede escalar desde abajo */
@@ -73,7 +74,7 @@
   flex:1;
   padding:10px;
   overflow:auto;
-  background: linear-gradient(180deg,#fbfbfd,#f7f9fc);
+  background: var(--bg-secondary);
 }
 .chatbot-message { margin:8px 0; display:flex; }
 .chatbot-message.user { justify-content:flex-end; }
@@ -81,8 +82,8 @@
   max-width:75%;
   padding:10px 12px;
   border-radius:12px;
-  background:#e6eef8;
-  color:#0b1220;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
   font-size:14px;
   line-height:1.25;
 }
@@ -91,14 +92,21 @@
   display:flex;
   gap:8px;
   padding:10px;
-  border-top:1px solid #eef2ff;
-  background:#fff;
+  border-top:1px solid var(--border-color);
+  background: var(--card-bg);
 }
 .chatbot-input input {
   flex:1;
   padding:8px 10px;
-  border:1px solid #dbeafe;
+  border:1px solid var(--input-border);
   border-radius:8px;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  transition: border-color 0.2s ease, background-color 0.3s ease;
+}
+.chatbot-input input:focus {
+  outline: none;
+  border-color: #2563eb;
 }
 .chatbot-input button {
   background:#2563eb; color:#fff; border:none; padding:8px 12px; border-radius:8px; cursor:pointer;

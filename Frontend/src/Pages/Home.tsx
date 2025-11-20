@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import PackageCard from "../components/PackageCard";
 import MyReservations from "../components/MyReservations";
 import Pagination from "../components/Pagination";
-import { API_BASE_URL, MEDIA_SERVER_URL } from "../services/url";
+import { MEDIA_SERVER_URL } from "../services/url";
 import "../styles/home.css";
 import "../styles/package-card.css";
 import "../components/Chatbot";
