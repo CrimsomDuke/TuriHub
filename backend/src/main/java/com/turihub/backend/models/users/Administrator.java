@@ -15,6 +15,8 @@ public class Administrator {
 
     @OneToOne
     @MapsId
+    @Getter
+    @Setter
     @JoinColumn(name="user_id", insertable = false, updatable = false)
     private User user;
 

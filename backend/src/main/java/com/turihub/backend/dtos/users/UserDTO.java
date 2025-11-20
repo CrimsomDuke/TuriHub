@@ -15,6 +15,7 @@ public class UserDTO {
     private String email;
     private String username;
     private String phoneNumber;
+    private boolean isAdministrator;
 
     //map from Model
     public static UserDTO fromModel(com.turihub.backend.models.users.User user) {
