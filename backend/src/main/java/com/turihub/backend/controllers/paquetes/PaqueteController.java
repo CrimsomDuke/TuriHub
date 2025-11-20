@@ -292,6 +292,20 @@ public class PaqueteController {
         return result;
     }
 
+    @PutMapping("/{paqueteId}/cancel")
+    public StandardResult<Paquete> deactivatePaquete(@PathVariable Long paqueteId) {
+        StandardResult<Paquete> result = new StandardResult<>();
+        try {
+            Paquete paquete = paqueteService.deactivatePaquete(paqueteId);
+            result.setData(paquete);
+            result.setSuccess(true);
+        } catch (Exception ex) {
+            result.setSuccess(false);
+            result.setErrorMessage(ex.getMessage());
+        }
+        return result;
+    }
+
     private void validatePaqueteCreateDTO(PaqueteCreateDTO dto) throws Exception {
 
         if(dto.getTitulo() == null || dto.getTitulo().length() < 10 || dto.getTitulo().length() > 300) {

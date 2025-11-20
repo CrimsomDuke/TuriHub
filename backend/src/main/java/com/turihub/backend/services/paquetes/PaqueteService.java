@@ -1,9 +1,12 @@
 package com.turihub.backend.services.paquetes;
 
+import com.turihub.backend.controllers.paquetes.PaqueteController;
 import com.turihub.backend.dtos.paquetes.PaqueteAdvancedSearchDTO;
 import com.turihub.backend.dtos.paquetes.paquete_participantes.PaqueteParticipantesDTO;
 import com.turihub.backend.dtos.pojos.SearchQuery;
 import com.turihub.backend.models.paquetes.Paquete;
+import com.turihub.backend.models.paquetes.PaqueteParticipante;
+import com.turihub.backend.repositories.paquetes.PaqueteParticipanteRepository;
 import com.turihub.backend.repositories.paquetes.PaqueteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -40,6 +43,7 @@ public class PaqueteService {
     private final MonedaRepository monedaRepository;
     private final EstadoPaqueteRepository estadoPaqueteRepository;
     private final GuiaRepository guiaRepository;
+    private final PaqueteParticipanteRepository paqueteParticipanteRepository;
 
     @Autowired
     public PaqueteService(PaqueteRepository paqueteRepository, PaqueteFotoService paqueteFotoService,
@@ -47,7 +51,8 @@ public class PaqueteService {
                          TipoTurismoRepository tipoTurismoRepository,
                          MonedaRepository monedaRepository,
                          EstadoPaqueteRepository estadoPaqueteRepository,
-                         GuiaRepository guiaRepository) {
+                         GuiaRepository guiaRepository,
+                          PaqueteParticipanteRepository paqueteParticipanteRepository) {
         this.paqueteRepository = paqueteRepository;
         this.paqueteFotoService = paqueteFotoService;
         this.localizacionRepository = localizacionRepository;
@@ -55,6 +60,7 @@ public class PaqueteService {
         this.monedaRepository = monedaRepository;
         this.estadoPaqueteRepository = estadoPaqueteRepository;
         this.guiaRepository = guiaRepository;
+        this.paqueteParticipanteRepository = paqueteParticipanteRepository;
     }
 
     public Paquete getPaqueteById(Long paqueteId) {
@@ -180,6 +186,30 @@ public class PaqueteService {
     public List<Paquete> getPaquetesByGuiaId(Long guiaId, int page, int pageSize) {
         Pageable pageable = PageRequest.of(page, pageSize);
         return paqueteRepository.findByGuiaId(guiaId, pageable);
+    }
+
+    public Paquete deactivatePaquete(Long paqueteId) throws Exception {
+        Paquete paquete = paqueteRepository.findById(paqueteId).orElse(null);
+        if (paquete == null) {
+            throw new Exception("Paquete no encontrado con ID: " + paqueteId);
+        }
+        EstadoPaquete estadoInactivo = estadoPaqueteRepository.findById("CANCELADO").orElse(null);
+        if (estadoInactivo == null) {
+            throw new Exception("Estado de paquete CANCELADO no encontrado.");
+        }
+
+        if(paquete.getEstado().getNombre().equals("CANCELADO")){
+            throw new Exception("El paquete ya está cancelado.");
+        }
+
+        List<PaqueteParticipante> participantes = paqueteParticipanteRepository.findByPaqueteId(paqueteId);
+        if(participantes != null && !participantes.isEmpty()){
+            throw new Exception("No se puede cancelar el paquete porque tiene participantes asociados. Debe generar una solicitud de cancelación.");
+        }
+
+        paquete.setEstado(estadoInactivo);
+        paquete.setEstadoNombre(estadoInactivo.getNombre());
+        return paqueteRepository.save(paquete);
     }
 
     public long countPaquetesByGuiaId(Long guiaId) {

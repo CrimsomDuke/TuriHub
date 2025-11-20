@@ -7,6 +7,7 @@ import com.turihub.backend.dtos.pojos.TokenAuth;
 import com.turihub.backend.dtos.users.UserDTO;
 import com.turihub.backend.models.users.User;
 import com.turihub.backend.services.auth.JwtService;
+import com.turihub.backend.services.users.AdministratorService;
 import com.turihub.backend.services.users.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,12 +27,15 @@ public class UserController {
     private final ModelMapper modelMapper;
     private final UserService userService;
     private final JwtService jwtService;
+    private final AdministratorService administratorService;
 
     @Autowired
-    public UserController(ModelMapper modelMapper, UserService userService, JwtService jwtService) {
+    public UserController(ModelMapper modelMapper, UserService userService,
+                          JwtService jwtService, AdministratorService administratorService) {
         this.modelMapper = modelMapper;
         this.userService = userService;
         this.jwtService = jwtService;
+        this.administratorService = administratorService;
     }
 
     @Operation(summary = "Obtiene todos los usuarios", description = "Retorna una lista de usuarios")
@@ -80,6 +84,10 @@ public class UserController {
             String username = jwtService.extractUsername(token);
             User user = userService.getByUsername(username);
             UserDTO userDTO = modelMapper.map(user, UserDTO.class);
+
+            boolean isAdmin = administratorService.isUserAdministrator(user.getId());
+            userDTO.setAdministrator(isAdmin);
+
             StandardResult<UserDTO> result = new StandardResult<>(true, "Usuario obtenido exitosamente", userDTO);
             return ResponseEntity.ok(result);
         } catch (Exception ex) {
