@@ -85,16 +85,16 @@ const CreatePaqueteForm: React.FC = () => {
   // Image validation function
   const validateImageFile = (file: File): string | null => {
     const maxSize = 5 * 1024 * 1024; // 5MB
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-    
+    const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
+
     if (!allowedTypes.includes(file.type)) {
       return `${file.name}: Tipo no permitido. Use JPEG, PNG o WebP.`;
     }
-    
+
     if (file.size > maxSize) {
       return `${file.name}: Tamaño muy grande. Máximo 5MB.`;
     }
-    
+
     return null;
   };
 
@@ -122,14 +122,17 @@ const CreatePaqueteForm: React.FC = () => {
       try {
         console.log("[CreatePaqueteForm] Starting to load user and tipos...");
         const me = await getMe();
-        console.log("[CreatePaqueteForm] User loaded:", me?.id ? "success" : "failed");
-        
+        console.log(
+          "[CreatePaqueteForm] User loaded:",
+          me?.id ? "success" : "failed"
+        );
+
         const tipos = await getTipoTurismos();
         console.log("[CreatePaqueteForm] Raw tipos response:", tipos);
-        
+
         if (!mounted) return;
         setGuiaId(me.id);
-        
+
         const tiposArray = Array.isArray(tipos) ? tipos : [];
         setTipoTurismos(tiposArray);
         console.log(
@@ -142,7 +145,9 @@ const CreatePaqueteForm: React.FC = () => {
         console.error("[CreatePaqueteForm] Error loading data:", err);
         if (mounted) {
           setTipoTurismos([]);
-          setErrorMsg("Error cargando tipos de turismo. Por favor recarga la página.");
+          setErrorMsg(
+            "Error cargando tipos de turismo. Por favor recarga la página."
+          );
         }
       } finally {
         if (mounted) setLoadingTipos(false);
@@ -192,7 +197,7 @@ const CreatePaqueteForm: React.FC = () => {
   // Cleanup URLs when component unmounts
   useEffect(() => {
     return () => {
-      imagesPreviews.forEach(url => URL.revokeObjectURL(url));
+      imagesPreviews.forEach((url) => URL.revokeObjectURL(url));
     };
   }, [imagesPreviews]);
 
@@ -214,12 +219,12 @@ const CreatePaqueteForm: React.FC = () => {
     if (!Number.isFinite(precioNum) || precioNum <= 0) return false;
     if (!Number.isFinite(limiteNum) || limiteNum <= 0) return false;
     if (!form.fechaInicio || !form.fechaFin) return false;
-    
+
     // Date validations
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Date().toISOString().split("T")[0];
     if (form.fechaInicio < today) return false; // No fechas pasadas
     if (form.fechaFin < form.fechaInicio) return false; // Fecha fin debe ser posterior
-    
+
     return true;
   }, [form, selectedLocalizacion, guiaId]);
 
@@ -260,15 +265,19 @@ const CreatePaqueteForm: React.FC = () => {
     // Verificar límite total
     const totalAfterAdd = images.length + files.length;
     if (totalAfterAdd > 4) {
-      newErrors.push(`Solo puede subir hasta 4 imágenes. Actualmente tiene ${images.length}.`);
+      newErrors.push(
+        `Solo puede subir hasta 4 imágenes. Actualmente tiene ${images.length}.`
+      );
       setImageErrors(newErrors);
       return;
     }
 
     // Validar cada archivo
-    files.forEach(file => {
+    files.forEach((file) => {
       // Verificar duplicados por nombre
-      const isDuplicate = images.some(existingFile => existingFile.name === file.name);
+      const isDuplicate = images.some(
+        (existingFile) => existingFile.name === file.name
+      );
       if (isDuplicate) {
         newErrors.push(`${file.name}: Archivo ya agregado.`);
         return;
@@ -287,27 +296,32 @@ const CreatePaqueteForm: React.FC = () => {
     });
 
     // Actualizar estados
-    setImages(prev => [...prev, ...validFiles]);
+    setImages((prev) => [...prev, ...validFiles]);
     setImagesPreviews(newPreviews);
     setImageErrors(newErrors);
 
     // Limpiar el input
-    e.target.value = '';
+    e.target.value = "";
   };
 
   const removeImage = (index: number) => {
     // Revocar URL del preview para liberar memoria
     URL.revokeObjectURL(imagesPreviews[index]);
-    
+
     // Actualizar estados
-    setImages(prev => prev.filter((_, i) => i !== index));
-    setImagesPreviews(prev => prev.filter((_, i) => i !== index));
-    
+    setImages((prev) => prev.filter((_, i) => i !== index));
+    setImagesPreviews((prev) => prev.filter((_, i) => i !== index));
+
     // Limpiar errores si ya no hay imágenes
     if (images.length === 1) {
       setImageErrors([]);
     }
   };
+
+  const navigateToCreateLocalizacion = () => {
+    navigate("/localizaciones");
+
+  }
 
   const handleSelectLocalizacion = (loc: LocalizacionResultItem) => {
     const casted = loc as unknown as LocalizacionDTO;
@@ -379,10 +393,8 @@ const CreatePaqueteForm: React.FC = () => {
     }
   };
 
-
-
   return (
-    <div className={`create-paquete-wrapper ${submitting ? 'loading' : ''}`}>
+    <div className={`create-paquete-wrapper ${submitting ? "loading" : ""}`}>
       <div className="main-container">
         <div className="form-content">
           {/* Header del formulario */}
@@ -391,15 +403,9 @@ const CreatePaqueteForm: React.FC = () => {
             <h2 className="form-title">Crear Nuevo Paquete</h2>
           </div>
 
-          {errorMsg && (
-            <div className="alert alert-error">
-              {errorMsg}
-            </div>
-          )}
+          {errorMsg && <div className="alert alert-error">{errorMsg}</div>}
           {successMsg && (
-            <div className="alert alert-success">
-              {successMsg}
-            </div>
+            <div className="alert alert-success">{successMsg}</div>
           )}
 
           <form onSubmit={handleSubmit} className="card-form">
@@ -414,7 +420,7 @@ const CreatePaqueteForm: React.FC = () => {
                 placeholder="Nombre del paquete turístico"
               />
             </div>
-            
+
             <div className="form-group">
               <label className="form-label required">Descripción</label>
               <textarea
@@ -426,7 +432,7 @@ const CreatePaqueteForm: React.FC = () => {
                 placeholder="Describe tu paquete turístico..."
               />
             </div>
-            
+
             <div className="form-group">
               <label className="form-label required">Referencia</label>
               <input
@@ -447,8 +453,10 @@ const CreatePaqueteForm: React.FC = () => {
                       type="date"
                       className="form-input date-input"
                       value={form.fechaInicio}
-                      min={new Date().toISOString().split('T')[0]}
-                      onChange={(e) => updateField("fechaInicio", e.target.value)}
+                      min={new Date().toISOString().split("T")[0]}
+                      onChange={(e) =>
+                        updateField("fechaInicio", e.target.value)
+                      }
                       required
                     />
                     <Calendar className="date-icon" size={16} />
@@ -461,7 +469,10 @@ const CreatePaqueteForm: React.FC = () => {
                       type="date"
                       className="form-input date-input"
                       value={form.fechaFin}
-                      min={form.fechaInicio || new Date().toISOString().split('T')[0]}
+                      min={
+                        form.fechaInicio ||
+                        new Date().toISOString().split("T")[0]
+                      }
                       onChange={(e) => updateField("fechaFin", e.target.value)}
                       required
                     />
@@ -470,7 +481,7 @@ const CreatePaqueteForm: React.FC = () => {
                 </div>
               </div>
             </div>
-            
+
             <div className="form-group">
               <div className="form-row">
                 <div className="form-col">
@@ -486,13 +497,17 @@ const CreatePaqueteForm: React.FC = () => {
                   />
                 </div>
                 <div className="form-col">
-                  <label className="form-label required">Límite de Personas</label>
+                  <label className="form-label required">
+                    Límite de Personas
+                  </label>
                   <input
                     type="number"
                     className="form-input"
                     min={1}
                     value={form.limitePersonas}
-                    onChange={(e) => updateField("limitePersonas", e.target.value)}
+                    onChange={(e) =>
+                      updateField("limitePersonas", e.target.value)
+                    }
                     required
                     placeholder="Máximo de personas"
                   />
@@ -504,7 +519,9 @@ const CreatePaqueteForm: React.FC = () => {
               <select
                 className="form-select"
                 value={form.tipo_turismo_nombre}
-                onChange={(e) => updateField("tipo_turismo_nombre", e.target.value)}
+                onChange={(e) =>
+                  updateField("tipo_turismo_nombre", e.target.value)
+                }
                 required
                 disabled={loadingTipos}
               >
@@ -522,13 +539,20 @@ const CreatePaqueteForm: React.FC = () => {
                 ))}
               </select>
               {!loadingTipos && tipoTurismos.length === 0 && (
-                <div className="text-muted" style={{ color: 'var(--c-error)', marginTop: '0.5rem' }}>
-                  <AlertTriangle size={16} style={{ display: 'inline', marginRight: '8px' }} />
-                  No se pudieron cargar los tipos de turismo. Verifica tu conexión.
+                <div
+                  className="text-muted"
+                  style={{ color: "var(--c-error)", marginTop: "0.5rem" }}
+                >
+                  <AlertTriangle
+                    size={16}
+                    style={{ display: "inline", marginRight: "8px" }}
+                  />
+                  No se pudieron cargar los tipos de turismo. Verifica tu
+                  conexión.
                 </div>
               )}
             </div>
-            
+
             <div className="form-group">
               <fieldset className="form-fieldset">
                 <legend className="form-legend">Incluye</legend>
@@ -549,7 +573,9 @@ const CreatePaqueteForm: React.FC = () => {
                       type="checkbox"
                       className="checkbox-input"
                       checked={form.incluyeComida}
-                      onChange={(e) => updateField("incluyeComida", e.target.checked)}
+                      onChange={(e) =>
+                        updateField("incluyeComida", e.target.checked)
+                      }
                     />
                     Comida
                   </label>
@@ -567,82 +593,87 @@ const CreatePaqueteForm: React.FC = () => {
                 </div>
               </fieldset>
             </div>
-        <div style={{ position: "relative" }}>
-          <label>
-            <MapPin size={16} style={{ display: 'inline', marginRight: '8px' }} />
-            Buscar Localización *
-          </label>
-          <input
-            type="text"
-            value={searchTerm}
-            placeholder="Nombre de localización"
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setSelectedLocalizacion(null);
-            }}
-            autoComplete="off"
-          />
-          {searchingLoc && (
-            <div style={{ fontSize: "0.8rem" }}>Buscando...</div>
-          )}
-          {locResults.length > 0 && (
-            <ul
-              style={{
-                listStyle: "none",
-                padding: 0,
-                margin: "0.25rem 0",
-                border: "1px solid #ccc",
-                borderRadius: 4,
-                maxHeight: 160,
-                overflowY: "auto",
-                background: "#fff",
-                position: "absolute",
-                width: "100%",
-                zIndex: 10,
-              }}
-            >
-              {locResults.map((loc) => (
-                <li
-                  key={loc.id}
+            <div style={{ position: "relative" }}>
+              <label>
+                <MapPin
+                  size={16}
+                  style={{ display: "inline", marginRight: "8px" }}
+                />
+                Buscar Localización *
+              </label>
+              <input
+                type="text"
+                value={searchTerm}
+                placeholder="Nombre de localización"
+                onChange={(e) => {
+                  setSearchTerm(e.target.value);
+                  setSelectedLocalizacion(null);
+                }}
+                autoComplete="off"
+              />
+              {searchingLoc && (
+                <div style={{ fontSize: "0.8rem" }}>Buscando...</div>
+              )}
+              {locResults.length > 0 && (
+                <ul
                   style={{
-                    padding: "0.4rem 0.6rem",
-                    cursor: "pointer",
-                    borderBottom: "1px solid #eee",
+                    listStyle: "none",
+                    padding: 0,
+                    margin: "0.25rem 0",
+                    border: "1px solid #ccc",
+                    borderRadius: 4,
+                    maxHeight: 160,
+                    overflowY: "auto",
+                    background: "#fff",
+                    position: "absolute",
+                    width: "100%",
+                    zIndex: 10,
                   }}
-                  onClick={() => handleSelectLocalizacion(loc)}
                 >
-                  <strong>{loc.nombre}</strong>{" "}
-                  {loc.ciudad?.nombre && (
-                    <span style={{ fontSize: "0.75rem", color: "#555" }}>
-                      ({loc.ciudad.nombre}
-                      {loc.ciudad.pais?.nombre
-                        ? `, ${loc.ciudad.pais.nombre}`
-                        : ""}
-                      )
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-          {selectedLocalizacion && (
-            <div
-              style={{
-                marginTop: "0.25rem",
-                fontSize: "0.85rem",
-                color: "#0a5",
-              }}
-            >
-              Seleccionado: {selectedLocalizacion.nombre}
+                  {locResults.map((loc) => (
+                    <li
+                      key={loc.id}
+                      style={{
+                        padding: "0.4rem 0.6rem",
+                        cursor: "pointer",
+                        borderBottom: "1px solid #eee",
+                      }}
+                      onClick={() => handleSelectLocalizacion(loc)}
+                    >
+                      <strong>{loc.nombre}</strong>{" "}
+                      {loc.ciudad?.nombre && (
+                        <span style={{ fontSize: "0.75rem", color: "#555" }}>
+                          ({loc.ciudad.nombre}
+                          {loc.ciudad.pais?.nombre
+                            ? `, ${loc.ciudad.pais.nombre}`
+                            : ""}
+                          )
+                        </span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {selectedLocalizacion && (
+                <div
+                  style={{
+                    marginTop: "0.25rem",
+                    fontSize: "0.85rem",
+                    color: "#0a5",
+                  }}
+                >
+                  Seleccionado: {selectedLocalizacion.nombre}
+                </div>
+              )}
             </div>
-          )}
-        </div>
-                    <div className="form-group">
+            <div className="form-group">
               <label className="form-label">Vista de Mapa</label>
               <div className="map-container">
-                {!selectedLocalizacion?.latitud || !selectedLocalizacion?.longitud ? (
+                {!selectedLocalizacion?.latitud ||
+                !selectedLocalizacion?.longitud ? (
                   <div className="map-placeholder">
-                    Seleccione una localización con coordenadas para vista de mapa
+                    Seleccione una localización con coordenadas para vista de
+                    mapa
                   </div>
                 ) : (
                   <iframe
@@ -653,10 +684,23 @@ const CreatePaqueteForm: React.FC = () => {
                   />
                 )}
               </div>
+
+              <button 
+              type="submit" 
+              className="btn btn-primary btn-sm"
+              onClick={navigateToCreateLocalizacion}
+              >
+                Agregar Nueva Localización
+              </button>
+              
             </div>
+
             <div className="form-group">
               <label className="form-label">
-                <Upload size={16} style={{ display: 'inline', marginRight: '8px' }} />
+                <Upload
+                  size={16}
+                  style={{ display: "inline", marginRight: "8px" }}
+                />
                 Imágenes del Paquete
               </label>
               <div className="images-container">
@@ -668,14 +712,12 @@ const CreatePaqueteForm: React.FC = () => {
                   onChange={handleImagesChange}
                   disabled={images.length >= 4}
                 />
-                
+
                 {/* Contador */}
                 <div className="images-counter">
                   {images.length}/4 imágenes cargadas
                   {images.length >= 4 && (
-                    <span className="limit-reached">
-                      (Límite alcanzado)
-                    </span>
+                    <span className="limit-reached">(Límite alcanzado)</span>
                   )}
                 </div>
 
@@ -693,7 +735,10 @@ const CreatePaqueteForm: React.FC = () => {
                   <div className="files-simple-list">
                     {images.map((file, index) => (
                       <div key={index} className="file-simple-item">
-                        <Image size={16} style={{ display: 'inline', marginRight: '8px' }} />
+                        <Image
+                          size={16}
+                          style={{ display: "inline", marginRight: "8px" }}
+                        />
                         <span className="file-simple-name">{file.name}</span>
                         <button
                           type="button"
@@ -709,10 +754,10 @@ const CreatePaqueteForm: React.FC = () => {
                 )}
               </div>
               <div className="text-muted">
-                Sube hasta 4 imágenes en formato JPEG, PNG o WebP (máx. 5MB cada una)
+                Sube hasta 4 imágenes en formato JPEG, PNG o WebP (máx. 5MB cada
+                una)
               </div>
             </div>
-
 
             <div className="form-actions">
               <button
@@ -723,39 +768,51 @@ const CreatePaqueteForm: React.FC = () => {
                 {submitting ? "Creando..." : "✨ Crear Paquete"}
               </button>
             </div>
-            
+
             {!isValid && (
               <div className="validation-message">
                 {(() => {
-                  const today = new Date().toISOString().split('T')[0];
+                  const today = new Date().toISOString().split("T")[0];
                   if (form.fechaInicio && form.fechaInicio < today) {
                     return (
                       <>
-                        <AlertTriangle size={16} style={{ display: 'inline', marginRight: '8px' }} />
+                        <AlertTriangle
+                          size={16}
+                          style={{ display: "inline", marginRight: "8px" }}
+                        />
                         La fecha de inicio no puede ser anterior a hoy.
                       </>
                     );
                   }
-                  if (form.fechaFin && form.fechaInicio && form.fechaFin < form.fechaInicio) {
+                  if (
+                    form.fechaFin &&
+                    form.fechaInicio &&
+                    form.fechaFin < form.fechaInicio
+                  ) {
                     return (
                       <>
-                        <AlertTriangle size={16} style={{ display: 'inline', marginRight: '8px' }} />
+                        <AlertTriangle
+                          size={16}
+                          style={{ display: "inline", marginRight: "8px" }}
+                        />
                         La fecha de fin debe ser posterior a la fecha de inicio.
                       </>
                     );
                   }
                   return (
                     <>
-                      <AlertTriangle size={16} style={{ display: 'inline', marginRight: '8px' }} />
-                      Complete los campos obligatorios y seleccione una localización válida.
+                      <AlertTriangle
+                        size={16}
+                        style={{ display: "inline", marginRight: "8px" }}
+                      />
+                      Complete los campos obligatorios y seleccione una
+                      localización válida.
                     </>
                   );
                 })()}
               </div>
             )}
           </form>
-          
-
         </div>
       </div>
     </div>
