@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import PackageCard from "../components/PackageCard";
 import MyReservations from "../components/MyReservations";
 import Pagination from "../components/Pagination";
-import { API_BASE_URL, MEDIA_SERVER_URL } from "../services/url";
+import { MEDIA_SERVER_URL } from "../services/url";
 import "../styles/home.css";
 import "../styles/package-card.css";
 import "../components/Chatbot";
@@ -131,41 +131,9 @@ export default function Home() {
     (async () => {
       try {
         const token = localStorage.getItem("token");
-        const qs = buildAdvancedParams();
-        const res = await fetch(`/api/paquetes/advanced-search?${qs}`, {
+        const res = await fetch("/api/localizaciones/search?search=&page=0&pageSize=100", {
           headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-          signal: controller.signal,
         });
-        if (!res.ok) { setPackages([]); return; }
-        const data = await res.json();
-        const content = (data?.content ?? []) as Paquete[];
-
-        const withImages = await Promise.all(
-          content.map(async (p) => {
-            const id = p.id;
-            if (!id) return { ...p, imageUrl: null };
-            try {
-              const fotosRes = await fetch(`/api/paquetes/${id}/fotos`, {
-                headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-                signal: controller.signal,
-              });
-              if (!fotosRes.ok) return { ...p, imageUrl: null };
-              const fotosJson = await fotosRes.json();
-              const first = fotosJson?.content?.[0];
-              const imagePath = first?.imagePath ?? null;
-              
-              // Normalizar ruta y construir URL completa
-              const normalizedPath = normalizeImagePath(imagePath);
-              const imageUrl = normalizedPath ? `${API_BASE_URL}${normalizedPath}` : null;
-              
-              return { ...p, imageUrl };
-            } catch (err: any) {
-              if (err?.name === "AbortError") throw err;
-              console.error("Error fotos paquete", id, err);
-              return { ...p, imageUrl: null };
-            }
-          })
-        );
         if (!res.ok) return;
         const json = await res.json();
         if (json?.success && Array.isArray(json.content) && mounted) {
@@ -234,8 +202,10 @@ export default function Home() {
             const fotosJson = await fotosRes.json();
             const first = fotosJson?.content?.[0];
             const imagePath = first?.imagePath ?? null;
-            const filename = filenameFromPath(imagePath);
-            const imageUrl = filename ? `/turihub_media/${filename}` : null;
+            
+            // Construir URL completa usando MEDIA_SERVER_URL
+            const imageUrl = imagePath ? `${MEDIA_SERVER_URL}${imagePath}` : null;
+            
             return { ...p, imageUrl };
           } catch (err: any) {
             if (err?.name === "AbortError") throw err;
@@ -286,27 +256,6 @@ export default function Home() {
     });
     fetchPackages(query);
   }
-
-
-
-async function checkGuia() {
-  try {
-    const userData = await getMe();
-    const userId = userData.id.toString();
-    console.log("Usuario actual ID:", userId);
-    const guiaData = await getGuiaByUserId(userId);
-
-    if (guiaData && guiaData.success === true && !guiaData.errorMessage && guiaData.data) {
-      navigate("/guia/home");
-    } else {
-      console.log("Usuario no registrado como guía, redirigiendo...");
-      navigate("/guia/form");
-    }
-  } catch (error) {
-    console.error("Error verificando guía:", error);
-    navigate("/guia/form");
-  }
-}
 
 
 
@@ -428,8 +377,7 @@ async function checkGuia() {
           </div>
         </div>
       )}
-
-      {}
+      
       <div className="hero">
         <div className="hero-inner">
           <h1>Explora paquetes y experiencias</h1>

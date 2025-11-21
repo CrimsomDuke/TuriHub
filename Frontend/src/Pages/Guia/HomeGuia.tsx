@@ -5,6 +5,7 @@ import PaqueteGuiaCard from "../../components/Guia/PaqueteGuiaCard";
 import { getMe } from "../../services/user";
 import { getGuiaByUserId } from "../../services/guia";
 import { getPaquetesByGuiaId, cancelePaqueteById } from '../../services/paquete';
+import { MEDIA_SERVER_URL } from "../../services/url";
 import "../../styles/Home.css";
 
 export default function HomeGuia() {
@@ -16,11 +17,6 @@ export default function HomeGuia() {
   // Ref para manejo de cancelación de fetch
   const fetchAbort = useRef<AbortController | null>(null);
   const navigate = useNavigate();
-
-  function filenameFromPath(p?: string) {
-    if (!p) return null;
-    return p.split(/[/\\]+/).pop() ?? null;
-  }
 
   // logout: eliminar token y navegar a login
   function handleLogout() {
@@ -103,8 +99,8 @@ export default function HomeGuia() {
             const fotosJson = await fotosRes.json();
             const first = fotosJson?.content?.[0];
             const imagePath = first?.imagePath ?? null;
-            const filename = filenameFromPath(imagePath);
-            const imageUrl = filename ? `/turihub_media/${filename}` : null;
+            // Construir URL completa usando MEDIA_SERVER_URL
+            const imageUrl = imagePath ? `${MEDIA_SERVER_URL}${imagePath}` : null;
             return { ...p, imageUrl };
           } catch (err: unknown) {
             if (err instanceof Error && err.name === "AbortError") throw err; // propagar para cancelar Promise.all

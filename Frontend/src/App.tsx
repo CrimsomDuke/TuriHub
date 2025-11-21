@@ -9,13 +9,15 @@ import ProtectedRoute from './components/ProtectedRoute';
 import HomeGuia from './Pages/Guia/HomeGuia';
 import CreateFormPaquete from './Pages/Forms/CreatePaqueteForm'; 
 import CreateLocalizacionForm from './Pages/Forms/CreateLocalizacionForm'; 
+import { ThemeProvider } from './context/ThemeContext';
 
 import './App.css';
 
 
 function App() {
   return (
-    <Router>
+    <ThemeProvider>
+      <Router>
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
@@ -74,6 +76,7 @@ function App() {
       </Routes>
       <Footer />
     </Router>
+    </ThemeProvider>
   );
 }
 

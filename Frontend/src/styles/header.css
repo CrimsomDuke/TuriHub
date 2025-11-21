@@ -4,11 +4,12 @@
   justify-content: space-between;
   gap: 20px;
   padding: 15px 40px;
-  background: white;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: var(--card-bg);
+  box-shadow: 0 2px 8px var(--card-shadow);
   position: sticky;
   top: 0;
   z-index: 100;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .brand {
@@ -39,16 +40,22 @@
 .search-input {
   flex: 1;
   padding: 10px 16px;
-  border: 2px solid #e0e0e0;
+  border: 2px solid var(--input-border);
   border-radius: 25px;
   font-size: 14px;
   outline: none;
-  transition: border-color 0.3s;
+  transition: border-color 0.3s, background-color 0.3s, color 0.3s;
   min-width: 0;
+  background: var(--input-bg);
+  color: var(--text-primary);
 }
 
 .search-input:focus {
   border-color: #27a177;
+}
+
+.search-input::placeholder {
+  color: var(--text-tertiary);
 }
 
 .search-btn,
@@ -71,6 +78,13 @@
 
 .filter-btn[aria-expanded="true"] {
   background: #15553f;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
 }
 
 .header-menu {

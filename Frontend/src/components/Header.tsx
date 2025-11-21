@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import ThemeToggle from "./ThemeToggle";
 import "../styles/header.css";
 
 interface HeaderProps {
@@ -75,16 +76,19 @@ export default function Header({
         )}
       </div>
 
-      <div className="header-menu">
-        <button
-          className="menu-btn"
-          aria-label="Abrir menú"
-          onClick={() => setMenuOpen((s) => !s)}
-        >
-          <span className="hamburger" />
-          <span className="hamburger" />
-          <span className="hamburger" />
-        </button>
+      <div className="header-actions">
+        <ThemeToggle />
+        
+        <div className="header-menu">
+          <button
+            className="menu-btn"
+            aria-label="Abrir menú"
+            onClick={() => setMenuOpen((s) => !s)}
+          >
+            <span className="hamburger" />
+            <span className="hamburger" />
+            <span className="hamburger" />
+          </button>
 
         {menuOpen && (
           <div className="menu-dropdown" role="menu">
@@ -113,6 +117,7 @@ export default function Header({
             </button>
           </div>
         )}
+        </div>
       </div>
     </header>
   );
