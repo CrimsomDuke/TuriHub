@@ -69,7 +69,26 @@
   justify-content:space-between;
 }
 .chatbot-title { font-weight:600; font-size:14px; }
-.chatbot-actions .chatbot-btn { background:transparent; border:none; color:#fff; cursor:pointer; font-size:14px; }
+.chatbot-actions {
+  display: flex;
+  gap: 8px;
+}
+.chatbot-actions .chatbot-btn { 
+  background:transparent; 
+  border:none; 
+  color:#fff; 
+  cursor:pointer; 
+  font-size:14px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+.chatbot-actions .chatbot-btn:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+.chatbot-actions .chatbot-clear-btn {
+  font-size: 16px;
+}
 .chatbot-messages {
   flex:1;
   padding:10px;

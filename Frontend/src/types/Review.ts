@@ -24,3 +24,29 @@ export interface ReviewsPagedResponse {
   success: boolean;
   errorMessage?: string;
 }
+
+export interface GuiaUserReviewDTO {
+  id: number;
+  guiaId: number;
+  userId: number;
+  username: string;
+  guiaName: string;
+  comentario: string;
+  fechaCreacion: string;
+}
+
+export interface GuiaUserReviewCreateUpdateDTO {
+  guiaId: number;
+  userId: number;
+  comentario: string;
+}
+
+export interface GuiaReviewsPagedResponse {
+  content: GuiaUserReviewDTO[];
+  pageNumber: number;
+  pageSize: number;
+  totalElements: number;
+  totalPages: number;
+  success: boolean;
+  errorMessage?: string;
+}

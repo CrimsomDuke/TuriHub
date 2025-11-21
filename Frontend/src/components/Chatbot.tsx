@@ -5,16 +5,50 @@ import "../styles/chatbot.css";
 
 type Msg = { sender: "user" | "bot"; content: string; id: string };
 
+// Funciones para persistencia de mensajes en localStorage
+const loadMessages = (): Msg[] => {
+    try {
+        const saved = localStorage.getItem('chatbot-messages');
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+    } catch (err) {
+        console.error('Error loading chatbot messages:', err);
+    }
+    return [{ id: "welcome", sender: "bot", content: "Hola — soy el asistente de TuriHub. ¿En qué puedo ayudarte?" }];
+};
+
+const saveMessagesToStorage = (msgs: Msg[]) => {
+    try {
+        localStorage.setItem('chatbot-messages', JSON.stringify(msgs));
+    } catch (err) {
+        console.error('Error saving chatbot messages:', err);
+    }
+};
+
 export default function Chatbot() {
-    const [open, setOpen] = useState(true);
+    const [open, setOpen] = useState(() => {
+        const saved = localStorage.getItem('chatbot-open');
+        return saved === 'true';
+    });
     const [input, setInput] = useState("");
-    const [messages, setMessages] = useState<Msg[]>([
-        { id: "welcome", sender: "bot", content: "Hola — soy el asistente de TuriHub. ¿En qué puedo ayudarte?" }
-    ]);
+    const [messages, setMessages] = useState<Msg[]>(loadMessages());
     const scrollRef = useRef<HTMLDivElement | null>(null);
     const closeBtnRef = useRef<HTMLButtonElement | null>(null);
     const openBtnRef = useRef<HTMLButtonElement | null>(null);
 
+    // Guardar mensajes en localStorage cada vez que cambien
+    useEffect(() => {
+        saveMessagesToStorage(messages);
+    }, [messages]);
+
+    // Guardar estado de apertura del chatbot
+    useEffect(() => {
+        localStorage.setItem('chatbot-open', open.toString());
+    }, [open]);
+
+    // Auto-scroll al final cuando hay mensajes nuevos
     useEffect(() => {
         scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
     }, [messages, open]);
@@ -72,12 +106,26 @@ export default function Chatbot() {
         }
     }
 
+    const clearHistory = () => {
+        const welcomeMsg = { id: "welcome", sender: "bot" as const, content: "Hola — soy el asistente de TuriHub. ¿En qué puedo ayudarte?" };
+        setMessages([welcomeMsg]);
+        localStorage.removeItem('chatbot-messages');
+    };
+
     return (
         <div className={`home-chatbot ${open ? "open" : "closed"}`}>
             <div className="chatbot-window" role="dialog" aria-label="Chatbot TuriHub" aria-modal="false" aria-hidden={!open}>
                 <div className="chatbot-header">
                     <div className="chatbot-title">Asistente TuriHub</div>
                     <div className="chatbot-actions">
+                        <button
+                            className="chatbot-btn chatbot-clear-btn"
+                            onClick={clearHistory}
+                            aria-label="Borrar historial"
+                            title="Borrar historial"
+                        >
+                            🗑️
+                        </button>
                         <button
                             className="chatbot-btn"
                             ref={closeBtnRef}

@@ -5,9 +5,11 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { MEDIA_SERVER_URL } from "../services/url";
 import { getMe } from "../services/user";
 import type { Paquete, PaqueteFoto } from "../types/Paquete";
-import type { PaqueteUserReviewDTO } from "../types/Review";
+import type { PaqueteUserReviewDTO, GuiaUserReviewDTO } from "../types/Review";
 import ReviewCard from "../components/ReviewCard";
 import ReviewForm from "../components/ReviewForm";
+import GuiaReviewCard from "../components/GuiaReviewCard";
+import GuiaReviewForm from "../components/GuiaReviewForm";
 import ReserveModal from "../components/ReserveModal";
 import "../styles/package-card.css";
 import "../styles/package-detail.css";
@@ -56,6 +58,15 @@ export default function PackageDetail() {
   const [userId, setUserId] = useState<number | null>(null);
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [userHasReview, setUserHasReview] = useState(false);
+  
+  // Guia reviews state
+  const [guiaReviews, setGuiaReviews] = useState<GuiaUserReviewDTO[]>([]);
+  const [guiaReviewsLoading, setGuiaReviewsLoading] = useState(false);
+  const [guiaReviewsPage, setGuiaReviewsPage] = useState(0);
+  const [guiaReviewsTotalPages, setGuiaReviewsTotalPages] = useState(0);
+  const [totalGuiaReviews, setTotalGuiaReviews] = useState(0);
+  const [showGuiaReviewForm, setShowGuiaReviewForm] = useState(false);
+  const [userHasGuiaReview, setUserHasGuiaReview] = useState(false);
 
   // Formatear precio según la moneda que devuelve la API.
   // La API puede enviar `monedaCodigo` o un objeto `moneda: { codigo: 'USD' }`.
@@ -128,6 +139,11 @@ export default function PackageDetail() {
 
         // GET reviews
         fetchReviews(0);
+        
+        // GET guia reviews if guia exists
+        if (data?.guiaId) {
+          fetchGuiaReviews(data.guiaId, 0);
+        }
       } catch (err) {
         console.error(err);
       } finally {
@@ -179,6 +195,46 @@ export default function PackageDetail() {
     setUserHasReview(true);
     // Reload reviews to show the new one
     fetchReviews(0);
+  };
+
+  // Fetch guia reviews function
+  const fetchGuiaReviews = async (guiaId: number, page: number) => {
+    setGuiaReviewsLoading(true);
+    try {
+      const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+      const res = await fetch(`/api/reviews/guia-user-reviews/by-guia/${guiaId}?page=${page}&pageSize=6`, { headers });
+      const json = await res.json();
+      
+      if (json?.success && json.content) {
+        if (page === 0) {
+          setGuiaReviews(json.content);
+        } else {
+          setGuiaReviews(prev => [...prev, ...json.content]);
+        }
+        setGuiaReviewsPage(page);
+        setGuiaReviewsTotalPages(json.totalPages ?? 0);
+        setTotalGuiaReviews(json.totalElements ?? 0);
+      }
+    } catch (err) {
+      console.error("Error fetching guia reviews:", err);
+    } finally {
+      setGuiaReviewsLoading(false);
+    }
+  };
+
+  const loadMoreGuiaReviews = () => {
+    if (paquete?.guiaId && guiaReviewsPage < guiaReviewsTotalPages - 1) {
+      fetchGuiaReviews(paquete.guiaId, guiaReviewsPage + 1);
+    }
+  };
+
+  const handleGuiaReviewSuccess = () => {
+    setShowGuiaReviewForm(false);
+    setUserHasGuiaReview(true);
+    // Reload guia reviews to show the new one
+    if (paquete?.guiaId) {
+      fetchGuiaReviews(paquete.guiaId, 0);
+    }
   };
 
   useEffect(() => {
@@ -308,6 +364,11 @@ export default function PackageDetail() {
             <p style={{ color: "#6b7280" }}>{paquete.descripcion}</p>
             {formattedPrice && <div className="price">{formattedPrice}</div>}
             <div style={{ marginTop: 12 }}>
+              <strong>Guía:</strong>{" "}
+              {paquete.guia?.user
+                ? `${paquete.guia.user.firstName} ${paquete.guia.user.lastName}`
+                : "—"}
+              <br />
               <strong>Fecha inicio:</strong> {formatDate(paquete.fechaInicio)}
               <br />
               <strong>Fecha fin:</strong> {formatDate(paquete.fechaFin)}
@@ -526,6 +587,96 @@ export default function PackageDetail() {
             </div>
           )}
         </section>
+
+        {/* Guide Reviews Section */}
+        {paquete?.guia && (
+          <section className="reviews-section" style={{ marginTop: 24 }}>
+            <div className="reviews-header">
+              <div>
+                <h3 style={{ margin: 0, marginBottom: 4 }}>
+                  Comentarios sobre el guía
+                </h3>
+                <p style={{ 
+                  margin: 0, 
+                  fontSize: 14, 
+                  color: '#6b7280' 
+                }}>
+                  {paquete.guia.user 
+                    ? `${paquete.guia.user.firstName} ${paquete.guia.user.lastName}`
+                    : "Guía"}
+                  {" · "}
+                  {totalGuiaReviews} {totalGuiaReviews === 1 ? "comentario" : "comentarios"}
+                </p>
+              </div>
+              {userId && !userHasGuiaReview && !showGuiaReviewForm && (
+                <button
+                  className="reviews-add-btn"
+                  onClick={() => setShowGuiaReviewForm(true)}
+                  style={{
+                    padding: '10px 20px',
+                    background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: 8,
+                    fontSize: 14,
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                    transition: 'all 0.2s'
+                  }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.transform = 'translateY(-1px)';
+                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(16, 185, 129, 0.3)';
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.boxShadow = 'none';
+                  }}
+                >
+                  💬 Comentar sobre el guía
+                </button>
+              )}
+            </div>
+
+            {showGuiaReviewForm && userId && paquete.guiaId && (
+              <GuiaReviewForm
+                guiaId={paquete.guiaId}
+                userId={userId}
+                onSuccess={handleGuiaReviewSuccess}
+                onCancel={() => setShowGuiaReviewForm(false)}
+              />
+            )}
+
+            {guiaReviewsLoading && guiaReviews.length === 0 ? (
+              <div className="reviews-loading">Cargando comentarios...</div>
+            ) : guiaReviews.length > 0 ? (
+              <>
+                <div className="reviews-grid">
+                  {guiaReviews.map((review) => (
+                    <GuiaReviewCard key={review.id} review={review} />
+                  ))}
+                </div>
+                
+                {guiaReviewsPage < guiaReviewsTotalPages - 1 && (
+                  <div className="reviews-show-more">
+                    <button
+                      className="reviews-show-more-btn"
+                      onClick={loadMoreGuiaReviews}
+                      disabled={guiaReviewsLoading}
+                    >
+                      {guiaReviewsLoading ? "Cargando..." : "Mostrar más comentarios"}
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="reviews-empty">
+                <div className="reviews-empty-icon">💬</div>
+                <h3>Aún no hay comentarios sobre el guía</h3>
+                <p>Sé el primero en compartir tu opinión</p>
+              </div>
+            )}
+          </section>
+        )}
       </div>
 
       <ReserveModal
