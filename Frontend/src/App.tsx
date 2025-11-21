@@ -22,22 +22,8 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        <Route 
-          path="/home" 
-          element={
-            <ProtectedRoute>
-              <Home />
-            </ProtectedRoute>
-          } 
-        />
-        <Route 
-          path="/paquete/:id" 
-          element={
-            <ProtectedRoute>
-              <PackageDetails />
-            </ProtectedRoute>
-          } 
-        />
+        <Route path="/home" element={<Home />} />
+        <Route path="/paquete/:id" element={<PackageDetails />} />
         <Route 
           path="/guia/form" 
           element={
@@ -72,7 +58,7 @@ function App() {
         >
 
         </Route>
-        <Route path="/" element={<Navigate to="/login" />} />
+        <Route path="/" element={<Navigate to="/home" />} />
       </Routes>
       <Footer />
     </Router>

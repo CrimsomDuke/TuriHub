@@ -87,6 +87,24 @@
   flex-shrink: 0;
 }
 
+.login-btn {
+  padding: 10px 20px;
+  background: #27a177;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+}
+
+.login-btn:hover {
+  background: #15553f;
+  transform: translateY(-1px);
+}
+
 .header-menu {
   position: relative;
   flex-shrink: 0;

@@ -317,7 +317,14 @@ export default function PackageDetail() {
 
             <button 
               className="reserve-btn"
-              onClick={() => setShowReserveModal(true)}
+              onClick={() => {
+                if (!token) {
+                  // Si no hay token, redirigir al login
+                  navigate('/login');
+                  return;
+                }
+                setShowReserveModal(true);
+              }}
               style={{
                 marginTop: 20,
                 width: '100%',
@@ -341,7 +348,7 @@ export default function PackageDetail() {
                 e.currentTarget.style.boxShadow = '0 4px 12px rgba(233, 30, 99, 0.3)';
               }}
             >
-              Reserve
+              {token ? 'Reserve' : 'Iniciar sesión para reservar'}
             </button>
           </div>
         </div>

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { getUserReservations, type GroupedReservation } from '../services/reservationService';
 import { getMe } from '../services/user';
 import type { Paquete } from '../types/Paquete';
-import { API_BASE_URL } from '../services/url';
+import { MEDIA_SERVER_URL } from '../services/url';
 import '../styles/my-reservations.css';
 
 type ReservationWithPackage = GroupedReservation & { paquete?: Paquete; expanded?: boolean };
@@ -53,12 +53,8 @@ export default function MyReservations() {
             if (fotosRes.ok) {
               const fotosJson = await fotosRes.json();
               const first = fotosJson?.content?.[0];
-              if (first?.imagePath) {
-                const normalizedPath = first.imagePath.startsWith('/media/') || first.imagePath.startsWith('/images/')
-                  ? first.imagePath
-                  : null;
-                paquete.imageUrl = normalizedPath ? `${API_BASE_URL}${normalizedPath}` : null;
-              }
+              const imagePath = first?.imagePath ?? null;
+              paquete.imageUrl = imagePath ? `${MEDIA_SERVER_URL}${imagePath}` : null;
             }
 
             return { ...reservation, paquete, expanded: false };

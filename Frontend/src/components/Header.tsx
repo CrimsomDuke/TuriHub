@@ -24,10 +24,16 @@ export default function Header({
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const token = localStorage.getItem("token");
+  const isAuthenticated = !!token;
 
   function handleLogout() {
     localStorage.removeItem("token");
     setMenuOpen(false);
+    navigate("/login");
+  }
+
+    function handleLogin() {
     navigate("/login");
   }
 
@@ -98,47 +104,56 @@ export default function Header({
 
       <div className="header-actions">
         <ThemeToggle />
+        
+        {isAuthenticated ? (
+          <div className="header-menu">
+            <button
+              className="menu-btn"
+              aria-label="Abrir menú"
+              onClick={() => setMenuOpen((s) => !s)}
+            >
+              <span className="hamburger" />
+              <span className="hamburger" />
+              <span className="hamburger" />
+            </button>
 
-        <div className="header-menu">
-          <button
-            className="menu-btn"
-            aria-label="Abrir menú"
-            onClick={() => setMenuOpen((s) => !s)}
-          >
-            <span className="hamburger" />
-            <span className="hamburger" />
-            <span className="hamburger" />
-          </button>
-
-          {menuOpen && (
-            <div className="menu-dropdown" role="menu">
-              {onMyReservations && (
+            {menuOpen && (
+              <div className="menu-dropdown" role="menu">
+                {onMyReservations && (
+                  <button
+                    className="menu-item"
+                    onClick={() => {
+                      onMyReservations();
+                      setMenuOpen(false);
+                    }}
+                  >
+                    Mis Reservas
+                  </button>
+                )}
                 <button
                   className="menu-item"
                   onClick={() => {
-                    onMyReservations();
                     setMenuOpen(false);
+                    checkGuia();
                   }}
                 >
-                  Mis Reservas
+                  Convertirse en guía
                 </button>
-              )}
-              <button
-                className="menu-item"
-                onClick={() => {
-                  setMenuOpen(false);
-                  checkGuia();
-                }}
-              >
-                Convertirse en guía
-              </button>
-              <button className="menu-item" onClick={handleLogout}>
-                Cerrar Sesión
-              </button>
-            </div>
-          )}
+                <button className="menu-item" onClick={handleLogout}>
+                  Cerrar Sesión
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <button
+            className="login-btn"
+            onClick={handleLogin}
+          >
+            Iniciar Sesión
+          </button>
+        )}
         </div>
-      </div>
     </header>
   );
 }

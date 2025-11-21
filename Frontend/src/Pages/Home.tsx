@@ -275,7 +275,7 @@ export default function Home() {
         onSearch={fetchPackages}
         onFilterToggle={() => setShowFilters(s => !s)}
         showFilters={showFilters}
-        onMyReservations={() => setShowMyReservations(!showMyReservations)}
+        onMyReservations={localStorage.getItem("token") ? () => setShowMyReservations(!showMyReservations) : undefined}
       />
 
       {showFilters && (
