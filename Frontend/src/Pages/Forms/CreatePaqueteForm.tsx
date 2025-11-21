@@ -1,22 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Calendar, Upload, MapPin, Image, AlertTriangle } from "lucide-react";
+import { Calendar, Upload, MapPin, Image, AlertTriangle, Search } from "lucide-react";
 import { createPaquete } from "../../services/paquete";
 import { getMe } from "../../services/user";
 import { searchLocalizaciones } from "../../services/localizacion";
 import type { LocalizacionDTO, CiudadDTO, PaisDTO } from "../../types/Paquete";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { getTipoTurismos } from "../../services/tipoTurismo";
 import "../../styles/Forms/createPaqueteForm.css";
 
-// Simple debounce hook
-function useDebouncedValue<T>(value: T, delayMs: number): T {
-  const [debounced, setDebounced] = useState<T>(value);
-  useEffect(() => {
-    const h = setTimeout(() => setDebounced(value), delayMs);
-    return () => clearTimeout(h);
-  }, [value, delayMs]);
-  return debounced;
-}
+
 
 // Localización: definimos un tipo para resultados de búsqueda (campos opcionales)
 type LocalizacionResultItem = {
@@ -100,7 +92,6 @@ const CreatePaqueteForm: React.FC = () => {
 
   // Localizacion search
   const [searchTerm, setSearchTerm] = useState("");
-  const debouncedSearchTerm = useDebouncedValue(searchTerm, 400);
   const [searchingLoc, setSearchingLoc] = useState(false);
   const [locResults, setLocResults] = useState<LocalizacionResultItem[]>([]);
   const [selectedLocalizacion, setSelectedLocalizacion] =
@@ -158,9 +149,9 @@ const CreatePaqueteForm: React.FC = () => {
     };
   }, []);
 
-  // Localizacion search effect
-  useEffect(() => {
-    if (!debouncedSearchTerm) {
+  // Manual search function
+  const handleSearchLocalizaciones = async () => {
+    if (!searchTerm.trim()) {
       setLocResults([]);
       return;
     }
@@ -169,30 +160,28 @@ const CreatePaqueteForm: React.FC = () => {
     locAbortRef.current?.abort();
     const controller = new AbortController();
     locAbortRef.current = controller;
-    (async () => {
-      try {
-        const data = await searchLocalizaciones(debouncedSearchTerm, 0, 8);
-        if (controller.signal.aborted) return;
-        if (data?.success === false) {
-          console.warn(
-            "[CreatePaqueteForm] búsqueda sin éxito:",
-            data.errorMessage
-          );
-          setLocResults([]);
-          return;
-        }
-        setLocResults((data.content || []) as LocalizacionResultItem[]); // ultimo cambio no comiteado probar mas tarde
-      } catch (err) {
-        if (controller.signal.aborted) return;
-        console.error(
-          "[CreatePaqueteForm] Error searching localizaciones",
-          err
+    try {
+      const data = await searchLocalizaciones(searchTerm.trim(), 0, 8);
+      if (controller.signal.aborted) return;
+      if (data?.success === false) {
+        console.warn(
+          "[CreatePaqueteForm] búsqueda sin éxito:",
+          data.errorMessage
         );
-      } finally {
-        if (!controller.signal.aborted) setSearchingLoc(false);
+        setLocResults([]);
+        return;
       }
-    })();
-  }, [debouncedSearchTerm]);
+      setLocResults((data.content || []) as LocalizacionResultItem[]);
+    } catch (err) {
+      if (controller.signal.aborted) return;
+      console.error(
+        "[CreatePaqueteForm] Error searching localizaciones",
+        err
+      );
+    } finally {
+      if (!controller.signal.aborted) setSearchingLoc(false);
+    }
+  };
 
   // Cleanup URLs when component unmounts
   useEffect(() => {
@@ -397,6 +386,24 @@ const CreatePaqueteForm: React.FC = () => {
     <div className={`create-paquete-wrapper ${submitting ? "loading" : ""}`}>
       <div className="main-container">
         <div className="form-content">
+          {/* Back button */}
+          <div style={{ marginBottom: '16px' }}>
+            <Link 
+              to="/guia/home" 
+              style={{ 
+                textDecoration: 'none', 
+                color: '#6b7280', 
+                fontSize: '14px', 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: '4px',
+                transition: 'color 0.2s'
+              }}
+            >
+              ← Volver
+            </Link>
+          </div>
+          
           {/* Header del formulario */}
           <div className="form-header">
             <div className="form-badge">P</div>
@@ -593,24 +600,49 @@ const CreatePaqueteForm: React.FC = () => {
                 </div>
               </fieldset>
             </div>
-            <div style={{ position: "relative" }}>
-              <label>
+            <div className="form-group">
+              <label className="form-label required">
                 <MapPin
                   size={16}
                   style={{ display: "inline", marginRight: "8px" }}
                 />
-                Buscar Localización *
+                Buscar Localización
               </label>
-              <input
-                type="text"
-                value={searchTerm}
-                placeholder="Nombre de localización"
-                onChange={(e) => {
-                  setSearchTerm(e.target.value);
-                  setSelectedLocalizacion(null);
-                }}
-                autoComplete="off"
-              />
+              <div style={{ position: "relative", display: "flex", gap: "8px" }}>
+                <input
+                  type="text"
+                  className="form-input"
+                  style={{ flex: 1 }}
+                  value={searchTerm}
+                  placeholder="Nombre de localización"
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setSelectedLocalizacion(null);
+                    setLocResults([]); // Clear results when typing
+                  }}
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleSearchLocalizaciones();
+                    }
+                  }}
+                  autoComplete="off"
+                />
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={handleSearchLocalizaciones}
+                  disabled={!searchTerm.trim() || searchingLoc}
+                  style={{ 
+                    minWidth: "44px", 
+                    display: "flex", 
+                    alignItems: "center", 
+                    justifyContent: "center" 
+                  }}
+                >
+                  <Search size={16} />
+                </button>
+              </div>
               {searchingLoc && (
                 <div style={{ fontSize: "0.8rem" }}>Buscando...</div>
               )}
@@ -657,12 +689,16 @@ const CreatePaqueteForm: React.FC = () => {
               {selectedLocalizacion && (
                 <div
                   style={{
-                    marginTop: "0.25rem",
+                    marginTop: "0.5rem",
                     fontSize: "0.85rem",
                     color: "#0a5",
+                    padding: "8px 12px",
+                    background: "#f0f9f5",
+                    borderRadius: "6px",
+                    border: "1px solid #0a5"
                   }}
                 >
-                  Seleccionado: {selectedLocalizacion.nombre}
+                  ✓ Seleccionado: {selectedLocalizacion.nombre}
                 </div>
               )}
             </div>
