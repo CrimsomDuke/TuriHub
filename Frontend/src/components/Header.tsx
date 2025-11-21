@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
 import "../styles/header.css";
+import { getMe } from "../services/user";
+import { getGuiaByUserId } from "../services/guia";
 
 interface HeaderProps {
   onSearch?: (query: string) => void;
@@ -31,8 +33,26 @@ export default function Header({
     navigate("/login");
   }
 
-  function handleLogin() {
+    function handleLogin() {
     navigate("/login");
+  }
+
+  async function checkGuia() {
+    try {
+      const userData = await getMe();
+      const userId = userData.id.toString();
+      const guiaData = await getGuiaByUserId(userId);
+
+      if (guiaData && guiaData.success === true && !guiaData.errorMessage && guiaData.data) {
+        navigate("/guia/home");
+      } else {
+        console.log("Usuario no registrado como guía, redirigiendo...");
+        navigate("/guia/form");
+      }
+    } catch (error) {
+      console.error("Error al verificar el estado de guía:", error);
+      navigate("/guia/form");
+    }
   }
 
   function handleSearch() {
@@ -113,8 +133,8 @@ export default function Header({
                 <button
                   className="menu-item"
                   onClick={() => {
-                    navigate("/guia/form");
                     setMenuOpen(false);
+                    checkGuia();
                   }}
                 >
                   Convertirse en guía

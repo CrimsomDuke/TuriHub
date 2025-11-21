@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Form, Button, Alert, Row, Col } from "react-bootstrap";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { AxiosError } from "axios";
 import "../../styles/GuiaForm/guiaForm.css";
 import { createGuia } from "../../services/guia";
@@ -149,6 +149,11 @@ export default function GuideForm() {
     <div className="guia-form-wrapper">
       <div className="main-container">
         <div className="form-content">
+          {/* Back button */}
+          <div style={{ marginBottom: '16px' }}>
+            <Link to="/home" style={{ textDecoration: 'none', color: 'var(--c-text-secondary)', fontSize: '14px' }}>← Volver</Link>
+          </div>
+          
           {/* Header bonito */}
           <div className="form-header">
             <div className="form-badge">G</div>

@@ -18,7 +18,7 @@ export default function PackageCard({ paquete }: Props) {
 
   return (
     <div className="package-card">
-      <Link to={`/paquete/${id}`}>
+      <Link to={`/paquete/${id}?source=client`}>
         <div className="image-wrapper">
           <img src={imageUrl} alt={title} onError={(e)=>((e.target as HTMLImageElement).src="/placeholder.jpg")} />
         </div>

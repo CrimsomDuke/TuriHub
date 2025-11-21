@@ -71,16 +71,12 @@ export default function PaqueteGuiaCard({ paquete, onEdit, onDelete, onToggleSta
   const getStatusBadge = () => {
     const statusClasses = {
       'ACTIVO': 'status-active',
-      'INACTIVO': 'status-inactive',
-      'SUSPENDIDO': 'status-suspended',
-      'FINALIZADO': 'status-finished'
+      'CANCELADO': 'status-cancelled'
     };
     
     const statusLabels = {
       'ACTIVO': 'Activo',
-      'INACTIVO': 'Inactivo',
-      'SUSPENDIDO': 'Suspendido',
-      'FINALIZADO': 'Finalizado'
+      'CANCELADO': 'Cancelado'
     };
 
     return (
@@ -126,7 +122,7 @@ export default function PaqueteGuiaCard({ paquete, onEdit, onDelete, onToggleSta
                 {status === 'ACTIVO' ? 'Pausar' : 'Activar'}
               </button>
               <button onClick={handleDelete} className="option-item delete">
-                Eliminar
+                Cancelar
               </button>
             </div>
           )}
@@ -134,7 +130,7 @@ export default function PaqueteGuiaCard({ paquete, onEdit, onDelete, onToggleSta
       </div>
 
       {/* Imagen */}
-      <Link to={`/paquete/${id}`} className="card-link">
+      <Link to={`/paquete/${id}?source=guia`} className="card-link">
         <div className="image-wrapper">
           <img 
             src={imageUrl} 

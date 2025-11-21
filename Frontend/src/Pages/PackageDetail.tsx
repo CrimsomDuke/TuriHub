@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 /// <reference types="google.maps" />
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
 import { MEDIA_SERVER_URL } from "../services/url";
 import { getMe } from "../services/user";
 import type { Paquete, PaqueteFoto } from "../types/Paquete";
@@ -36,6 +36,8 @@ if (typeof window !== 'undefined') {
 export default function PackageDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const source = searchParams.get('source');
   const [paquete, setPaquete] = useState<Paquete | null>(null);
   const [fotos, setFotos] = useState<PaqueteFoto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -95,7 +97,7 @@ export default function PackageDetail() {
 
   useEffect(() => {
     if (!id) {
-      navigate("/home");
+      navigate(source === 'guia' ? '/guia/home' : '/home');
       return;
     }
     const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
@@ -125,7 +127,7 @@ export default function PackageDetail() {
         const json = await res.json();
         if (!res.ok || json?.success === false) {
           console.error("Paquete fetch error", json);
-          navigate("/home"); // o mostrar mensaje
+          navigate(source === 'guia' ? '/guia/home' : '/home'); // o mostrar mensaje
           return;
         }
         const data = json?.data ?? null;
@@ -150,10 +152,10 @@ export default function PackageDetail() {
         setLoading(false);
       }
     })();
-  }, [id, navigate, token]);
+  }, [id, navigate, token, source]);
 
   // Fetch reviews function
-  const fetchReviews = async (page: number) => {
+  const fetchReviews = useCallback(async (page: number) => {
     if (!id) return;
     setReviewsLoading(true);
     try {
@@ -182,7 +184,7 @@ export default function PackageDetail() {
     } finally {
       setReviewsLoading(false);
     }
-  };
+  }, [id, token]);
 
   const loadMoreReviews = () => {
     if (reviewsPage < reviewsTotalPages - 1) {
@@ -330,7 +332,7 @@ export default function PackageDetail() {
   return (
     <div className="home-page" style={{ maxWidth: 900, margin: "24px auto" }}>
       <div style={{ marginBottom: 12 }}>
-        <Link to="/home">← Volver</Link>
+        <Link to={source === 'guia' ? '/guia/home' : '/home'}>← Volver</Link>
       </div>
 
       <div style={{ textAlign: "right", marginBottom: 8 }}>
