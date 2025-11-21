@@ -123,11 +123,7 @@ export default function Home() {
     }
   }
 
-<<<<<<< HEAD
     useEffect(() => { fetchPackages("", 0); }, []);
-=======
-  useEffect(() => { fetchPackages("", 0); }, []);
->>>>>>> 74d2e282e83b18c5287a3dd37e04837eec962346
 
   // Cargar localizaciones desde el backend para el combobox
   useEffect(() => {
@@ -288,7 +284,7 @@ export default function Home() {
         onSearch={fetchPackages}
         onFilterToggle={() => setShowFilters(s => !s)}
         showFilters={showFilters}
-        onMyReservations={() => setShowMyReservations(!showMyReservations)}
+        onMyReservations={localStorage.getItem("token") ? () => setShowMyReservations(!showMyReservations) : undefined}
       />
 
       {showFilters && (
