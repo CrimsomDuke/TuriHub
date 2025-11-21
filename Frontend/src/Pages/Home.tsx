@@ -11,15 +11,7 @@ import type { Paquete } from "../types/Paquete";
 import Chatbot from "../components/Chatbot";
 import Header from "../components/Header";
 
-// Helper para normalizar rutas de imágenes
-const normalizeImagePath = (path: string): string | null => {
-  if (!path) return null;
-  // Si ya es una ruta relativa correcta (/media/... o /images/...), devolverla tal cual
-  if (path.startsWith('/media/') || path.startsWith('/images/')) {
-    return path;
-  }
-  return null;
-};
+
 
 export default function Home() {
   const [query, setQuery] = useState("");
@@ -47,7 +39,6 @@ export default function Home() {
   const [localizaciones, setLocalizaciones] = useState<
     Array<import("../types/Paquete").LocalizacionDTO>
   >([]);
-  const navigate = useNavigate();
 
   async function fetchPackages(q = "", page = 0) {
     if (fetchAbort.current) {
@@ -123,11 +114,7 @@ export default function Home() {
     }
   }
 
-<<<<<<< HEAD
     useEffect(() => { fetchPackages("", 0); }, []);
-=======
-  useEffect(() => { fetchPackages("", 0); }, []);
->>>>>>> 74d2e282e83b18c5287a3dd37e04837eec962346
 
   // Cargar localizaciones desde el backend para el combobox
   useEffect(() => {

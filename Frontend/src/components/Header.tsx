@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
 import "../styles/header.css";
+import { getMe } from "../services/user";
+import { getGuiaByUserId } from "../services/guia";
 
 interface HeaderProps {
   onSearch?: (query: string) => void;
@@ -27,6 +29,24 @@ export default function Header({
     localStorage.removeItem("token");
     setMenuOpen(false);
     navigate("/login");
+  }
+
+  async function checkGuia() {
+    try {
+      const userData = await getMe();
+      const userId = userData.id.toString();
+      const guiaData = await getGuiaByUserId(userId);
+
+      if (guiaData && guiaData.success === true && !guiaData.errorMessage && guiaData.data) {
+        navigate("/guia/home");
+      } else {
+        console.log("Usuario no registrado como guía, redirigiendo...");
+        navigate("/guia/form");
+      }
+    } catch (error) {
+      console.error("Error al verificar el estado de guía:", error);
+      navigate("/guia/form");
+    }
   }
 
   function handleSearch() {
@@ -78,7 +98,7 @@ export default function Header({
 
       <div className="header-actions">
         <ThemeToggle />
-        
+
         <div className="header-menu">
           <button
             className="menu-btn"
@@ -90,33 +110,33 @@ export default function Header({
             <span className="hamburger" />
           </button>
 
-        {menuOpen && (
-          <div className="menu-dropdown" role="menu">
-            {onMyReservations && (
+          {menuOpen && (
+            <div className="menu-dropdown" role="menu">
+              {onMyReservations && (
+                <button
+                  className="menu-item"
+                  onClick={() => {
+                    onMyReservations();
+                    setMenuOpen(false);
+                  }}
+                >
+                  Mis Reservas
+                </button>
+              )}
               <button
                 className="menu-item"
                 onClick={() => {
-                  onMyReservations();
                   setMenuOpen(false);
+                  checkGuia();
                 }}
               >
-                Mis Reservas
+                Convertirse en guía
               </button>
-            )}
-            <button
-              className="menu-item"
-              onClick={() => {
-                navigate("/guia/form");
-                setMenuOpen(false);
-              }}
-            >
-              Convertirse en guía
-            </button>
-            <button className="menu-item" onClick={handleLogout}>
-              Cerrar Sesión
-            </button>
-          </div>
-        )}
+              <button className="menu-item" onClick={handleLogout}>
+                Cerrar Sesión
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </header>

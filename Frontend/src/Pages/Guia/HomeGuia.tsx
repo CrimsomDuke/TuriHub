@@ -7,6 +7,7 @@ import { getGuiaByUserId } from "../../services/guia";
 import { getPaquetesByGuiaId, cancelePaqueteById } from '../../services/paquete';
 import { MEDIA_SERVER_URL } from "../../services/url";
 import "../../styles/Home.css";
+import "../../styles/header.css";
 
 export default function HomeGuia() {
   const [packages, setPackages] = useState<Paquete[]>([]);
@@ -164,6 +165,20 @@ export default function HomeGuia() {
     initGuiaHome();
   }, [checkGuiaAndGetId, fetchGuiaPackages]);
 
+  // Recargar paquetes cuando la ventana recibe focus (usuario regresa de crear paquete)
+  useEffect(() => {
+    const handleFocus = async () => {
+      console.log('[HomeGuia] Window focus detected, reloading packages');
+      const guiaId = await checkGuiaAndGetId();
+      if (guiaId) {
+        await fetchGuiaPackages(guiaId);
+      }
+    };
+
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [checkGuiaAndGetId, fetchGuiaPackages]);
+
   // Cleanup al desmontar
   useEffect(() => {
     return () => {
@@ -187,30 +202,6 @@ export default function HomeGuia() {
             </h2>
           </div>
         </div>
-
-        <div className="header-menu">
-          <button
-            className="menu-btn"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Menú de usuario"
-          >
-            <span className="hamburger"></span>
-          </button>
-
-          {menuOpen && (
-            <div className="menu-dropdown">
-              <button className="menu-item" onClick={() => navigate("/user/panel")}>
-                Mi Perfil
-              </button>
-              <button className="menu-item" onClick={() => navigate("/home")}>
-                Vista Usuario
-              </button>
-              <button className="menu-item danger" onClick={handleLogout}>
-                Cerrar Sesión
-              </button>
-            </div>
-          )}
-        </div>
       </header>
 
       {/* Hero section adaptado para guías */}
@@ -219,32 +210,60 @@ export default function HomeGuia() {
           <h1>Panel de Control - Guía Turístico</h1>
           <p>Gestiona tus paquetes turísticos, revisa reservas y administra tu negocio desde aquí.</p>
         </div>
-        <button
-          className="add-package-btn"
-          onClick={handleAddPackage}
-          style={{
-            background: 'linear-gradient(90deg, #059669, #10b981)',
-            color: '#fff',
-            border: 'none',
-            padding: '12px 20px',
-            borderRadius: '10px',
-            cursor: 'pointer',
-            fontWeight: '600',
-            fontSize: '0.95rem',
-            boxShadow: '0 4px 12px rgba(5, 150, 105, 0.3)',
-            transition: 'all 0.2s ease'
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'translateY(-2px)';
-            e.currentTarget.style.boxShadow = '0 6px 16px rgba(5, 150, 105, 0.4)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'translateY(0)';
-            e.currentTarget.style.boxShadow = '0 4px 12px rgba(5, 150, 105, 0.3)';
-          }}
-        >
-          + Agregar Paquete
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <div className="header-menu">
+            <button
+              className="menu-btn"
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label="Menú de usuario"
+            >
+              <span className="hamburger"></span>
+              <span className="hamburger"></span>
+              <span className="hamburger"></span>
+            </button>
+
+            {menuOpen && (
+              <div className="menu-dropdown">
+                <button className="menu-item" onClick={() => navigate("/user/panel")}>
+                  Mi Perfil
+                </button>
+                <button className="menu-item" onClick={() => navigate("/home")}>
+                  Vista Usuario
+                </button>
+                <button className="menu-item danger" onClick={handleLogout}>
+                  Cerrar Sesión
+                </button>
+              </div>
+            )}
+          </div>
+          
+          <button
+            className="add-package-btn"
+            onClick={handleAddPackage}
+            style={{
+              background: 'linear-gradient(90deg, #059669, #10b981)',
+              color: '#fff',
+              border: 'none',
+              padding: '12px 20px',
+              borderRadius: '10px',
+              cursor: 'pointer',
+              fontWeight: '600',
+              fontSize: '0.95rem',
+              boxShadow: '0 4px 12px rgba(5, 150, 105, 0.3)',
+              transition: 'all 0.2s ease'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.transform = 'translateY(-2px)';
+              e.currentTarget.style.boxShadow = '0 6px 16px rgba(5, 150, 105, 0.4)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.transform = 'translateY(0)';
+              e.currentTarget.style.boxShadow = '0 4px 12px rgba(5, 150, 105, 0.3)';
+            }}
+          >
+            + Agregar Paquete
+          </button>
+        </div>
       </div>
 
       <main id="home-main" className="home-main">

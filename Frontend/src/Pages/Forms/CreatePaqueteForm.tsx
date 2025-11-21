@@ -382,7 +382,7 @@ const CreatePaqueteForm: React.FC = () => {
       await createPaquete(fd);
       setSuccessMsg("Paquete creado exitosamente.");
       // Optionally navigate after short delay
-      setTimeout(() => navigate("/guia/home"), 1200);
+      setTimeout(() => navigate("/guia/home", { replace: true }), 1200);
     } catch (err: unknown) {
       console.error("[CreatePaqueteForm] Error creating paquete", err);
       const message =
