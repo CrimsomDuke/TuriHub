@@ -13,9 +13,18 @@ import AdminPanel from './Pages/Admin/AdminPanel';
 import { ThemeProvider } from './context/ThemeContext';
 
 import './App.css';
+import { env } from './config/env';
 
+function printEnv(){
+    console.log("API_BASE_URL:", import.meta.env.VITE_API_BASE_URL);
+    console.log("Environment:", import.meta.env.VITE_NODE_ENV);
+    console.log("App Name:", import.meta.env.VITE_GOOGLE_MAPS_API_KEY);
+    console.log("Stripe Key:", import.meta.env.VITE_STRIPE_PUBLIC_KEY);
+    console.log("Env:" , env);
+}
 
 function App() {
+    printEnv();
   return (
     <ThemeProvider>
       <Router>
