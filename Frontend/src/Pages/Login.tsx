@@ -66,6 +66,7 @@ export default function Login() {
           }
         } catch (err) {
           // En caso de error, ir a home por defecto
+          console.error("Error fetching user info:", err);
           navigate("/home");
         }
       }

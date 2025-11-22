@@ -6,8 +6,7 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
-ENV NODE_ENV=production
-ENV TS_NODE_TRANSPILE_ONLY=true
+
 RUN npm run build:force
 
 FROM node:18-alpine
