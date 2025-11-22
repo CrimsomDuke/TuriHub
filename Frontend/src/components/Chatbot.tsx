@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import ChatbotMessage from "./ChatbotMessage";
 import { getMe } from "../services/user";
 import "../styles/chatbot.css";
+import { API_BASE_URL } from "../services/url";
 
 type Msg = { sender: "user" | "bot"; content: string; id: string };
 
@@ -80,7 +81,7 @@ export default function Chatbot() {
             body.append("message", text);
             body.append("username", username);
 
-            const res = await fetch("/api/chatbot/message", {
+            const res = await fetch(API_BASE_URL + "/api/chatbot/message", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/x-www-form-urlencoded",

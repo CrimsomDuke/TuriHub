@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import '../styles/review-form.css';
+import { API_BASE_URL } from '../services/url';
 
 interface ReviewFormProps {
   paqueteId: number;
@@ -33,7 +34,7 @@ export default function ReviewForm({ paqueteId, userId, onSuccess, onCancel }: R
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('/api/reviews/paquete-user-reviews/', {
+      const response = await fetch(API_BASE_URL + '/api/reviews/paquete-user-reviews/', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

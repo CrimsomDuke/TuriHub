@@ -7,7 +7,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+        react()
+    ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src')
@@ -15,12 +17,8 @@ export default defineConfig({
   },
   server: {
     port: 5173, // <-- Añadir: forzar Vite a usar el puerto 5173 (coincide con allowedOrigins)
-    proxy: {
-      '/api': {
-        target: 'http://localhost:5000',
-        changeOrigin: true,
-        secure: false,
-      },
-    },
   },
+  esbuild: {
+    drop: process.env.NODE_ENV === 'production' ? ['console', 'debugger'] : []
+  }
 })

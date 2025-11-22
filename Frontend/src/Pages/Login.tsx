@@ -1,10 +1,11 @@
 import "../styles/login.css";
-import logo from "../assets/Logo_de_TuriHub_copy.png";
+import logo from "../assets/logo.png";
 import { Navbar, Nav, Alert } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import CircularGallery from "../components/CircularGallery";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../services/url";
 
 export default function Login() {
   const [username, setUsername] = useState("");
@@ -19,7 +20,8 @@ export default function Login() {
     setError(null);
 
     try {
-      const response = await fetch("/api/auth/login", {
+        console.info("Attempting login for user:", API_BASE_URL);
+      const response = await fetch(API_BASE_URL + "/api/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -42,7 +44,7 @@ export default function Login() {
         
         // Verificar si el usuario es administrador
         try {
-          const userResponse = await fetch("/api/auth/me", {
+          const userResponse = await fetch(API_BASE_URL + "/api/auth/me", {
             headers: {
               "Authorization": `Bearer ${token}`
             }

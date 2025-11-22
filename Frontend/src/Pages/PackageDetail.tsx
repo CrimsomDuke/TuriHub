@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef, useCallback } from "react";
 /// <reference types="google.maps" />
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
-import { MEDIA_SERVER_URL } from "../services/url";
+import { API_BASE_URL, MEDIA_SERVER_URL } from "../services/url";
 import { getMe } from "../services/user";
 import type { Paquete, PaqueteFoto } from "../types/Paquete";
 import type { PaqueteUserReviewDTO, GuiaUserReviewDTO } from "../types/Review";
@@ -118,11 +118,12 @@ export default function PackageDetail() {
             const reviewCheckJson = await reviewCheckRes.json();
             setUserHasReview(reviewCheckJson?.success === true);
           } catch (err) {
+            console.error("Error fetching user info:", err);
           }
         }
 
         // GET paquete (StandardResult -> data)
-        const res = await fetch(`/api/paquetes/${id}`, { headers });
+        const res = await fetch(`${API_BASE_URL}/api/paquetes/${id}`, { headers });
         const json = await res.json();
         if (!res.ok || json?.success === false) {
           navigate(source === 'guia' ? '/guia/home' : '/home'); // o mostrar mensaje
@@ -132,7 +133,7 @@ export default function PackageDetail() {
         setPaquete(data);
 
         // GET fotos (PagedResponse -> content)
-        const fotosRes = await fetch(`/api/paquetes/${id}/fotos`, { headers });
+        const fotosRes = await fetch(`${API_BASE_URL}/api/paquetes/${id}/fotos`, { headers });
         const fotosJson = await fotosRes.json();
         const content = fotosJson?.content ?? [];
         setFotos(content);
@@ -158,7 +159,7 @@ export default function PackageDetail() {
     setReviewsLoading(true);
     try {
       const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
-      const res = await fetch(`/api/reviews/paquete-user-reviews/by-paquete/${id}?page=${page}&pageSize=6`, { headers });
+      const res = await fetch(`${API_BASE_URL}/api/reviews/paquete-user-reviews/by-paquete/${id}?page=${page}&pageSize=6`, { headers });
       const json = await res.json();
       
       if (json?.success && json.content) {
@@ -178,6 +179,7 @@ export default function PackageDetail() {
         }
       }
     } catch (err) {
+        console.error("Error fetching reviews:", err);
     } finally {
       setReviewsLoading(false);
     }
@@ -201,7 +203,7 @@ export default function PackageDetail() {
     setGuiaReviewsLoading(true);
     try {
       const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
-      const res = await fetch(`/api/reviews/guia-user-reviews/by-guia/${guiaId}?page=${page}&pageSize=6`, { headers });
+      const res = await fetch(`${API_BASE_URL}/api/reviews/guia-user-reviews/by-guia/${guiaId}?page=${page}&pageSize=6`, { headers });
       const json = await res.json();
       
       if (json?.success && json.content) {
@@ -215,6 +217,7 @@ export default function PackageDetail() {
         setTotalGuiaReviews(json.totalElements ?? 0);
       }
     } catch (err) {
+        console.error("Error fetching guia reviews:", err);
     } finally {
       setGuiaReviewsLoading(false);
     }
@@ -292,7 +295,7 @@ export default function PackageDetail() {
             googleMap.current.setCenter({ lat, lng });
             googleMap.current.setZoom(12);
           } catch (e) {
-
+            console.error("Error updating map:", e);
           }
         };
 
@@ -305,7 +308,7 @@ export default function PackageDetail() {
         setMapError(null);
         setMapLoading(false);
       } catch (e: any) {
-        
+        console.error("Error initializing map:", e);
         setMapError(String(e?.message ?? e));
         setMapLoading(false);
       }
@@ -318,7 +321,9 @@ export default function PackageDetail() {
           // @ts-ignore
           markerRef.current.map = null;
         }
-      } catch (e) {}
+      } catch (e) {
+        console.error("Error cleaning up map marker:", e);
+      }
     };
   }, [paquete, showMap]);
 

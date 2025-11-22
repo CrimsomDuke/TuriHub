@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { getUserReservations, type GroupedReservation } from '../services/reservationService';
 import { getMe } from '../services/user';
 import type { Paquete } from '../types/Paquete';
-import { MEDIA_SERVER_URL } from '../services/url';
+import { API_BASE_URL, MEDIA_SERVER_URL } from '../services/url';
 import '../styles/my-reservations.css';
 
 type ReservationWithPackage = GroupedReservation & { paquete?: Paquete; expanded?: boolean };
@@ -34,7 +34,7 @@ export default function MyReservations() {
         groupedReservations.map(async (reservation) => {
           try {
             // Obtener detalles del paquete
-            const paqueteRes = await fetch(`/api/paquetes/${reservation.paqueteId}`, {
+            const paqueteRes = await fetch(`${API_BASE_URL}/api/paquetes/${reservation.paqueteId}`, {
               headers: token ? { Authorization: `Bearer ${token}` } : undefined,
             });
             
@@ -46,7 +46,7 @@ export default function MyReservations() {
             if (!paquete) return { ...reservation, expanded: false };
 
             // Obtener la imagen del paquete
-            const fotosRes = await fetch(`/api/paquetes/${reservation.paqueteId}/fotos`, {
+            const fotosRes = await fetch(`${API_BASE_URL}/api/paquetes/${reservation.paqueteId}/fotos`, {
               headers: token ? { Authorization: `Bearer ${token}` } : undefined,
             });
             
