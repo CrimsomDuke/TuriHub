@@ -60,6 +60,7 @@ export default function Home() {
       if (!res.ok) {
         setPackages([]);
         console.error("Error fetching packages:", res.statusText);
+        alert("Error fetching packages: " + res.statusText);
         return;
       }
 
