@@ -29,7 +29,7 @@ public class CorsConfiguration {
                 System.out.println("Allowed Frontend URL for CORS: " + currentFrontendUrl);
 
                 registry.addMapping("/**") // Apply to all paths
-                        .allowedOrigins("http://localhost:5173", currentFrontendUrl) // Specify allowed origins
+                        .allowedOrigins(currentFrontendUrl) // Specify allowed origins
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS") // Specify allowed HTTP methods
                         .allowedHeaders("*") // Allow all headers
                         .allowCredentials(true) // Allow sending of credentials (e.g., cookies, authorization headers)
