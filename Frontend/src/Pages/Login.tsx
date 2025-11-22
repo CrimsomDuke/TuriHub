@@ -1,5 +1,5 @@
 import "../styles/login.css";
-import logo from "../assets/Logo_de_TuriHub_copy.png";
+import logo from "../assets/logo.png";
 import { Navbar, Nav, Alert } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import CircularGallery from "../components/CircularGallery";

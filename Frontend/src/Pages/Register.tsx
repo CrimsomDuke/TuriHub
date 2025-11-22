@@ -1,7 +1,7 @@
 // ...existing code...
 import { Navbar, Nav } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import logo from "../assets/Logo_de_TuriHub_copy.png";
+import logo from "../assets/logo.png";
 import CircularGallery from "../components/CircularGallery";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
