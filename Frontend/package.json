@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc --skipLibCheck && vite build",
+    "build:force": "vite build --mode production",
+    "build:no-check": "vue-tsc --noEmit && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },

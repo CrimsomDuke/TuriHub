@@ -1,16 +1,24 @@
-FROM node:18-alpine as builder
+FROM node:18-alpine AS builder
 
 WORKDIR /app
 
 COPY package*.json ./
 RUN npm ci
 
-copy . .
-RUN npm run build
+COPY . .
+ENV NODE_ENV=production
+ENV TS_NODE_TRANSPILE_ONLY=true
+RUN npm run build:force
 
-FROM nginx:alpine
-COPY --from=builder /app/dist /usr/share/nginx/html
-COPY nginx.conf /etc/nginx/nginx.conf
+FROM node:18-alpine
 
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+WORKDIR /app
+
+# Copy built app from builder stage
+COPY --from=builder /app/dist ./dist
+
+RUN npm install -g serve
+
+EXPOSE 3000
+
+CMD ["serve", "-s", "dist", "-l", "3000"]

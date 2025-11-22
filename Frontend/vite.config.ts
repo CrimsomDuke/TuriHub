@@ -16,4 +16,7 @@ export default defineConfig({
   server: {
     port: 5173, // <-- Añadir: forzar Vite a usar el puerto 5173 (coincide con allowedOrigins)
   },
+  esbuild: {
+    drop: process.env.NODE_ENV === 'production' ? ['console', 'debugger'] : []
+  }
 })
