@@ -101,39 +101,25 @@ const CreatePaqueteForm: React.FC = () => {
   // Fetch user to get guiaId
   useEffect(() => {
     const tokenPreview = (localStorage.getItem("token") || "").slice(0, 12);
-    console.log(
-      "[CreatePaqueteForm] token present?",
-      !!localStorage.getItem("token"),
-      "preview:",
-      tokenPreview ? tokenPreview + "..." : "none"
-    );
+  
     let mounted = true;
     (async () => {
       setLoadingTipos(true);
       try {
-        console.log("[CreatePaqueteForm] Starting to load user and tipos...");
+       
         const me = await getMe();
-        console.log(
-          "[CreatePaqueteForm] User loaded:",
-          me?.id ? "success" : "failed"
-        );
+        
 
         const tipos = await getTipoTurismos();
-        console.log("[CreatePaqueteForm] Raw tipos response:", tipos);
+        
 
         if (!mounted) return;
         setGuiaId(me.id);
 
         const tiposArray = Array.isArray(tipos) ? tipos : [];
         setTipoTurismos(tiposArray);
-        console.log(
-          "[CreatePaqueteForm] Final tipos array set:",
-          tiposArray.length,
-          "items:",
-          tiposArray
-        );
+        
       } catch (err) {
-        console.error("[CreatePaqueteForm] Error loading data:", err);
         if (mounted) {
           setTipoTurismos([]);
           setErrorMsg(
@@ -164,20 +150,14 @@ const CreatePaqueteForm: React.FC = () => {
       const data = await searchLocalizaciones(searchTerm.trim(), 0, 8);
       if (controller.signal.aborted) return;
       if (data?.success === false) {
-        console.warn(
-          "[CreatePaqueteForm] búsqueda sin éxito:",
-          data.errorMessage
-        );
+        
         setLocResults([]);
         return;
       }
       setLocResults((data.content || []) as LocalizacionResultItem[]);
     } catch (err) {
       if (controller.signal.aborted) return;
-      console.error(
-        "[CreatePaqueteForm] Error searching localizaciones",
-        err
-      );
+
     } finally {
       if (!controller.signal.aborted) setSearchingLoc(false);
     }
@@ -235,12 +215,6 @@ const CreatePaqueteForm: React.FC = () => {
           ? form.fechaInicio <= form.fechaFin
           : false,
     };
-    console.log(
-      "[CreatePaqueteForm] valid checks",
-      checks,
-      "isValid=",
-      isValid
-    );
   }, [form, selectedLocalizacion, guiaId, isValid]);
 
   const handleImagesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -364,15 +338,12 @@ const CreatePaqueteForm: React.FC = () => {
           debugPayload[key] = value;
         }
       });
-      console.log("[CreatePaqueteForm] Enviando payload", debugPayload);
-
-      console.log("[CreatePaqueteForm] Submitting paquete");
       await createPaquete(fd);
       setSuccessMsg("Paquete creado exitosamente.");
       // Optionally navigate after short delay
       setTimeout(() => navigate("/guia/home", { replace: true }), 1200);
     } catch (err: unknown) {
-      console.error("[CreatePaqueteForm] Error creating paquete", err);
+
       const message =
         err instanceof Error ? err.message : "Error al crear paquete";
       setErrorMsg(message);

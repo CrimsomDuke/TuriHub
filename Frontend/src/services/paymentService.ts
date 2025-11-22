@@ -46,7 +46,6 @@ export const paymentService = {
     
     if (!response.ok || !json.success) {
       const errorMsg = json.errorMessage || json.message || 'Error al registrar participación';
-      console.error('Error del backend:', json);
       throw new Error(errorMsg);
     }
 

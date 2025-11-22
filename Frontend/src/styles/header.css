@@ -168,6 +168,35 @@
   background: #f5f5f5;
 }
 
+.menu-item-admin {
+  color: #7c3aed;
+  font-weight: 600;
+  border-top: 1px solid var(--border-color);
+  padding-top: 16px;
+  margin-top: 8px;
+}
+
+.menu-item-admin:hover {
+  background: #f3e8ff;
+}
+
+/* Dark mode for admin menu item */
+:root[data-theme="dark"] .menu-item {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .menu-item:hover {
+  background: #334155;
+}
+
+:root[data-theme="dark"] .menu-item-admin {
+  color: #a78bfa;
+}
+
+:root[data-theme="dark"] .menu-item-admin:hover {
+  background: #312e81;
+}
+
 /* Responsive Design */
 
 /* Tablets (max-width: 1024px) */

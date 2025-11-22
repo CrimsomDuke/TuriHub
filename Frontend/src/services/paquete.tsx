@@ -16,7 +16,7 @@ export const getPaquetesByGuiaId = async (
         if (status && status !== 'TODOS') {
             // Probar diferentes nombres de parámetro
             url += `&estado=${encodeURIComponent(status)}`;
-            console.log(`[paquete.service] Adding filter parameter: estado=${status}`);
+            
         }
 
         const response = await api.get(url);
@@ -28,7 +28,7 @@ export const getPaquetesByGuiaId = async (
                 acc[estado] = (acc[estado] || 0) + 1;
                 return acc;
             }, {} as Record<string, number>);
-            console.log('[paquete.service] Status distribution:', statusDistribution);
+        
             
             // Si el backend no está filtrando, aplicar filtro del lado cliente
             if (status && status !== 'TODOS') {
@@ -36,7 +36,7 @@ export const getPaquetesByGuiaId = async (
                     return item.estadoPaquete === status;
                 });
                 
-                console.log(`[paquete.service] CLIENT-SIDE FILTER: ${response.data.content.length} -> ${filteredContent.length} items for status: ${status}`);
+                
                 
                 // Actualizar la respuesta con contenido filtrado
                 response.data.content = filteredContent;
@@ -47,7 +47,6 @@ export const getPaquetesByGuiaId = async (
         }
         return response.data;
     } catch (error) {
-        console.error('Error obteniendo paquetes por ID de guía:', error);
         throw error;
     }
 }
@@ -55,16 +54,13 @@ export const getPaquetesByGuiaId = async (
 export const createPaquete = async (paqueteData: FormData) => {
     try {
         const url = `/api/paquetes`;
-        console.log('[paquete.service] POST', url);
         const response = await api.post(url, paqueteData, {
             headers: {
                 'Content-Type': 'multipart/form-data',
             },
         });
-        console.log('[paquete.service] status', response.status);
         return response.data;
     } catch (error) {
-        console.error('Error creando paquete:', error);
         throw error;
     }
 };
@@ -72,12 +68,9 @@ export const createPaquete = async (paqueteData: FormData) => {
 export const cancelePaqueteById = async (paqueteId: number) => {
     try {
         const url = `/api/paquetes/${paqueteId}/cancel`;
-        console.log('[paquete.service] POST', url);
         const response = await api.put(url);
-        console.log('[paquete.service] status', response.status);
         return response.data;
     } catch (error) {
-        console.error('Error cancelando paquete por ID:', error);
         throw error;
     }
 }
@@ -86,12 +79,9 @@ export const cancelePaqueteById = async (paqueteId: number) => {
 export const updatePaqueteStatus = async (paqueteId: number, newStatus: string) => {
     try {
         const url = `/api/paquetes/${paqueteId}/status`;
-        console.log('[paquete.service] PUT', url, 'new status:', newStatus);
         const response = await api.put(url, { estadoPaquete: newStatus });
-        console.log('[paquete.service] status updated', response.status);
         return response.data;
     } catch (error) {
-        console.error('Error actualizando estado de paquete:', error);
         throw error;
     }
 }

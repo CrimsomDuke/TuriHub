@@ -65,15 +65,12 @@ export default function GuideForm() {
 
   const getUserData = async (): Promise<string> => {
     try {
-      console.log("🔍 Obteniendo datos del usuario...");
       const userData = await getMe();
       
       const userId = userData.id.toString();
-      console.log("ID de usuario obtenido:", userId);
       
       return userId;
     } catch (error) {
-      console.error("Error obteniendo datos del usuario:", error);
       throw new Error(
         "No se pudo obtener la información del usuario. Por favor, inicia sesión nuevamente."
       );

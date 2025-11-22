@@ -23,9 +23,21 @@ export default function Header({
   onSearchQueryChange,
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const navigate = useNavigate();
   const token = localStorage.getItem("token");
   const isAuthenticated = !!token;
+
+  // Verificar si el usuario es administrador
+  React.useEffect(() => {
+    if (isAuthenticated) {
+      getMe().then(user => {
+        setIsAdmin(user.isAdministrator || false);
+      }).catch(() => {
+        setIsAdmin(false);
+      });
+    }
+  }, [isAuthenticated]);
 
   function handleLogout() {
     localStorage.removeItem("token");
@@ -139,6 +151,17 @@ export default function Header({
                 >
                   Convertirse en guía
                 </button>
+                {isAdmin && (
+                  <button
+                    className="menu-item menu-item-admin"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      navigate('/admin');
+                    }}
+                  >
+                    🛡️ Panel de Administración
+                  </button>
+                )}
                 <button className="menu-item" onClick={handleLogout}>
                   Cerrar Sesión
                 </button>

@@ -118,7 +118,6 @@ export default function PackageDetail() {
             const reviewCheckJson = await reviewCheckRes.json();
             setUserHasReview(reviewCheckJson?.success === true);
           } catch (err) {
-            console.error("Error getting user info:", err);
           }
         }
 
@@ -126,7 +125,6 @@ export default function PackageDetail() {
         const res = await fetch(`/api/paquetes/${id}`, { headers });
         const json = await res.json();
         if (!res.ok || json?.success === false) {
-          console.error("Paquete fetch error", json);
           navigate(source === 'guia' ? '/guia/home' : '/home'); // o mostrar mensaje
           return;
         }
@@ -180,7 +178,6 @@ export default function PackageDetail() {
         }
       }
     } catch (err) {
-      console.error("Error fetching reviews:", err);
     } finally {
       setReviewsLoading(false);
     }
@@ -218,7 +215,6 @@ export default function PackageDetail() {
         setTotalGuiaReviews(json.totalElements ?? 0);
       }
     } catch (err) {
-      console.error("Error fetching guia reviews:", err);
     } finally {
       setGuiaReviewsLoading(false);
     }
@@ -296,7 +292,7 @@ export default function PackageDetail() {
             googleMap.current.setCenter({ lat, lng });
             googleMap.current.setZoom(12);
           } catch (e) {
-            console.error('Error updating map', e);
+
           }
         };
 
@@ -309,7 +305,7 @@ export default function PackageDetail() {
         setMapError(null);
         setMapLoading(false);
       } catch (e: any) {
-        console.error('Could not initialize package map', e);
+        
         setMapError(String(e?.message ?? e));
         setMapLoading(false);
       }

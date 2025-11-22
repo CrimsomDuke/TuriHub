@@ -94,7 +94,6 @@ export default function Home() {
             return { ...p, imageUrl };
           } catch (err: any) {
             if (err?.name === "AbortError") throw err; 
-            console.error("Error fotos paquete", id, err);
             return { ...p, imageUrl: null };
           }
         })
@@ -106,7 +105,6 @@ export default function Home() {
         // petición cancelada, no hay que mostrar error
         return;
       }
-      console.error("Error fetching paquetes", e);
       setPackages([]);
     } finally {
       setLoading(false);
@@ -131,7 +129,6 @@ export default function Home() {
           setLocalizaciones(json.content);
         }
       } catch (e) {
-        console.error("Error cargando localizaciones", e);
       }
     })();
     return () => {
@@ -200,7 +197,6 @@ export default function Home() {
             return { ...p, imageUrl };
           } catch (err: any) {
             if (err?.name === "AbortError") throw err;
-            console.error("Error fotos paquete", id, err);
             return { ...p, imageUrl: null };
           }
         })
@@ -209,7 +205,6 @@ export default function Home() {
       setPackages(withImages);
     } catch (e: any) {
       if (e?.name !== "AbortError") {
-        console.error("Error advanced search", e);
         setPackages([]);
       }
     } finally {

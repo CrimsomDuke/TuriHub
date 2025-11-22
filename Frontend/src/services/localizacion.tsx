@@ -54,12 +54,9 @@ export const searchLocalizaciones = async (
   const pageSizeParam = Number.isFinite(pageSize) && pageSize > 0 ? pageSize : 10;
   try {
     const url = `/api/localizaciones/search?search=${encodeURIComponent(search)}&page=${pageParam}&pageSize=${pageSizeParam}`;
-    console.log('[localizacion.service] GET', url);
     const response = await api.get<LocalizacionesSearchResponse>(url);
-    console.log('[localizacion.service] status', response.status, 'success:', response.data?.success, 'items:', Array.isArray(response.data?.content) ? response.data.content.length : 'n/a');
     return response.data;
   } catch (error) {
-    console.error('[localizacion.service] Error buscando localizaciones:', error);
     throw error;
   }
 };
@@ -67,7 +64,6 @@ export const searchLocalizaciones = async (
 export const createLozalizacion = async (nombre: string, latitud: string, longitud: string, ciudadId?: number | null) => {
   try {
     const url = `/api/localizaciones`;
-    console.log('[localizacion.service] POST', url, { nombre, latitud, longitud, ciudadId });
     
     const response = await api.post<CreateLocalizacionResponse>(url, {
       nombre,
@@ -76,18 +72,14 @@ export const createLozalizacion = async (nombre: string, latitud: string, longit
       ciudadId: ciudadId ?? null,
     });
     
-    console.log('[localizacion.service] status', response.status, 'success:', response.data?.success);
     
     if (response.data?.success) {
-      console.log('[localizacion.service] Created localizacion with id:', response.data.data.id);
       return response.data.data; // Retornar solo el objeto data
     } else {
-      console.error('[localizacion.service] Server error:', response.data?.errorMessage);
       throw new Error(response.data?.errorMessage || 'Error desconocido al crear localización');
     }
 
   } catch (error) {
-    console.error('[localizacion.service] Error creando localizacion:', error);
     throw error;
   }
 }

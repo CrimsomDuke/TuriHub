@@ -8,7 +8,8 @@ import GuiaForm from './Pages/Forms/GuiaForm';
 import ProtectedRoute from './components/ProtectedRoute';
 import HomeGuia from './Pages/Guia/HomeGuia';
 import CreateFormPaquete from './Pages/Forms/CreatePaqueteForm'; 
-import CreateLocalizacionForm from './Pages/Forms/CreateLocalizacionForm'; 
+import CreateLocalizacionForm from './Pages/Forms/CreateLocalizacionForm';
+import AdminPanel from './Pages/Admin/AdminPanel';
 import { ThemeProvider } from './context/ThemeContext';
 
 import './App.css';
@@ -58,6 +59,14 @@ function App() {
         >
 
         </Route>
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <AdminPanel />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/" element={<Navigate to="/home" />} />
       </Routes>
       <Footer />

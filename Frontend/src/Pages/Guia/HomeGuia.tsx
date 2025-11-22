@@ -41,15 +41,13 @@ export default function HomeGuia() {
 
   const cancelePaqueteByIdHandler = async (paqueteId: number) => {
       try {
-          console.log('[HomeGuia] Cancelando paquete ID:', paqueteId);
+
           await cancelePaqueteById(paqueteId);
-          console.log('[HomeGuia] Paquete cancelado exitosamente');
           
           // Refrescar la lista de paquetes
           refresh();
           
       } catch (error) {
-          console.error('[HomeGuia] Error cancelando paquete:', error);
           alert('Error al cancelar el paquete. Inténtalo de nuevo.');
       }
   }

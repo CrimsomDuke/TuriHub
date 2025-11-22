@@ -6,11 +6,10 @@ import CircularGallery from "../components/CircularGallery";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-
 export default function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const navigate = useNavigate()
+  const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -29,21 +28,45 @@ export default function Login() {
       });
 
       const data = await response.json();
-  // manejar StandardResponse { success, errorMessage, data }
+
       if (!response.ok || data?.success === false) {
-        console.error("Login error response:", data);
         throw new Error(
           data?.errorMessage || data?.error || "Credenciales incorrectas. Por favor, inténtalo de nuevo."
         );
       }
- // token puede venir en data.token o data.data.token según implementación
+
       const token = data?.token || data?.data?.token;
-      console.log("Login exitoso. Token:", token);
-       if (token) localStorage.setItem("token", token);
-       navigate("/home");
-      // guardar token y redirigir según tu flujo:
-      // localStorage.setItem('token', token);
-      // navigate('/dashboard');
+      
+      if (token) {
+        localStorage.setItem("token", token);
+        
+        // Verificar si el usuario es administrador
+        try {
+          const userResponse = await fetch("/api/auth/me", {
+            headers: {
+              "Authorization": `Bearer ${token}`
+            }
+          });
+          
+          const userData = await userResponse.json();
+          
+          if (userData.success && userData.data) {
+            // Si es administrador, redirigir a /admin
+            if (userData.data.administrator) {
+              navigate("/admin");
+            } else {
+              // Si no es admin, redirigir a /home
+              navigate("/home");
+            }
+          } else {
+            // Si no se puede obtener info del usuario, ir a home por defecto
+            navigate("/home");
+          }
+        } catch (err) {
+          // En caso de error, ir a home por defecto
+          navigate("/home");
+        }
+      }
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
@@ -105,7 +128,7 @@ export default function Login() {
                   placeholder="Contraseña"
                   required
                 />
-                <input className="login-button" type="submit" value="Log In" />
+                <input className="login-button" type="submit" value="Log In" disabled={loading} />
               </form>
 
             </div>
