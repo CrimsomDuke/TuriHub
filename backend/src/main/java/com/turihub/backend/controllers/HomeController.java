@@ -21,13 +21,17 @@ public class HomeController {
     @Value("${api.current.url}")
     String url;
 
+    @Value("${api.env}")
+    private String apiEnv;
+
     @GetMapping("/")
     public ResponseEntity<?> home() {
 
         Map<String, String> response = Map.of(
                 "message", "TuriHub API",
                 "version", API_VERSION,
-                "Docs", url + "/docs"
+                "Docs", url + "/docs",
+                "Environment", apiEnv
         );
 
         return ResponseEntity.ok(response);
