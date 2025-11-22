@@ -15,12 +15,5 @@ export default defineConfig({
   },
   server: {
     port: 5173, // <-- Añadir: forzar Vite a usar el puerto 5173 (coincide con allowedOrigins)
-    proxy: {
-      '/api': {
-        target: 'http://localhost:5000',
-        changeOrigin: true,
-        secure: false,
-      },
-    },
   },
 })

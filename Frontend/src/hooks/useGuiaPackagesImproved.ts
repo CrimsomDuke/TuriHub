@@ -4,7 +4,7 @@ import type { Paquete } from "../types/Paquete";
 import { getMe } from "../services/user";
 import { getGuiaByUserId } from "../services/guia";
 import { getPaquetesByGuiaId } from "../services/paquete";
-import { MEDIA_SERVER_URL } from "../services/url";
+import { API_BASE_URL, MEDIA_SERVER_URL } from "../services/url";
 
 interface UseGuiaPackagesReturn {
   packages: Paquete[];
@@ -110,7 +110,7 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
             if (!id) return { ...p, imageUrl: null };
             
             try {
-              const fotosRes = await fetch(`/api/paquetes/${id}/fotos`, {
+              const fotosRes = await fetch(`${API_BASE_URL}/api/paquetes/${id}/fotos`, {
                 headers: token ? { Authorization: `Bearer ${token}` } : undefined,
                 signal: controller.signal,
               });

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import type { GuiaUserReviewCreateUpdateDTO } from '../types/Review';
+import { API_BASE_URL } from '../services/url';
 
 interface GuiaReviewFormProps {
   guiaId: number;
@@ -32,7 +33,7 @@ export default function GuiaReviewForm({ guiaId, userId, onSuccess, onCancel }: 
         comentario: comentario.trim()
       };
 
-      const response = await fetch('/api/reviews/guia-user-reviews/', {
+      const response = await fetch(`${API_BASE_URL}/api/reviews/guia-user-reviews/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

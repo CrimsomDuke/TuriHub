@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import PackageCard from "../components/PackageCard";
 import MyReservations from "../components/MyReservations";
 import Pagination from "../components/Pagination";
-import { MEDIA_SERVER_URL } from "../services/url";
+import { API_BASE_URL, MEDIA_SERVER_URL } from "../services/url";
 import "../styles/home.css";
 import "../styles/package-card.css";
 import "../components/Chatbot";
@@ -50,7 +50,7 @@ export default function Home() {
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
-        `/api/paquetes/search?search=${encodeURIComponent(q)}&page=${page}&pageSize=${pageSize}`,
+        `${API_BASE_URL}/api/paquetes/search?search=${encodeURIComponent(q)}&page=${page}&pageSize=${pageSize}`,
         {
           headers: token ? { Authorization: `Bearer ${token}` } : undefined,
           signal: controller.signal,
@@ -59,6 +59,7 @@ export default function Home() {
 
       if (!res.ok) {
         setPackages([]);
+        console.error("Error fetching packages:", res.statusText);
         return;
       }
 
@@ -79,7 +80,7 @@ export default function Home() {
           const id = p.id;
           if (!id) return { ...p, imageUrl: null };
           try {
-            const fotosRes = await fetch(`/api/paquetes/${id}/fotos`, {
+            const fotosRes = await fetch(`${API_BASE_URL}/api/paquetes/${id}/fotos`, {
               headers: token ? { Authorization: `Bearer ${token}` } : undefined,
               signal: controller.signal,
             });
@@ -120,7 +121,7 @@ export default function Home() {
     (async () => {
       try {
         const token = localStorage.getItem("token");
-        const res = await fetch("/api/localizaciones/search?search=&page=0&pageSize=100", {
+        const res = await fetch(API_BASE_URL + "/api/localizaciones/search?search=&page=0&pageSize=100", {
           headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         });
         if (!res.ok) return;
@@ -129,6 +130,7 @@ export default function Home() {
           setLocalizaciones(json.content);
         }
       } catch (e) {
+        console.error("Error fetching localizaciones:", e);
       }
     })();
     return () => {
@@ -166,7 +168,7 @@ export default function Home() {
     try {
       const token = localStorage.getItem("token");
       const qs = buildAdvancedParams();
-      const res = await fetch(`/api/paquetes/advanced-search?${qs}`, {
+      const res = await fetch(`${API_BASE_URL}/api/paquetes/advanced-search?${qs}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         signal: controller.signal,
       });
@@ -182,7 +184,7 @@ export default function Home() {
           const id = p.id;
           if (!id) return { ...p, imageUrl: null };
           try {
-            const fotosRes = await fetch(`/api/paquetes/${id}/fotos`, {
+            const fotosRes = await fetch(`${API_BASE_URL}/api/paquetes/${id}/fotos`, {
               headers: token ? { Authorization: `Bearer ${token}` } : undefined,
               signal: controller.signal,
             });

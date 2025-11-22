@@ -5,6 +5,7 @@ import logo from "../assets/Logo_de_TuriHub_copy.png";
 import CircularGallery from "../components/CircularGallery";
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { API_BASE_URL } from "../services/url";
 
 export default function Register() {
   const [firstName, setFirstName] = useState("");
@@ -26,7 +27,7 @@ export default function Register() {
   setError(null);
 
   try {
-    const res = await fetch("/api/auth/register", {
+    const res = await fetch(API_BASE_URL + "/api/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
