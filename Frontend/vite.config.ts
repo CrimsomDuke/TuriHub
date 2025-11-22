@@ -3,17 +3,12 @@ import react from '@vitejs/plugin-react'
 import path from 'path'
 import { fileURLToPath } from 'url'
 
-import EnvironmentPlugin from 'vite-plugin-environment';
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
-        react(),
-        EnvironmentPlugin(['VITE_API_BASE_URL', 'VITE_GOOGLE_MAPS_API_KEY', 'VITE_STRIPE_PUBLIC_KEY',
-            'NODE_ENV', 'TS_NODE_TRANSPILE_ONLY'
-        ])
+        react()
     ],
   resolve: {
     alias: {
