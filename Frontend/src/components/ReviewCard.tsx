@@ -11,7 +11,6 @@ export default function ReviewCard({ review }: ReviewCardProps) {
     try {
       const date = new Date(dateString);
       
-      // Verificar que la fecha es válida
       if (isNaN(date.getTime())) {
         return dateString;
       }
@@ -36,7 +35,6 @@ export default function ReviewCard({ review }: ReviewCardProps) {
         return date.toLocaleDateString('es', { month: 'long', year: 'numeric' });
       }
     } catch (error) {
-      console.error('Error formatting date:', error);
       return dateString;
     }
   };

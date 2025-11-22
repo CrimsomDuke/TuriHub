@@ -48,22 +48,19 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
   const checkGuiaAndGetId = useCallback(async () => {
     try {
       const userData = await getMe();
-      const userId = userData.id.toString();
-      console.log("[useGuiaPackages] Usuario actual ID:", userId);
+      const userId = userData.id.toString()
       
       const guiaData = await getGuiaByUserId(userId);
 
       if (guiaData && guiaData.success === true && !guiaData.errorMessage && guiaData.data) {
-        console.log("[useGuiaPackages] Guía verificado correctamente:", guiaData);
         const resolvedGuiaId = (guiaData.data.userId ?? guiaData.data.id);
         const numericGuiaId = typeof resolvedGuiaId === 'string' ? Number(resolvedGuiaId) : resolvedGuiaId;
-        console.log('[useGuiaPackages] guiaId resuelto:', numericGuiaId);
         return numericGuiaId as number;
       } else {
         throw new Error("Usuario no registrado como guía");
       }
     } catch (error) {
-      console.error("[useGuiaPackages] Error verificando guía:", error);
+
       throw error;
     }
   }, []);
@@ -84,7 +81,7 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
     setError(null);
     
     try {
-      console.log('[useGuiaPackages] fetching paquetes', { guiaId: guiaIdParam, page, pageSize, status });
+      
       
       const data = await getPaquetesByGuiaId(
         guiaIdParam, 
@@ -93,8 +90,7 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
         status === "TODOS" ? undefined : status
       );
       
-      console.log('[useGuiaPackages] api response success:', data?.success, 'content len:', Array.isArray(data?.content) ? data.content.length : 'n/a');
-      console.log('[useGuiaPackages] Filter applied:', status, 'Expected only:', status === "TODOS" ? "ALL" : status);
+      
       
       if (data?.success === false) {
         setPackages([]);
@@ -105,7 +101,7 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
 
       const content = (data?.content ?? []) as Paquete[];
       if (!Array.isArray(content)) {
-        console.warn('[useGuiaPackages] content no es un array, valor recibido:', data?.content);
+
         setPackages([]);
         setTotalPages(0);
         setTotalElements(0);
@@ -116,7 +112,7 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
       setTotalPages(data.totalPages || 0);
       setTotalElements(data.totalElements || 0);
       
-      console.log('[useGuiaPackages] content sample (ids/títulos):', content.map(p => ({ id: p.id, titulo: p.titulo })));
+      
       
       const token = localStorage.getItem("token");
 
@@ -142,20 +138,18 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
             return { ...p, imageUrl };
           } catch (err: unknown) {
             if (err instanceof Error && err.name === "AbortError") throw err;
-            console.error("Error fotos paquete", id, err);
             return { ...p, imageUrl: null };
           }
         })
       );
 
-      console.log('[useGuiaPackages] paquetes listos para pintar:', withImages.length);
+      
       setPackages(withImages);
       
     } catch (e: unknown) {
       if (e instanceof Error && e.name === "AbortError") {
         return;
       }
-      console.error("[useGuiaPackages] Error fetching paquetes del guía", e);
       setError("Error al cargar los paquetes");
       setPackages([]);
       setTotalPages(0);
@@ -201,7 +195,6 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
           await fetchGuiaPackages(resolvedGuiaId, currentPage, selectedStatus);
         }
       } catch (error) {
-        console.error("[useGuiaPackages] Error en inicialización:", error);
         setError("Error al verificar el estado del guía");
       }
     };

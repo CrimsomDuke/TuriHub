@@ -18,7 +18,6 @@ export function useAuth() {
 
     // Si no hay token y la ruta actual no es pública, redirigir a login
     if (!token && !publicRoutes.includes(currentPath)) {
-      console.log('No hay token. Redirigiendo a login...');
       navigate('/login', { replace: true });
     }
   }, [navigate, location]);

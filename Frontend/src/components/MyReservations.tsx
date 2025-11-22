@@ -59,7 +59,6 @@ export default function MyReservations() {
 
             return { ...reservation, paquete, expanded: false };
           } catch (err) {
-            console.error('Error loading package details', err);
             return { ...reservation, expanded: false };
           }
         })
@@ -67,7 +66,6 @@ export default function MyReservations() {
 
       setReservations(reservationsWithPackages);
     } catch (err: any) {
-      console.error('Error loading reservations', err);
       setError(err.message || 'Error al cargar las reservas');
     } finally {
       setLoading(false);

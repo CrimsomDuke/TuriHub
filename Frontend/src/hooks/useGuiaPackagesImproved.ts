@@ -52,21 +52,18 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
     try {
       const userData = await getMe();
       const userId = userData.id.toString();
-      console.log("[useGuiaPackages] Usuario actual ID:", userId);
+      
       
       const guiaData = await getGuiaByUserId(userId);
 
       if (guiaData && guiaData.success === true && !guiaData.errorMessage && guiaData.data) {
-        console.log("[useGuiaPackages] Guía verificado correctamente:", guiaData);
         const resolvedGuiaId = (guiaData.data.userId ?? guiaData.data.id);
         const numericGuiaId = typeof resolvedGuiaId === 'string' ? Number(resolvedGuiaId) : resolvedGuiaId;
-        console.log('[useGuiaPackages] guiaId resuelto:', numericGuiaId);
         return numericGuiaId as number;
       } else {
         throw new Error("Usuario no registrado como guía");
       }
     } catch (error) {
-      console.error("[useGuiaPackages] Error verificando guía:", error);
       throw error;
     }
   }, []);
@@ -80,7 +77,6 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
     }, {} as Record<string, number>);
     
     setStatusCounts(counts);
-    console.log('[useGuiaPackages] Status counts:', counts);
   }, []);
 
   // Obtener los paquetes del guía
@@ -99,7 +95,6 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
     setError(null);
     
     try {
-      console.log('[useGuiaPackages] fetching paquetes', { guiaId: guiaIdParam, page, pageSize, status });
       
       // Siempre obtener todos los paquetes primero para calcular contadores
       const allData = await getPaquetesByGuiaId(guiaIdParam, 0, 1000, undefined);
@@ -130,7 +125,6 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
               return { ...p, imageUrl };
             } catch (err: unknown) {
               if (err instanceof Error && err.name === "AbortError") throw err;
-              console.error("Error fotos paquete", id, err);
               return { ...p, imageUrl: null };
             }
           })
@@ -154,8 +148,6 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
         setTotalElements(filteredPackages.length);
         setTotalPages(Math.ceil(filteredPackages.length / pageSize));
         
-        console.log(`[useGuiaPackages] Filtered ${allWithImages.length} -> ${filteredPackages.length} -> ${paginatedPackages.length} packages`);
-        console.log(`[useGuiaPackages] Status: ${status}, Page: ${page + 1}/${Math.ceil(filteredPackages.length / pageSize)}`);
       } else {
         setPackages([]);
         setAllPackages([]);
@@ -168,7 +160,6 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
       if (e instanceof Error && e.name === "AbortError") {
         return;
       }
-      console.error("[useGuiaPackages] Error fetching paquetes del guía", e);
       setError("Error al cargar los paquetes");
       setPackages([]);
       setAllPackages([]);
@@ -216,7 +207,6 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
           await fetchGuiaPackages(resolvedGuiaId, currentPage, selectedStatus);
         }
       } catch (error) {
-        console.error("[useGuiaPackages] Error en inicialización:", error);
         setError("Error al verificar el estado del guía");
       }
     };

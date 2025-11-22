@@ -116,7 +116,7 @@ export default function CreateLocalizacionForm() {
         }
 
       } catch (error) {
-        console.error("Error loading Google Maps:", error);
+
         setErrorMsg("No se pudo cargar el mapa correctamente. Verifica tu API Key.");
       }
     };
@@ -173,7 +173,6 @@ export default function CreateLocalizacionForm() {
         setCiudades([]);
       }
     } catch (error) {
-      console.error("Error loading ciudades:", error);
       setCiudades([]);
     } finally {
       setLoadingCiudades(false);

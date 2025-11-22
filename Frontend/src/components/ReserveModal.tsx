@@ -49,7 +49,7 @@ function ReserveForm({ paqueteId, paqueteTitulo, paquetePrecio, onClose, onSucce
           ciParticipante: userData.phoneNumber || '' // O el campo que uses para CI
         }]);
       } catch (err) {
-        console.error('Error cargando datos del usuario:', err);
+        
       }
     };
     loadUserData();
@@ -103,7 +103,6 @@ function ReserveForm({ paqueteId, paqueteTitulo, paquetePrecio, onClose, onSucce
           throw new Error('Falta la clave pública de Stripe');
         }
         stripeRef.current = Stripe(stripeKey);
-        console.log('Stripe inicializado');
       }
 
       // Obtener userId antes de crear el payment intent
@@ -115,10 +114,8 @@ function ReserveForm({ paqueteId, paqueteTitulo, paquetePrecio, onClose, onSucce
           throw new Error('No se pudo obtener la información del usuario');
         }
 
-        console.log('UserId obtenido:', userId);
+        
       } catch (authError: any) {
-        console.error('Error de autenticación:', authError);
-        // Si el token expiró o es inválido, mostrar mensaje claro
         if (authError.message?.includes('JWT expired') || authError.message?.includes('expired')) {
           throw new Error('Tu sesión ha expirado. Por favor, cierra sesión e inicia sesión nuevamente.');
         }
@@ -131,7 +128,7 @@ function ReserveForm({ paqueteId, paqueteTitulo, paquetePrecio, onClose, onSucce
         quantity: participants.length
       });
 
-      console.log('Payment Intent creado:', paymentIntentData);
+      
 
       setClientSecret(paymentIntentData.clientSecret);
       setPaymentIntentId(paymentIntentData.paymentIntentId);
@@ -146,7 +143,7 @@ function ReserveForm({ paqueteId, paqueteTitulo, paquetePrecio, onClose, onSucce
           const paymentElementDiv = paymentContainerRef.current.querySelector('#payment-element');
           if (paymentElementDiv) {
             paymentElementRef.current.mount('#payment-element');
-            console.log('Payment Element montado');
+            
           }
         }
       }, 100);
@@ -154,7 +151,6 @@ function ReserveForm({ paqueteId, paqueteTitulo, paquetePrecio, onClose, onSucce
       setStep('payment');
       setSuccessMessage('Por favor, ingresa los datos de tu tarjeta');
     } catch (err: any) {
-      console.error('Error al cargar formulario de pago:', err);
       setError(err.message || 'Error al iniciar el pago');
     } finally {
       setLoading(false);
@@ -189,7 +185,7 @@ function ReserveForm({ paqueteId, paqueteTitulo, paquetePrecio, onClose, onSucce
         throw new Error('El pago no fue exitoso. Estado: ' + paymentIntent?.status);
       }
 
-      console.log('Pago exitoso! PaymentIntent:', paymentIntent);
+     
       setSuccessMessage('¡Pago exitoso! Registrando participación...');
 
       // Obtener userId
@@ -209,11 +205,10 @@ function ReserveForm({ paqueteId, paqueteTitulo, paquetePrecio, onClose, onSucce
         participantes: participantesBackend
       };
 
-      console.log('Registrando participación:', registrationData);
-
+      
       await paymentService.registerParticipation(registrationData);
 
-      console.log('¡Reserva completada exitosamente!');
+      
       setSuccessMessage('¡Reserva completada con éxito!');
       
       // Esperar un momento antes de cerrar para que el usuario vea el mensaje
@@ -222,7 +217,7 @@ function ReserveForm({ paqueteId, paqueteTitulo, paquetePrecio, onClose, onSucce
         onClose();
       }, 2000);
     } catch (err: any) {
-      console.error('Error en reserva:', err);
+      
       setError(err.message || 'Error al procesar la reserva');
       setSuccessMessage(null);
     } finally {

@@ -32,7 +32,7 @@ export default function Header({
   React.useEffect(() => {
     if (isAuthenticated) {
       getMe().then(user => {
-        setIsAdmin(user.isAdministrator || false);
+        setIsAdmin(user.administrator || false);
       }).catch(() => {
         setIsAdmin(false);
       });
@@ -58,11 +58,9 @@ export default function Header({
       if (guiaData && guiaData.success === true && !guiaData.errorMessage && guiaData.data) {
         navigate("/guia/home");
       } else {
-        console.log("Usuario no registrado como guía, redirigiendo...");
         navigate("/guia/form");
       }
     } catch (error) {
-      console.error("Error al verificar el estado de guía:", error);
       navigate("/guia/form");
     }
   }

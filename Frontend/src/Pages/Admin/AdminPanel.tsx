@@ -20,19 +20,15 @@ export default function AdminPanel() {
     const checkAdmin = async () => {
       try {
         const user = await getMe();
-        console.log('AdminPanel - Usuario obtenido:', user);
-        console.log('AdminPanel - administrator:', user.administrator);
         
         if (!user.administrator) {
-          console.warn('Usuario no es administrador, redirigiendo a /home');
           navigate('/home');
           return;
         }
         
-        console.log('Usuario es administrador, cargando solicitudes...');
+       
         loadSolicitudes();
       } catch (err) {
-        console.error('Error verificando admin:', err);
         navigate('/login');
       } finally {
         setLoading(false);
