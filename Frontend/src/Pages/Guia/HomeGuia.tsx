@@ -5,7 +5,7 @@ import StatusFilter from "../../components/StatusFilter";
 import Pagination from "../../components/Pagination";
 import { cancelePaqueteById } from '../../services/paquete';
 import { useGuiaPackages } from "../../hooks/useGuiaPackagesImproved";
-import "../../styles/home.css";
+import "../../styles/home_styles.css";
 import "../../styles/header.css";
 
 export default function HomeGuia() {

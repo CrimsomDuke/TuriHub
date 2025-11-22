@@ -4,7 +4,7 @@ import PackageCard from "../components/PackageCard";
 import MyReservations from "../components/MyReservations";
 import Pagination from "../components/Pagination";
 import { API_BASE_URL, MEDIA_SERVER_URL } from "../services/url";
-import "../styles/home.css";
+import "../styles/home_styles.css";
 import "../styles/package-card.css";
 import "../components/Chatbot";
 import type { Paquete } from "../types/Paquete";
