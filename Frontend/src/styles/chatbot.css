@@ -1,0 +1,135 @@
+.home-chatbot {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 800;
+  font-family: Inter, system-ui, Arial, sans-serif;
+}
+/* Icono flotante */
+.home-chatbot .chatbot-open-btn {
+  width:48px;
+  height:48px;
+  border-radius:24px;
+  background:#2563eb;
+  color:#fff;
+  border:none;
+  cursor:pointer;
+  box-shadow:0 6px 18px rgba(37,99,235,0.18);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  transform: translateY(0);
+  transition: transform 180ms ease, opacity 180ms ease;
+  opacity: 1;
+}
+
+/* Cuando el chat está abierto, escondemos el icono flotante con animación */
+.home-chatbot.open .chatbot-open-btn {
+  opacity: 0;
+  transform: translateY(12px) scale(0.9);
+  pointer-events: none;
+}
+
+/* Cuando está cerrado, mostramos sólo el icono (la ventana estará oculta) */
+.home-chatbot.closed .chatbot-window {
+  display: none;
+}
+
+/* Ventana de chat */
+.home-chatbot.open .chatbot-window {
+  width:320px;
+  max-width: calc(100vw - 32px);
+  height:420px;
+  background: var(--card-bg);
+  border-radius:12px;
+  box-shadow:0 10px 30px var(--card-shadow);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+  transition: transform 180ms ease, opacity 180ms ease, background-color 0.3s ease;
+  transform: translateY(0);
+  opacity: 1;
+  border: 1px solid var(--border-color);
+}
+
+/* Si quieres efecto al abrir, inicialmente la ventana puede escalar desde abajo */
+.home-chatbot.closed .chatbot-window {
+  transform: translateY(12px) scale(0.98);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* resto de estilos (mantener los existentes) */
+.chatbot-header {
+  background:#2563eb;
+  color:white;
+  padding:10px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.chatbot-title { font-weight:600; font-size:14px; }
+.chatbot-actions {
+  display: flex;
+  gap: 8px;
+}
+.chatbot-actions .chatbot-btn { 
+  background:transparent; 
+  border:none; 
+  color:#fff; 
+  cursor:pointer; 
+  font-size:14px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background-color 0.2s ease;
+}
+.chatbot-actions .chatbot-btn:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+.chatbot-actions .chatbot-clear-btn {
+  font-size: 16px;
+}
+.chatbot-messages {
+  flex:1;
+  padding:10px;
+  overflow:auto;
+  background: var(--bg-secondary);
+}
+.chatbot-message { margin:8px 0; display:flex; }
+.chatbot-message.user { justify-content:flex-end; }
+.chatbot-bubble {
+  max-width:75%;
+  padding:10px 12px;
+  border-radius:12px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size:14px;
+  line-height:1.25;
+}
+.chatbot-message.user .chatbot-bubble { background:#2563eb; color:#fff; }
+.chatbot-input {
+  display:flex;
+  gap:8px;
+  padding:10px;
+  border-top:1px solid var(--border-color);
+  background: var(--card-bg);
+}
+.chatbot-input input {
+  flex:1;
+  padding:8px 10px;
+  border:1px solid var(--input-border);
+  border-radius:8px;
+  background: var(--input-bg);
+  color: var(--text-primary);
+  transition: border-color 0.2s ease, background-color 0.3s ease;
+}
+.chatbot-input input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+.chatbot-input button {
+  background:#2563eb; color:#fff; border:none; padding:8px 12px; border-radius:8px; cursor:pointer;
+}
+@media (max-width:420px) {
+  .home-chatbot .chatbot-window { width:92vw; right:4vw; bottom:4vw; }
+} 

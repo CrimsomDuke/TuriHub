@@ -46,13 +46,13 @@ public class UserController {
 
     @Operation(summary = "Registra un usuario", description = "Retorna token JWT")
     @PostMapping(value = "/register", consumes = "application/json")
-    public ResponseEntity<?> registerUser(@RequestBody RegisterDTO registerDTO){
-        try{
+    public ResponseEntity<?> registerUser(@RequestBody RegisterDTO registerDTO) {
+        try {
             User user = userService.register(registerDTO);
             String token = jwtService.generateToken(user);
 
             return ResponseEntity.ok(new TokenAuth(token));
-        }catch (Exception ex){
+        } catch (Exception ex) {
             ex.printStackTrace();
 
             Map<String, String> errorResponse = Map.of("error", ex.getMessage());
@@ -60,16 +60,15 @@ public class UserController {
         }
     }
 
-
     @Operation(summary = "Inicia sesion un usuario", description = "Retorna token JWT")
     @PostMapping(value = "/login", consumes = "application/json")
-    public ResponseEntity<?> loginUser(@RequestBody LoginDTO loginDTO){
-        try{
+    public ResponseEntity<?> loginUser(@RequestBody LoginDTO loginDTO) {
+        try {
             User user = userService.login(loginDTO);
             String token = jwtService.generateToken(user);
 
             return ResponseEntity.ok(new TokenAuth(token));
-        }catch (Exception ex){
+        } catch (Exception ex) {
             ex.printStackTrace();
             Map<String, String> errorResponse = Map.of("error", ex.getMessage());
             return ResponseEntity.badRequest().body(errorResponse);
@@ -78,7 +77,8 @@ public class UserController {
 
     @Operation(summary = "Obtiene la informacion del usuario actual", description = "Retorna la informacion del usuario autenticado")
     @GetMapping("/me")
-    public ResponseEntity<StandardResult<UserDTO>> getCurrentUser(@RequestHeader("Authorization") String authorizationHeader) {
+    public ResponseEntity<StandardResult<UserDTO>> getCurrentUser(
+            @RequestHeader("Authorization") String authorizationHeader) {
         try {
             String token = authorizationHeader.replace("Bearer ", "");
             String username = jwtService.extractUsername(token);
@@ -92,7 +92,8 @@ public class UserController {
             return ResponseEntity.ok(result);
         } catch (Exception ex) {
             ex.printStackTrace();
-            StandardResult<UserDTO> result = new StandardResult<>(false, "Error al obtener el usuario: " + ex.getMessage(), null);
+            StandardResult<UserDTO> result = new StandardResult<>(false,
+                    "Error al obtener el usuario: " + ex.getMessage(), null);
             return ResponseEntity.badRequest().body(result);
         }
     }

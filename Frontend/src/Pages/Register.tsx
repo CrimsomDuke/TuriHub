@@ -1,122 +1,180 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+// ...existing code...
+import { Navbar, Nav } from "react-bootstrap";
+import { Link } from "react-router-dom";
+import logo from "../assets/Logo_de_TuriHub_copy.png";
+import CircularGallery from "../components/CircularGallery";
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
-const Register: React.FC = () => {
+export default function Register() {
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [email, setEmail] = useState("");
+
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
+
   const navigate = useNavigate();
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    username: '',
-    password: '',
-    phoneNumber: '',
-  });
+
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
-
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setLoading(true);
-    setError(null);
+  event.preventDefault();
+  setLoading(true);
+  setError(null);
 
-    // TODO: Implementar validaciones más robustas en el cliente
-    // - email con formato válido
-    // - password >= 8 caracteres
-    // - username sin espacios, 4-20 caracteres
+  try {
+    const res = await fetch("/api/auth/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        firstName,
+        lastName,
+        email,
+        username,
+        password,
+        phoneNumber,
+      }),
+    });
 
-    try {
-      const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
+    const text = await res.text();
+    let data: unknown;
+    try { data = JSON.parse(text); } catch { data = text; }
 
-      const data = await response.json();
-
-      // Si la respuesta no es OK (status no es 2xx), leemos el error del backend.
-      if (!response.ok) {
-        throw new Error(data.error || 'No se pudo completar el registro. Inténtalo de nuevo.');
+    const getStringProp = (obj: unknown, ...keys: string[]): string | undefined => {
+      if (obj && typeof obj === "object") {
+        for (const k of keys) {
+          const val = (obj as Record<string, unknown>)[k];
+          if (typeof val === "string") return val;
+        }
       }
+      return undefined;
+    };
 
-      // Éxito: Redirigir al login
-      alert('¡Registro exitoso! Ahora puedes iniciar sesión.');
-      navigate('/login');
-
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Ocurrió un error inesperado.');
-      }
-    } finally {
-      setLoading(false);
+    if (!res.ok) {
+      console.error("Register failed:", res.status, data);
+      const serverMsg =
+        getStringProp(data, "errorMessage", "error") ||
+        (typeof data === "string" ? data : JSON.stringify(data)) ||
+        `HTTP ${res.status}`;
+      throw new Error(serverMsg);
     }
-  };
 
+    console.log("Registro exitoso:", data);
+    navigate("/login");
+  } catch (err) {
+    if (err instanceof Error) setError(err.message);
+    else setError("Ocurrió un error inesperado.");
+  } finally {
+    setLoading(false);
+  }
+};
   return (
-    <div className="container mt-5">
-      <div className="row justify-content-center">
-        <div className="col-12" style={{ maxWidth: '500px' }}>
-          <div className="card shadow">
-            <div className="card-body p-4">
-              <h2 className="card-title text-center mb-4">Crear Cuenta</h2>
+    <>
+      <div className="main-container">
+        <header className="header-container">
+          <Navbar>
+            <Navbar.Brand href="#home">
+              <img
+                src={logo}
+                className="d-inline-block align-top"
+                alt="TuriHub logo"
+              />
+            </Navbar.Brand>
+            <Nav className="">
+              <Nav.Link as={Link} to="/login" className="register-link">
+                Iniciar sesión
+              </Nav.Link>
+            </Nav>
+          </Navbar>
+        </header>
 
-              {error && <div className="alert alert-danger">{error}</div>}
-
-              <form onSubmit={handleSubmit}>
-                <div className="mb-3">
-                  <label htmlFor="firstName" className="form-label">Nombre</label>
-                  <input type="text" className="form-control" id="firstName" name="firstName" value={formData.firstName} onChange={handleChange} required />
-                </div>
-
-                <div className="mb-3">
-                  <label htmlFor="lastName" className="form-label">Apellido</label>
-                  <input type="text" className="form-control" id="lastName" name="lastName" value={formData.lastName} onChange={handleChange} required />
-                </div>
-
-                <div className="mb-3">
-                  <label htmlFor="email" className="form-label">Email</label>
-                  <input type="email" className="form-control" id="email" name="email" value={formData.email} onChange={handleChange} required />
-                </div>
-
-                <div className="mb-3">
-                  <label htmlFor="username" className="form-label">Usuario</label>
-                  <input type="text" className="form-control" id="username" name="username" value={formData.username} onChange={handleChange} required />
-                </div>
-
-                <div className="mb-3">
-                  <label htmlFor="password" className="form-label">Contraseña</label>
-                  <input type="password" className="form-control" id="password" name="password" value={formData.password} onChange={handleChange} required minLength={8} />
-                </div>
-
-                <div className="mb-3">
-                  <label htmlFor="phoneNumber" className="form-label">Número de Teléfono</label>
-                  <input type="tel" className="form-control" id="phoneNumber" name="phoneNumber" value={formData.phoneNumber} onChange={handleChange} required placeholder="+59170000000" />
-                </div>
-
-                <button type="submit" className="btn btn-primary w-100" disabled={loading}>
-                  {loading ? 'Registrando...' : 'Registrarse'}
-                </button>
+        <div className="body-container">
+          <div className="carousel-container">
+            <CircularGallery />
+          </div>
+          <div className="form-login-container">
+            <div className="container">
+              <div className="heading">Registro</div>
+              <form className="form" onSubmit={handleSubmit}>
+                <input
+                  type="text"
+                  className="form-control"
+                  id="firstName"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  placeholder="Nombre"
+                  required
+                  disabled={loading}
+                />
+                <input
+                  type="text"
+                  className="form-control"
+                  id="lastName"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  placeholder="Apellido"
+                  required
+                  disabled={loading}
+                />
+                <input
+                  type="email"
+                  className="form-control"
+                  id="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Correo Electrónico"
+                  required
+                  disabled={loading}
+                />
+                <input
+                  type="text"
+                  className="form-control"
+                  id="userName"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Nombre de Usuario"
+                  required
+                  disabled={loading}
+                />
+                <input
+                  type="tel"
+                  className="form-control"
+                  id="phoneNumber"
+                  value={phoneNumber}
+                  onChange={(e) => setPhoneNumber(e.target.value)}
+                  placeholder="Número de Teléfono"
+                  required
+                  disabled={loading}
+                />
+                <input
+                  type="password"
+                  className="form-control"
+                  id="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Contraseña"
+                  required
+                  disabled={loading}
+                />
+                <input
+                  className="login-button"
+                  type="submit"
+                  value={loading ? "Registrando..." : "Registrar"}
+                  disabled={loading}
+                />
               </form>
-
-              <p className="mt-3 text-center">
-                ¿Ya tienes una cuenta? <Link to="/login">Inicia sesión</Link>
-              </p>
             </div>
           </div>
         </div>
       </div>
-    </div>
-  );
-};
 
-export default Register;
+      {/* Error and Loading indicators */}
+      {error && <div className="error-message">{error}</div>}
+      {loading && <div className="loading-indicator">Registrando...</div>}
+    </>
+  );
+}
+// ...existing code...
