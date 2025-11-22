@@ -25,7 +25,7 @@ public class CorsConfiguration {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
 
-                String currentFrontendUrl = frontendUrl + "/**";
+                String currentFrontendUrl = frontendUrl;
                 System.out.println("Allowed Frontend URL for CORS: " + currentFrontendUrl);
 
                 registry.addMapping("/**") // Apply to all paths
