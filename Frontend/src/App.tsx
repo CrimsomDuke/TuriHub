@@ -21,6 +21,7 @@ function printEnv(){
     console.log("App Name:", import.meta.env.VITE_GOOGLE_MAPS_API_KEY);
     console.log("Stripe Key:", import.meta.env.VITE_STRIPE_PUBLIC_KEY);
     console.log("Env:" , env);
+    console.log("Env vars: ", import.meta.env);
 }
 
 function App() {
