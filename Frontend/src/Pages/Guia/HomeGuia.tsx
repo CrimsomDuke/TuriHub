@@ -118,9 +118,6 @@ export default function HomeGuia() {
 
             {menuOpen && (
               <div className="menu-dropdown">
-                <button className="menu-item" onClick={() => navigate("/user/panel")}>
-                  Mi Perfil
-                </button>
                 <button className="menu-item" onClick={() => navigate("/home")}>
                   Vista Usuario
                 </button>

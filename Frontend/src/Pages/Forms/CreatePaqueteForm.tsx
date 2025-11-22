@@ -308,8 +308,7 @@ const CreatePaqueteForm: React.FC = () => {
   };
 
   const navigateToCreateLocalizacion = () => {
-    navigate("/localizaciones");
-
+    navigate("/localizacion");
   }
 
   const handleSelectLocalizacion = (loc: LocalizacionResultItem) => {
@@ -722,7 +721,7 @@ const CreatePaqueteForm: React.FC = () => {
               </div>
 
               <button 
-              type="submit" 
+              type="button" 
               className="btn btn-primary btn-sm"
               onClick={navigateToCreateLocalizacion}
               >
