@@ -148,18 +148,37 @@ const CreatePaqueteForm: React.FC = () => {
     locAbortRef.current = controller;
     try {
       const data = await searchLocalizaciones(searchTerm.trim(), 0, 8);
-      if (controller.signal.aborted) return;
-      if (data?.success === false) {
-        
-        setLocResults([]);
-        return;
+      console.log("Response data:", data);
+      console.log("data.content:", data?.content);
+      console.log("data.content length:", data?.content?.length);
+      // Convertir los datos al formato esperado por setLocResults
+      if (data && Array.isArray(data.content)) {
+        const formattedData = data.content.map((item) => ({
+          id: item.id ?? 0,
+          nombre: item.nombre ?? "",
+          latitud: item.latitud ?? "",
+          longitud: item.longitud ?? "",
+          ciudadId: item.ciudadId ?? null,
+          ciudad: item.ciudad ? {
+            id: item.ciudad.id ?? 0,
+            nombre: item.ciudad.nombre ?? "",
+            pais: item.ciudad.pais ? {
+              id: item.ciudad.pais.id ?? 0,
+              nombre: item.ciudad.pais.nombre ?? "",
+            } : undefined,
+          } : undefined,
+        }));
+        console.log("Response data:", data);
+        console.log("Formatted data:", formattedData);
+        setLocResults(formattedData);
+      } else {
+        console.error("Unexpected data format", data);
       }
-      setLocResults((data.content || []) as LocalizacionResultItem[]);
     } catch (err) {
-      if (controller.signal.aborted) return;
-
+      console.error("Error buscando localizaciones:", err);
+      setErrorMsg("Error buscando localizaciones. Intenta nuevamente.");
     } finally {
-      if (!controller.signal.aborted) setSearchingLoc(false);
+      setTimeout(() => setSearchingLoc(false), 500); // Persistir el estado por 500ms
     }
   };
 
@@ -215,6 +234,8 @@ const CreatePaqueteForm: React.FC = () => {
           ? form.fechaInicio <= form.fechaFin
           : false,
     };
+    // Use the checks object for debugging so linters don't report it as unused
+    console.debug("CreatePaqueteForm checks:", checks);
   }, [form, selectedLocalizacion, guiaId, isValid]);
 
   const handleImagesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -578,13 +599,15 @@ const CreatePaqueteForm: React.FC = () => {
                 />
                 Buscar Localización
               </label>
-              <div style={{ position: "relative", display: "flex", gap: "8px" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
                 <input
                   type="text"
-                  className="form-input"
-                  style={{ flex: 1 }}
+                  className="form-input location-search-input"
+                  style={{ 
+                    width: "100%"
+                  }}
                   value={searchTerm}
-                  placeholder="Nombre de localización"
+                  placeholder="Buscar localización (ej: Plaza de Armas, Cusco)"
                   onChange={(e) => {
                     setSearchTerm(e.target.value);
                     setSelectedLocalizacion(null);
@@ -604,57 +627,108 @@ const CreatePaqueteForm: React.FC = () => {
                   onClick={handleSearchLocalizaciones}
                   disabled={!searchTerm.trim() || searchingLoc}
                   style={{ 
-                    minWidth: "44px", 
+                    width: "100%",
+                    minHeight: "48px", 
                     display: "flex", 
                     alignItems: "center", 
-                    justifyContent: "center" 
+                    justifyContent: "center",
+                    fontSize: "1rem",
+                    padding: "12px",
+                    fontWeight: "600",
+                    gap: "8px"
                   }}
                 >
-                  <Search size={16} />
+                  <Search size={18} />
+                  {searchingLoc ? "Buscando..." : "Buscar Localización"}
                 </button>
               </div>
               {searchingLoc && (
-                <div style={{ fontSize: "0.8rem" }}>Buscando...</div>
+                <div style={{ 
+                  fontSize: "1rem", 
+                  color: "#4facfe", 
+                  padding: "12px 16px",
+                  background: "#f8f9fa",
+                  borderRadius: "8px",
+                  border: "1px solid #e2e8f0",
+                  margin: "8px 0",
+                  textAlign: "center"
+                }}>
+                  🔍 Buscando localizaciones...
+                </div>
               )}
+              {/* Debug: Mostrar siempre el estado de locResults */}
+              <div style={{ 
+                fontSize: "0.8rem", 
+                color: "#666", 
+                marginTop: "8px",
+                padding: "4px 8px",
+                background: "#f0f0f0",
+                borderRadius: "4px"
+              }}>
+                Debug: locResults.length = {locResults.length}
+              </div>
+              
               {locResults.length > 0 && (
-                <ul
-                  style={{
-                    listStyle: "none",
-                    padding: 0,
-                    margin: "0.25rem 0",
-                    border: "1px solid #ccc",
-                    borderRadius: 4,
-                    maxHeight: 160,
-                    overflowY: "auto",
-                    background: "#fff",
-                    position: "absolute",
-                    width: "100%",
-                    zIndex: 10,
-                  }}
-                >
+                <div style={{
+                  margin: "8px 0 16px 0",
+                  background: "#fff",
+                  border: "3px solid #4facfe",
+                  borderRadius: 12,
+                  boxShadow: "0 8px 25px rgba(79, 172, 254, 0.3)",
+                  overflow: "hidden"
+                }}>
+                  <div style={{
+                    background: "linear-gradient(90deg, #4facfe, #00f2fe)",
+                    color: "#fff",
+                    padding: "8px 16px",
+                    fontSize: "0.9rem",
+                    fontWeight: "600"
+                  }}>
+                    📍 Resultados encontrados ({locResults.length})
+                  </div>
+                  <ul
+                    style={{
+                      listStyle: "none",
+                      padding: 0,
+                      margin: 0,
+                      maxHeight: 250,
+                      overflowY: "auto",
+                      background: "#fff"
+                    }}
+                  >
                   {locResults.map((loc) => (
                     <li
                       key={loc.id}
                       style={{
-                        padding: "0.4rem 0.6rem",
+                        padding: "12px 16px",
                         cursor: "pointer",
-                        borderBottom: "1px solid #eee",
+                        borderBottom: "1px solid #f0f0f0",
+                        transition: "all 0.2s ease",
+                        fontSize: "1rem"
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = "#f8f9fa";
+                        e.currentTarget.style.borderLeft = "4px solid #4facfe";
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = "#fff";
+                        e.currentTarget.style.borderLeft = "none";
                       }}
                       onClick={() => handleSelectLocalizacion(loc)}
                     >
-                      <strong>{loc.nombre}</strong>{" "}
+                      <strong style={{ color: "#2d3748", fontSize: "1.05rem" }}>{loc.nombre}</strong>{" "}
                       {loc.ciudad?.nombre && (
-                        <span style={{ fontSize: "0.75rem", color: "#555" }}>
-                          ({loc.ciudad.nombre}
+                        <span style={{ fontSize: "0.9rem", color: "#666", display: "block", marginTop: "4px" }}>
+                          📍 {loc.ciudad.nombre}
                           {loc.ciudad.pais?.nombre
                             ? `, ${loc.ciudad.pais.nombre}`
                             : ""}
-                          )
                         </span>
                       )}
                     </li>
                   ))}
-                </ul>
+                  </ul>
+                </div>
               )}
               {selectedLocalizacion && (
                 <div

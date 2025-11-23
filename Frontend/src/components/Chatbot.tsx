@@ -173,8 +173,7 @@ export default function Chatbot() {
                 aria-label="Abrir chatbot"
                 title="Abrir asistente"
                 aria-expanded={open}
-            >
-                💬
+            >💬
             </button>
         </div>
     );

@@ -349,6 +349,17 @@
   font-family: inherit;
 }
 
+/* ---------- Location Search Input Specific Styles ---------- */
+.create-paquete-wrapper .location-search-input {
+  font-size: 1.2rem !important;
+  padding: 1.2rem 1.5rem !important;
+  font-weight: 600 !important;
+  min-height: 55px !important;
+  letter-spacing: 0.025em !important;
+  line-height: 1.4 !important;
+  border-width: 2px !important;
+}
+
 /* ---------- Fieldset (checkboxes) ---------- */
 .create-paquete-wrapper .form-fieldset {
   border: 2px solid var(--c-border);

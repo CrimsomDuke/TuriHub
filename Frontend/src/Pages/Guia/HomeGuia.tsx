@@ -27,6 +27,7 @@ export default function HomeGuia() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [backendStatus, setBackendStatus] = useState<'checking' | 'online' | 'offline'>('checking');
+  const [showOnlineAlert, setShowOnlineAlert] = useState(true);
 
   // Verificar estado del backend al cargar
   useEffect(() => {
@@ -44,6 +45,17 @@ export default function HomeGuia() {
     };
     checkBackend();
   }, []);
+
+  // Ocultar mensaje online después de 10 segundos
+  useEffect(() => {
+    if (backendStatus === 'online' && showOnlineAlert) {
+      const timeout = setTimeout(() => {
+        setShowOnlineAlert(false);
+      }, 5000); // 5 segundos
+      
+      return () => clearTimeout(timeout);
+    }
+  }, [backendStatus, showOnlineAlert]);
   const [showCancelModal, setShowCancelModal] = useState(false);
   const [cancelPaqueteId, setCancelPaqueteId] = useState<number | null>(null);
   const [cancelMotivo, setCancelMotivo] = useState('');
@@ -127,7 +139,7 @@ export default function HomeGuia() {
           ⚠️ El servidor está encendiendo, espera un momento por favor.
         </div>
       )}
-      {backendStatus === 'online' && (
+      {backendStatus === 'online' && showOnlineAlert && (
         <div className="backend-status-alert online">
           ✓ Servidor conectado
         </div>
@@ -243,7 +255,7 @@ export default function HomeGuia() {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          zIndex: 1000
+          zIndex: 9000
         }}>
           <div style={{
             backgroundColor: 'white',

@@ -20,7 +20,7 @@ export default function Footer() {
             <a href="https://www.instagram.com/turi.hub/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
               <SiInstagram className="icon" /> <span className="label">Instagram</span>
             </a>
-            <a href="https://www.facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+            <a href="https://www.facebook.com/share/1DTF1CHUVY/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="Facebook">
               <SiFacebook className="icon" /> <span className="label">Facebook</span>
             </a>
           </div>

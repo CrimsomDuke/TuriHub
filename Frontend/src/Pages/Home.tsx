@@ -22,6 +22,7 @@ export default function Home() {
   const [pageSize] = useState(8);
   const [backendError, setBackendError] = useState<string | null>(null);
   const [backendStatus, setBackendStatus] = useState<'checking' | 'online' | 'offline'>('checking');
+  const [showOnlineAlert, setShowOnlineAlert] = useState(true);
   
   // Ref para manejo de cancelación de fetch
   const fetchAbort = useRef<AbortController | null>(null);
@@ -57,6 +58,17 @@ export default function Home() {
     };
     checkBackend();
   }, []);
+
+  // Ocultar mensaje online después de 10 segundos
+  useEffect(() => {
+    if (backendStatus === 'online' && showOnlineAlert) {
+      const timeout = setTimeout(() => {
+        setShowOnlineAlert(false);
+      }, 10000); // 10 segundos
+      
+      return () => clearTimeout(timeout);
+    }
+  }, [backendStatus, showOnlineAlert]);
 
   async function fetchPackages(q = "", page = 0) {
     if (fetchAbort.current) {
@@ -405,7 +417,7 @@ export default function Home() {
           ⚠️ El servidor está encendiendo, espera un momento por favor.
         </div>
       )}
-      {backendStatus === 'online' && (
+      {backendStatus === 'online' && showOnlineAlert && (
         <div className="backend-status-alert online">
           ✓ Servidor conectado
         </div>

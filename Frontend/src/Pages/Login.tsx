@@ -109,6 +109,7 @@ export default function Login() {
                 alt="TuriHub logo"
               />
             </Navbar.Brand>
+            <Nav.Link as={Link} to="/home" className="register-link">Inicio como Invitado</Nav.Link>
             <Nav className="">
               <Nav.Link as={Link} to="/register" className="register-link">Registrarse</Nav.Link>
             </Nav>
