@@ -5,6 +5,7 @@ import StatusFilter from "../../components/StatusFilter";
 import Pagination from "../../components/Pagination";
 import { solicitarCancelacionPaqueteById } from '../../services/paquete';
 import { useGuiaPackages } from "../../hooks/useGuiaPackagesImproved";
+import { API_BASE_URL } from "../../services/url";
 import { getMe } from "../../services/user";
 import "../../styles/home_styles.css";
 import "../../styles/header.css";
@@ -37,6 +38,7 @@ export default function HomeGuia() {
         });
         setBackendStatus(response.ok ? 'online' : 'offline');
       } catch (err) {
+        console.error('Error checking backend status:', err);
         setBackendStatus('offline');
       }
     };
