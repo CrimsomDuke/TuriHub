@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { Search, AlertTriangle, MapPin } from "lucide-react";
+import { AlertTriangle, MapPin } from "lucide-react";
 import { importLibrary } from "@googlemaps/js-api-loader"; // Usamos la API funcional
 import { createLozalizacion } from "../../services/localizacion";
 import { getCiudades } from "../../services/ciudad";
@@ -41,11 +41,9 @@ export default function CreateLocalizacionForm() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   
-  // Ciudad search
+  // Ciudad data
   const [ciudades, setCiudades] = useState<Ciudad[]>([]);
   const [loadingCiudades, setLoadingCiudades] = useState(false);
-  const [ciudadSearch, setCiudadSearch] = useState("");
-  const [showCiudades, setShowCiudades] = useState(false);
 
   // Google Maps Refs
   const mapRef = useRef<HTMLDivElement | null>(null);
@@ -116,7 +114,7 @@ export default function CreateLocalizacionForm() {
         }
 
       } catch (error) {
-
+        console.error('Error loading Google Maps:', error);
         setErrorMsg("No se pudo cargar el mapa correctamente. Verifica tu API Key.");
       }
     };
@@ -173,15 +171,14 @@ export default function CreateLocalizacionForm() {
         setCiudades([]);
       }
     } catch (error) {
+      console.error('Error loading ciudades:', error);
       setCiudades([]);
     } finally {
       setLoadingCiudades(false);
     }
   };
 
-  const handleCiudadSearch = () => {
-    loadCiudades(ciudadSearch);
-  };
+
 
   const updateField = (k: keyof FormState, v: string) => {
     setForm((prev) => ({ ...prev, [k]: v }));
@@ -213,12 +210,20 @@ export default function CreateLocalizacionForm() {
     try {
       const lat = parseFloat(form.latitud);
       const lng = parseFloat(form.longitud);
+      const ciudadId = parseInt(form.ciudadId);
+      
+      console.log('Enviando datos:', {
+        nombre: form.nombre.trim(),
+        latitud: lat.toString(),
+        longitud: lng.toString(),
+        ciudadId: ciudadId
+      });
       
       await createLozalizacion(
         form.nombre.trim(),
         lat.toString(),
         lng.toString(),
-        Number(form.ciudadId)
+        ciudadId
       );
       
       setSuccessMsg("Localización creada exitosamente.");
@@ -235,7 +240,7 @@ export default function CreateLocalizacionForm() {
     }
   };
 
-  const selectedCiudad = ciudades.find(c => c.id === Number(form.ciudadId));
+
 
   return (
     <div className={`create-paquete-wrapper ${submitting ? "loading" : ""}`}>
@@ -281,71 +286,25 @@ export default function CreateLocalizacionForm() {
 
             <div className="form-group">
               <label className="form-label required">Ciudad</label>
-              <div style={{ position: "relative" }}>
-                <div style={{ display: "flex", gap: "8px", marginBottom: "8px" }}>
-                  <input
-                    type="text"
-                    className="form-input"
-                    style={{ flex: 1 }}
-                    value={ciudadSearch}
-                    onChange={(e) => {
-                      setCiudadSearch(e.target.value);
-                      setShowCiudades(true);
-                    }}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        handleCiudadSearch();
-                      }
-                    }}
-                    placeholder="Buscar ciudad..."
-                  />
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={handleCiudadSearch}
-                    disabled={loadingCiudades}
-                    style={{ minWidth: "44px", display: "flex", alignItems: "center", justifyContent: "center" }}
-                  >
-                    <Search size={16} />
-                  </button>
+              <select
+                className="form-input"
+                value={form.ciudadId}
+                onChange={(e) => updateField("ciudadId", e.target.value)}
+                required
+              >
+                <option value="">Seleccionar ciudad...</option>
+                {ciudades.map((ciudad) => (
+                  <option key={ciudad.id} value={ciudad.id}>
+                    {ciudad.nombre} - {ciudad.pais.nombre}
+                  </option>
+                ))}
+              </select>
+              
+              {loadingCiudades && (
+                <div style={{ fontSize: "0.8rem", color: "#6b7280", marginTop: "4px" }}>
+                  Cargando ciudades...
                 </div>
-                
-                {loadingCiudades && <div style={{ fontSize: "0.8rem", color: "#6b7280" }}>Cargando ciudades...</div>}
-                
-                {showCiudades && ciudades.length > 0 && (
-                  <select
-                    className="form-select"
-                    value={form.ciudadId}
-                    onChange={(e) => {
-                      updateField("ciudadId", e.target.value);
-                      setShowCiudades(false);
-                    }}
-                    size={Math.min(ciudades.length + 1, 8)}
-                    style={{ marginBottom: "8px" }}
-                  >
-                    <option value="">Seleccionar ciudad...</option>
-                    {ciudades.map((ciudad) => (
-                      <option key={ciudad.id} value={ciudad.id}>
-                        {ciudad.nombre} - {ciudad.pais.nombre}
-                      </option>
-                    ))}
-                  </select>
-                )}
-                
-                {selectedCiudad && (
-                  <div style={{
-                    padding: "8px 12px",
-                    background: "#f0f9f5",
-                    borderRadius: "6px",
-                    border: "1px solid #10b981",
-                    fontSize: "0.875rem",
-                    color: "#059669"
-                  }}>
-                    ✓ Seleccionado: {selectedCiudad.nombre}, {selectedCiudad.pais.nombre}
-                  </div>
-                )}
-              </div>
+              )}
             </div>
 
             <div className="form-group">
