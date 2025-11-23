@@ -770,3 +770,34 @@
   margin-top: 0.5rem;
   line-height: 1.5;
 }
+
+/* Read-only field styles for edit form */
+.readonly-field {
+  background: #f8f9fa !important;
+  border: 1px solid #e9ecef !important;
+  cursor: not-allowed !important;
+  opacity: 0.7;
+  color: #6c757d !important;
+}
+
+.readonly-field:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Edit paquete specific styles */
+.edit-paquete-container {
+  margin-top: 20px;
+}
+
+.package-info-card h3,
+.photo-management h3 {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.photo-management {
+  background: white;
+  border: 2px solid #10b981;
+  border-radius: 12px;
+}

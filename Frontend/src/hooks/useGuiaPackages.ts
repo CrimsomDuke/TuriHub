@@ -45,25 +45,20 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
   }, [pageFromUrl, currentPage]);
 
   // Verificar si el usuario es guía y obtener su ID
-  const checkGuiaAndGetId = useCallback(async () => {
-    try {
-      const userData = await getMe();
-      const userId = userData.id.toString()
-      
-      const guiaData = await getGuiaByUserId(userId);
-
-      if (guiaData && guiaData.success === true && !guiaData.errorMessage && guiaData.data) {
-        const resolvedGuiaId = (guiaData.data.userId ?? guiaData.data.id);
-        const numericGuiaId = typeof resolvedGuiaId === 'string' ? Number(resolvedGuiaId) : resolvedGuiaId;
-        return numericGuiaId as number;
-      } else {
-        throw new Error("Usuario no registrado como guía");
-      }
-    } catch (error) {
-
-      throw error;
-    }
-  }, []);
+    const checkGuiaAndGetId = useCallback(async () => {
+        const userData = await getMe();
+        const userId = userData.id.toString();
+        
+        const guiaData = await getGuiaByUserId(userId);
+  
+        if (guiaData && guiaData.success === true && !guiaData.errorMessage && guiaData.data) {
+          const resolvedGuiaId = (guiaData.data.userId ?? guiaData.data.id);
+          const numericGuiaId = typeof resolvedGuiaId === 'string' ? Number(resolvedGuiaId) : resolvedGuiaId;
+          return numericGuiaId as number;
+        } else {
+          throw new Error("Usuario no registrado como guía");
+        }
+    }, []);
 
   // Obtener los paquetes del guía
   const fetchGuiaPackages = useCallback(async (
@@ -196,6 +191,7 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
         }
       } catch (error) {
         setError("Error al verificar el estado del guía");
+        
       }
     };
 

@@ -7,10 +7,9 @@ type Props = {
   paquete: Paquete;
   onEdit?: (paqueteId: number) => void;
   onDelete?: (paqueteId: number) => void;
-  onToggleStatus?: (paqueteId: number, currentStatus: string) => void;
 };
 
-export default function PaqueteGuiaCard({ paquete, onEdit, onDelete, onToggleStatus }: Props) {
+export default function PaqueteGuiaCard({ paquete, onEdit, onDelete }: Props) {
   const [showOptions, setShowOptions] = useState(false);
   const navigate = useNavigate();
   
@@ -47,26 +46,12 @@ export default function PaqueteGuiaCard({ paquete, onEdit, onDelete, onToggleSta
   const handleDelete = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (window.confirm(`¿Estás seguro de que deseas eliminar el paquete "${title}"?`)) {
-      if (onDelete) {
-        onDelete(id);
-      }
+    if (onDelete) {
+      onDelete(id);
     }
   };
 
-  const handleToggleStatus = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (onToggleStatus) {
-      onToggleStatus(id, status);
-    }
-  };
 
-  const handleViewStats = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    navigate(`/paquete/${id}/stats`);
-  };
 
   const getStatusBadge = () => {
     const statusClasses = {
@@ -115,12 +100,7 @@ export default function PaqueteGuiaCard({ paquete, onEdit, onDelete, onToggleSta
               <button onClick={handleEdit} className="option-item edit">
                 Editar
               </button>
-              <button onClick={handleViewStats} className="option-item stats">
-                Estadísticas
-              </button>
-              <button onClick={handleToggleStatus} className="option-item toggle">
-                {status === 'ACTIVO' ? 'Pausar' : 'Activar'}
-              </button>
+
               <button onClick={handleDelete} className="option-item delete">
                 Cancelar
               </button>
