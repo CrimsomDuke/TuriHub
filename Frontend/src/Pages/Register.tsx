@@ -1,11 +1,12 @@
-// ...existing code...
+
 import { Navbar, Nav } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import logo from "../assets/logo.png";
 import CircularGallery from "../components/CircularGallery";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../services/url";
+import { Alert } from "react-bootstrap";
 
 export default function Register() {
   const [firstName, setFirstName] = useState("");
@@ -20,6 +21,23 @@ export default function Register() {
 
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [backendStatus, setBackendStatus] = useState<'checking' | 'online' | 'offline'>('checking');
+
+  
+  useEffect(() => {
+    const checkBackend = async () => {
+      try {
+        const response = await fetch(API_BASE_URL + "/api/auth/users", {
+          method: 'GET',
+          signal: AbortSignal.timeout(5000)
+        });
+        setBackendStatus(response.ok ? 'online' : 'offline');
+      } catch (err) {
+        setBackendStatus('offline');
+      }
+    };
+    checkBackend();
+  }, []);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
   event.preventDefault();
@@ -60,10 +78,28 @@ export default function Register() {
         getStringProp(data, "errorMessage", "error") ||
         (typeof data === "string" ? data : JSON.stringify(data)) ||
         `HTTP ${res.status}`;
-      throw new Error(serverMsg);
+      
+      // Validar mensajes específicos del backend
+      let userFriendlyMessage = serverMsg;
+      
+      if (serverMsg.toLowerCase().includes("username") && 
+          (serverMsg.toLowerCase().includes("already") || serverMsg.toLowerCase().includes("existe") || serverMsg.toLowerCase().includes("duplicado"))) {
+        userFriendlyMessage = "El nombre de usuario ya está registrado. Por favor, elige otro.";
+      } else if (serverMsg.toLowerCase().includes("email") && 
+                 (serverMsg.toLowerCase().includes("already") || serverMsg.toLowerCase().includes("existe") || serverMsg.toLowerCase().includes("duplicado"))) {
+        userFriendlyMessage = "El correo electrónico ya está registrado. ¿Ya tienes una cuenta?";
+      } else if (serverMsg.toLowerCase().includes("usuario") && 
+                 (serverMsg.toLowerCase().includes("existe") || serverMsg.toLowerCase().includes("duplicado"))) {
+        userFriendlyMessage = "El usuario ya existe. Por favor, intenta con otro nombre de usuario o correo.";
+      } else if (res.status === 400) {
+        userFriendlyMessage = `❌ Error en el registro: ${serverMsg}`;
+      }
+      
+      throw new Error(userFriendlyMessage);
     }
 
     console.log("Registro exitoso:", data);
+    alert("✅ ¡Registro exitoso! Ahora puedes iniciar sesión.");
     navigate("/login");
   } catch (err) {
     if (err instanceof Error) setError(err.message);
@@ -98,6 +134,21 @@ export default function Register() {
           </div>
           <div className="form-login-container">
             <div className="container">
+              {backendStatus === 'offline' && (
+                <Alert variant="warning" className="mb-3">
+                  ⚠️ El servidor esta encendiendo,espera un momento por favor.
+                </Alert>
+              )}
+              {backendStatus === 'online' && (
+                <Alert variant="success" className="mb-3">
+                  ✓ Servidor conectado
+                </Alert>
+              )}
+              {error && (
+                <Alert variant="danger" className="mb-3">
+                  {error}
+                </Alert>
+              )}
               <div className="heading">Registro</div>
               <form className="form" onSubmit={handleSubmit}>
                 <input
@@ -171,11 +222,6 @@ export default function Register() {
           </div>
         </div>
       </div>
-
-      {/* Error and Loading indicators */}
-      {error && <div className="error-message">{error}</div>}
-      {loading && <div className="loading-indicator">Registrando...</div>}
     </>
   );
 }
-// ...existing code...

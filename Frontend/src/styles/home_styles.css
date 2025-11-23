@@ -40,6 +40,27 @@ body {
   margin-bottom: 16px;
 }
 
+/* Backend status alerts */
+.backend-status-alert {
+  padding: 12px 20px;
+  margin: 16px 24px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 500;
+}
+
+.backend-status-alert.offline {
+  background-color: #fef3c7;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+}
+
+.backend-status-alert.online {
+  background-color: #d1fae5;
+  border: 1px solid #10b981;
+  color: #065f46;
+}
+
 /* Menu items */
 .menu-item {
   background:transparent;

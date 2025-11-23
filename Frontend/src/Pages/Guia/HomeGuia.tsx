@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import PaqueteGuiaCard from "../../components/Guia/PaqueteGuiaCard";
 import StatusFilter from "../../components/StatusFilter";
 import Pagination from "../../components/Pagination";
 import { cancelePaqueteById } from '../../services/paquete';
 import { useGuiaPackages } from "../../hooks/useGuiaPackagesImproved";
+import { API_BASE_URL } from "../../services/url";
 import "../../styles/home_styles.css";
 import "../../styles/header.css";
 
@@ -24,6 +25,23 @@ export default function HomeGuia() {
   const navigate = useNavigate();
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [backendStatus, setBackendStatus] = useState<'checking' | 'online' | 'offline'>('checking');
+
+  // Verificar estado del backend al cargar
+  useEffect(() => {
+    const checkBackend = async () => {
+      try {
+        const response = await fetch(API_BASE_URL + "/api/auth/users", {
+          method: 'GET',
+          signal: AbortSignal.timeout(5000)
+        });
+        setBackendStatus(response.ok ? 'online' : 'offline');
+      } catch (err) {
+        setBackendStatus('offline');
+      }
+    };
+    checkBackend();
+  }, []);
   
   // logout: eliminar token y navegar a login
   function handleLogout() {
@@ -68,6 +86,17 @@ export default function HomeGuia() {
           </div>
         </div>
       </header>
+
+      {backendStatus === 'offline' && (
+        <div className="backend-status-alert offline">
+          ⚠️ El servidor está encendiendo, espera un momento por favor.
+        </div>
+      )}
+      {backendStatus === 'online' && (
+        <div className="backend-status-alert online">
+          ✓ Servidor conectado
+        </div>
+      )}
 
       {/* Hero section adaptado para guías */}
       <div className="hero">

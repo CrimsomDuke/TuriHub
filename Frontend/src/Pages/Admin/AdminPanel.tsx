@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { getMe } from '../../services/user';
 import { solicitudService } from '../../services/adminService';
 import type { SolicitudCancelacionPaqueteDTO } from '../../types/Admin';
-import { MEDIA_SERVER_URL } from '../../services/url';
+import { API_BASE_URL } from '../../services/url';
 import '../../styles/admin.css';
 
 export default function AdminPanel() {
@@ -14,6 +14,23 @@ export default function AdminPanel() {
   const [totalPages, setTotalPages] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [processingId, setProcessingId] = useState<number | null>(null);
+  const [backendStatus, setBackendStatus] = useState<'checking' | 'online' | 'offline'>('checking');
+
+  // Verificar estado del backend al cargar
+  useEffect(() => {
+    const checkBackend = async () => {
+      try {
+        const response = await fetch(API_BASE_URL + "/api/auth/users", {
+          method: 'GET',
+          signal: AbortSignal.timeout(5000)
+        });
+        setBackendStatus(response.ok ? 'online' : 'offline');
+      } catch (err) {
+        setBackendStatus('offline');
+      }
+    };
+    checkBackend();
+  }, []);
 
   useEffect(() => {
 
@@ -137,6 +154,17 @@ export default function AdminPanel() {
         </button>
       </div>
 
+      {backendStatus === 'offline' && (
+        <div className="backend-status-alert offline">
+          ⚠️ El servidor está encendiendo, espera un momento por favor.
+        </div>
+      )}
+      {backendStatus === 'online' && (
+        <div className="backend-status-alert online">
+          ✓ Servidor conectado
+        </div>
+      )}
+
       {error && (
         <div className="admin-error">
           {error}
@@ -155,8 +183,6 @@ export default function AdminPanel() {
             {solicitudes.map((solicitud) => {
               const paquete = solicitud.paquete;
               const guia = solicitud.guia;
-              const imagePath = paquete?.imageUrl || '';
-              const imageUrl = imagePath ? `${MEDIA_SERVER_URL}${imagePath}` : '/placeholder.jpg';
 
               return (
                 <div key={solicitud.id} className="solicitud-card">
@@ -170,14 +196,21 @@ export default function AdminPanel() {
                   </div>
 
                   <div className="solicitud-paquete-info">
-                    <img 
-                      src={imageUrl}
-                      alt={paquete?.titulo || 'Paquete'}
-                      className="solicitud-paquete-img"
-                      onError={(e) => ((e.target as HTMLImageElement).src = '/placeholder.jpg')}
-                    />
                     <div className="solicitud-paquete-details">
                       <h3>{paquete?.titulo || 'Paquete sin título'}</h3>
+                      
+                      {paquete?.descripcion && (
+                        <p className="solicitud-descripcion">
+                          {paquete.descripcion}
+                        </p>
+                      )}
+                      
+                      {paquete?.localizacion && (
+                        <p className="solicitud-localizacion">
+                          <strong>📍 Ubicación:</strong> {paquete.localizacion.nombre}
+                        </p>
+                      )}
+                      
                       <p className="solicitud-guia">
                         <strong>Guía:</strong>{' '}
                         {guia?.user 
@@ -185,7 +218,7 @@ export default function AdminPanel() {
                           : 'Desconocido'}
                       </p>
                       <p className="solicitud-fechas">
-                        {formatDate(paquete?.fechaInicio)} - {formatDate(paquete?.fechaFin)}
+                        <strong>Fechas:</strong> {formatDate(paquete?.fechaInicio)} - {formatDate(paquete?.fechaFin)}
                       </p>
                     </div>
                   </div>

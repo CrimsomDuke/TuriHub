@@ -3,7 +3,7 @@ import logo from "../assets/logo.png";
 import { Navbar, Nav, Alert } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import CircularGallery from "../components/CircularGallery";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { API_BASE_URL } from "../services/url";
 
@@ -13,6 +13,23 @@ export default function Login() {
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [backendStatus, setBackendStatus] = useState<'checking' | 'online' | 'offline'>('checking');
+
+
+  useEffect(() => {
+    const checkBackend = async () => {
+      try {
+        const response = await fetch(API_BASE_URL + "/api/auth/users", {
+          method: 'GET',
+          signal: AbortSignal.timeout(5000)
+        });
+        setBackendStatus(response.ok ? 'online' : 'offline');
+      } catch (err) {
+        setBackendStatus('offline');
+      }
+    };
+    checkBackend();
+  }, []);
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -105,6 +122,16 @@ export default function Login() {
           <div className="form-login-container">
             
             <div className="container">
+              {backendStatus === 'offline' && (
+                <Alert variant="warning" className="mb-3">
+                  ⚠️ El servidor esta encendiendo,espera un momento por favor. 
+                </Alert>
+              )}
+              {backendStatus === 'online' && (
+                <Alert variant="success" className="mb-3">
+                  ✓ Servidor conectado
+                </Alert>
+              )}
               {error && (
                 <Alert variant="danger" className="mb-3" role="alert">
                   {error}
