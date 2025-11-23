@@ -20,6 +20,9 @@ export default function Home() {
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
   const [pageSize] = useState(8);
+  const [backendError, setBackendError] = useState<string | null>(null);
+  const [backendStatus, setBackendStatus] = useState<'checking' | 'online' | 'offline'>('checking');
+  const [showOnlineAlert, setShowOnlineAlert] = useState(true);
   
   // Ref para manejo de cancelación de fetch
   const fetchAbort = useRef<AbortController | null>(null);
@@ -40,6 +43,33 @@ export default function Home() {
     Array<import("../types/Paquete").LocalizacionDTO>
   >([]);
 
+  // Verificar estado del backend al cargar
+  useEffect(() => {
+    const checkBackend = async () => {
+      try {
+        const response = await fetch(API_BASE_URL + "/api/auth/users", {
+          method: 'GET',
+          signal: AbortSignal.timeout(5000)
+        });
+        setBackendStatus(response.ok ? 'online' : 'offline');
+      } catch (err) {
+        setBackendStatus('offline');
+      }
+    };
+    checkBackend();
+  }, []);
+
+  // Ocultar mensaje online después de 10 segundos
+  useEffect(() => {
+    if (backendStatus === 'online' && showOnlineAlert) {
+      const timeout = setTimeout(() => {
+        setShowOnlineAlert(false);
+      }, 10000); // 10 segundos
+      
+      return () => clearTimeout(timeout);
+    }
+  }, [backendStatus, showOnlineAlert]);
+
   async function fetchPackages(q = "", page = 0) {
     if (fetchAbort.current) {
       fetchAbort.current.abort();
@@ -47,6 +77,7 @@ export default function Home() {
     const controller = new AbortController();
     fetchAbort.current = controller;
     setLoading(true);
+    setBackendError(null);
     try {
       const token = localStorage.getItem("token");
       const res = await fetch(
@@ -59,8 +90,8 @@ export default function Home() {
 
       if (!res.ok) {
         setPackages([]);
+        setBackendError(`Error del servidor: ${res.status} ${res.statusText}`);
         console.error("Error fetching packages:", res.statusText);
-        alert("Error fetching packages: " + res.statusText);
         return;
       }
 
@@ -68,6 +99,7 @@ export default function Home() {
       if (data?.success === false) {
         setPackages([]);
         setTotalPages(0);
+        setBackendError(data?.errorMessage || "Error al buscar paquetes. Por favor, intenta nuevamente.");
         return;
       }
 
@@ -102,12 +134,15 @@ export default function Home() {
       );
 
       setPackages(withImages);
+      setBackendError(null);
     } catch (e: any) {
       if (e?.name === "AbortError") {
         // petición cancelada, no hay que mostrar error
         return;
       }
       setPackages([]);
+      // Marcar backend como offline si hay error de conexión
+      setBackendStatus('offline');
     } finally {
       setLoading(false);
       fetchAbort.current = null;
@@ -166,6 +201,7 @@ export default function Home() {
     fetchAbort.current = controller;
     setAdvLoading(true);
     setLoading(true);
+    setBackendError(null);
     try {
       const token = localStorage.getItem("token");
       const qs = buildAdvancedParams();
@@ -175,9 +211,15 @@ export default function Home() {
       });
       if (!res.ok) {
         setPackages([]);
+        setBackendError(`Error del servidor: ${res.status} ${res.statusText}`);
         return;
       }
       const data = await res.json();
+      if (data?.success === false) {
+        setPackages([]);
+        setBackendError(data?.errorMessage || "Error al buscar paquetes. Por favor, intenta nuevamente.");
+        return;
+      }
       const content = (data?.content ?? []) as Paquete[];
 
       const withImages = await Promise.all(
@@ -206,9 +248,12 @@ export default function Home() {
       );
 
       setPackages(withImages);
+      setBackendError(null);
     } catch (e: any) {
       if (e?.name !== "AbortError") {
         setPackages([]);
+        // Marcar backend como offline si hay error de conexión
+        setBackendStatus('offline');
       }
     } finally {
       setAdvLoading(false);
@@ -367,6 +412,17 @@ export default function Home() {
         </div>
       )}
       
+      {backendStatus === 'offline' && (
+        <div className="backend-status-alert offline">
+          ⚠️ El servidor está encendiendo, espera un momento por favor.
+        </div>
+      )}
+      {backendStatus === 'online' && showOnlineAlert && (
+        <div className="backend-status-alert online">
+          ✓ Servidor conectado
+        </div>
+      )}
+      
       <div className="hero">
         <div className="hero-inner">
           <h1>Explora paquetes y experiencias</h1>
@@ -392,7 +448,19 @@ export default function Home() {
       )}
 
       <main id="home-main" className="home-main">
-        {packages.length > 0 ? (
+        {backendError ? (
+          <div className="error-message" style={{ 
+            padding: '20px', 
+            margin: '20px', 
+            backgroundColor: '#fee', 
+            border: '1px solid #fcc', 
+            borderRadius: '8px',
+            color: '#c33',
+            textAlign: 'center'
+          }}>
+            ❌ {backendError}
+          </div>
+        ) : packages.length > 0 ? (
           <>
             {/* Si ya hay resultados mostramos la lista y solo un banner sutil mientras carga */}
             {loading && (

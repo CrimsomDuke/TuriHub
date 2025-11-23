@@ -8,6 +8,7 @@ import GuiaForm from './Pages/Forms/GuiaForm';
 import ProtectedRoute from './components/ProtectedRoute';
 import HomeGuia from './Pages/Guia/HomeGuia';
 import CreateFormPaquete from './Pages/Forms/CreatePaqueteForm'; 
+import EditPaqueteForm from './Pages/Forms/EditPaqueteForm';
 import CreateLocalizacionForm from './Pages/Forms/CreateLocalizacionForm';
 import AdminPanel from './Pages/Admin/AdminPanel';
 import { ThemeProvider } from './context/ThemeContext';
@@ -45,6 +46,14 @@ function App() {
           element={
             <ProtectedRoute>
               <CreateFormPaquete />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/paquete/:id/edit"
+          element={
+            <ProtectedRoute>
+              <EditPaqueteForm />
             </ProtectedRoute>
           }
         />
