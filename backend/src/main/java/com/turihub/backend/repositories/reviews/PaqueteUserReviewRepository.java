@@ -3,6 +3,7 @@ package com.turihub.backend.repositories.reviews;
 import com.turihub.backend.models.reviews.PaqueteUserReview;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -20,4 +21,7 @@ public interface PaqueteUserReviewRepository extends JpaRepository<PaqueteUserRe
 
     // Method to check if user has already reviewed a package
     boolean existsByPaqueteIdAndUserId(Long paqueteId, Long userId);
+
+    @Query("SELECT r.paqueteId, COUNT(r), AVG(r.rating) FROM PaqueteUserReview r GROUP BY r.paqueteId")
+    List<Object[]> getStatsGroupedByPaquete();
 }

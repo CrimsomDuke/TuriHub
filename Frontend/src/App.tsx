@@ -10,6 +10,7 @@ import HomeGuia from './Pages/Guia/HomeGuia';
 import CreateFormPaquete from './Pages/Forms/CreatePaqueteForm'; 
 import CreateLocalizacionForm from './Pages/Forms/CreateLocalizacionForm';
 import AdminPanel from './Pages/Admin/AdminPanel';
+import Ranking from './Pages/Ranking';
 import { ThemeProvider } from './context/ThemeContext';
 
 import './App.css';
@@ -24,6 +25,7 @@ function App() {
         <Route path="/register" element={<Register />} />
 
         <Route path="/home" element={<Home />} />
+        <Route path="/ranking" element={<Ranking />} />
         <Route path="/paquete/:id" element={<PackageDetails />} />
         <Route 
           path="/guia/form" 

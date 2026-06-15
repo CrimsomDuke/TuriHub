@@ -3,6 +3,8 @@ package com.turihub.backend.controllers.admin;
 import com.turihub.backend.components.DataIngestor;
 import com.turihub.backend.dtos.pojos.StandardResult;
 import com.turihub.backend.interfaces.services.IStorageService;
+import com.turihub.backend.dtos.gamificacion.TemporadaDTO;
+import com.turihub.backend.services.gamificacion.GamificacionService;
 import com.turihub.backend.services.users.AdministratorService;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,14 +19,17 @@ public class AdminController {
 
     private final DataIngestor dataIngestor;
     private final AdministratorService administratorService;
+    private final GamificacionService gamificacionService;
 
     @Value("${admin.code}")
     private String adminCode;
 
     @Autowired
-    public AdminController(DataIngestor dataIngestor, AdministratorService administratorService) {
+    public AdminController(DataIngestor dataIngestor, AdministratorService administratorService,
+                           GamificacionService gamificacionService) {
         this.dataIngestor = dataIngestor;
         this.administratorService = administratorService;
+        this.gamificacionService = gamificacionService;
     }
 
     @Autowired
@@ -87,5 +92,23 @@ public class AdminController {
         return result;
     }
 
+    @PostMapping("/temporadas/reiniciar")
+    @Operation(summary = "Reiniciar ranking: cierra la temporada actual y abre una nueva (Admin only)")
+    public StandardResult<TemporadaDTO> reiniciarTemporada(
+            @RequestParam("code") String code,
+            @RequestParam(value = "nombre", required = false) String nombre) {
+        StandardResult<TemporadaDTO> result = new StandardResult<>();
+        try {
+            if (!adminCode.equals(code)) {
+                throw new Exception("Unauthorized: Invalid admin code.");
+            }
+            result.setData(gamificacionService.reiniciarTemporada(nombre));
+            result.setSuccess(true);
+        } catch (Exception ex) {
+            result.setSuccess(false);
+            result.setErrorMessage("Reinicio de temporada falló: " + ex.getMessage());
+        }
+        return result;
+    }
 
 }

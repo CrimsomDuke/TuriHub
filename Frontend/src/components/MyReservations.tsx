@@ -1,82 +1,70 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getUserReservations, type GroupedReservation } from '../services/reservationService';
-import { getMe } from '../services/user';
 import type { Paquete } from '../types/Paquete';
-import { API_BASE_URL, MEDIA_SERVER_URL } from '../services/url';
+import type { GroupedReservation } from '../services/reservationService';
+import { API_BASE_URL, resolveImageUrl } from '../services/url';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { fetchUserReservations } from '../store/reservationSlice';
+import { fetchCurrentUser } from '../store/authSlice';
 import '../styles/my-reservations.css';
 
 type ReservationWithPackage = GroupedReservation & { paquete?: Paquete; expanded?: boolean };
 
 export default function MyReservations() {
+  const dispatch = useAppDispatch();
+  const { user } = useAppSelector((state) => state.auth);
+  const { reservations: baseReservations, loading, error } = useAppSelector(
+    (state) => state.reservation
+  );
   const [reservations, setReservations] = useState<ReservationWithPackage[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    loadReservations();
-  }, []);
+    dispatch(fetchCurrentUser());
+  }, [dispatch]);
 
-  async function loadReservations() {
-    try {
-      setLoading(true);
-      setError(null);
+  useEffect(() => {
+    if (user) {
+      dispatch(fetchUserReservations(user.id));
+    }
+  }, [user, dispatch]);
 
-      // Obtener el ID del usuario actual
-      const user = await getMe();
-      
-      // Obtener las reservas agrupadas por paquete
-      const groupedReservations = await getUserReservations(user.id);
-
-      // Obtener información completa de cada paquete
+  useEffect(() => {
+    async function enrichReservations() {
+      if (baseReservations.length === 0) { setReservations([]); return; }
       const token = localStorage.getItem('token');
-      const reservationsWithPackages = await Promise.all(
-        groupedReservations.map(async (reservation) => {
+      const enriched = await Promise.all(
+        baseReservations.map(async (reservation) => {
           try {
-            // Obtener detalles del paquete
             const paqueteRes = await fetch(`${API_BASE_URL}/api/paquetes/${reservation.paqueteId}`, {
               headers: token ? { Authorization: `Bearer ${token}` } : undefined,
             });
-            
             if (!paqueteRes.ok) return { ...reservation, expanded: false };
-            
             const paqueteJson = await paqueteRes.json();
             const paquete = paqueteJson?.data;
-
             if (!paquete) return { ...reservation, expanded: false };
 
-            // Obtener la imagen del paquete
             const fotosRes = await fetch(`${API_BASE_URL}/api/paquetes/${reservation.paqueteId}/fotos`, {
               headers: token ? { Authorization: `Bearer ${token}` } : undefined,
             });
-            
             if (fotosRes.ok) {
               const fotosJson = await fotosRes.json();
-              const first = fotosJson?.content?.[0];
-              const imagePath = first?.imagePath ?? null;
-              paquete.imageUrl = imagePath ? `${MEDIA_SERVER_URL}${imagePath}` : null;
+              const imagePath = fotosJson?.content?.[0]?.imagePath ?? null;
+              paquete.imageUrl = resolveImageUrl(imagePath);
             }
-
             return { ...reservation, paquete, expanded: false };
-          } catch (err) {
+          } catch {
             return { ...reservation, expanded: false };
           }
         })
       );
-
-      setReservations(reservationsWithPackages);
-    } catch (err: any) {
-      setError(err.message || 'Error al cargar las reservas');
-    } finally {
-      setLoading(false);
+      setReservations(enriched);
     }
-  }
+    enrichReservations();
+  }, [baseReservations]);
 
   const toggleExpanded = (paqueteId: number) => {
-    setReservations(prev => 
-      prev.map(r => 
-        r.paqueteId === paqueteId ? { ...r, expanded: !r.expanded } : r
-      )
+    setReservations((prev) =>
+      prev.map((r) => (r.paqueteId === paqueteId ? { ...r, expanded: !r.expanded } : r))
     );
   };
 
@@ -84,34 +72,16 @@ export default function MyReservations() {
     try {
       const date = new Date(dateString);
       if (isNaN(date.getTime())) return dateString;
-      return date.toLocaleDateString('es', { 
-        day: 'numeric', 
-        month: 'long', 
-        year: 'numeric' 
-      });
-    } catch {
-      return dateString;
-    }
+      return date.toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
+    } catch { return dateString; }
   };
 
   if (loading) {
-    return (
-      <div className="my-reservations">
-        <h2>Mis Reservas</h2>
-        <p>Cargando reservas...</p>
-      </div>
-    );
+    return <div className="my-reservations"><h2>Mis Reservas</h2><p>Cargando reservas...</p></div>;
   }
-
   if (error) {
-    return (
-      <div className="my-reservations">
-        <h2>Mis Reservas</h2>
-        <p className="error-message">{error}</p>
-      </div>
-    );
+    return <div className="my-reservations"><h2>Mis Reservas</h2><p className="error-message">{error}</p></div>;
   }
-
   if (reservations.length === 0) {
     return (
       <div className="my-reservations">
@@ -128,13 +98,12 @@ export default function MyReservations() {
         {reservations.map((reservation) => {
           const paquete = reservation.paquete;
           const imageUrl = paquete?.imageUrl || '/placeholder.jpg';
-          
           return (
             <div key={reservation.paqueteId} className="reservation-card">
               <div className="reservation-image">
-                <img 
-                  src={imageUrl} 
-                  alt={paquete?.titulo || 'Paquete'} 
+                <img
+                  src={imageUrl}
+                  alt={paquete?.titulo || 'Paquete'}
                   onError={(e) => ((e.target as HTMLImageElement).src = '/placeholder.jpg')}
                 />
               </div>
@@ -154,7 +123,6 @@ export default function MyReservations() {
                   )}
                 </div>
 
-                {/* Lista de participantes (colapsable) */}
                 {reservation.expanded && (
                   <div className="participants-list">
                     <h4>Lista de participantes:</h4>
@@ -171,16 +139,13 @@ export default function MyReservations() {
                 )}
 
                 <div className="reservation-actions">
-                  <button 
+                  <button
                     className="toggle-participants-btn"
                     onClick={() => toggleExpanded(reservation.paqueteId)}
                   >
                     {reservation.expanded ? '▲ Ocultar participantes' : '▼ Ver participantes'}
                   </button>
-                  <Link 
-                    to={`/paquete/${reservation.paqueteId}`} 
-                    className="view-details-btn"
-                  >
+                  <Link to={`/paquete/${reservation.paqueteId}`} className="view-details-btn">
                     Ver paquete →
                   </Link>
                 </div>

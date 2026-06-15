@@ -67,6 +67,14 @@ public class PaqueteService {
         return paqueteRepository.findById(paqueteId).orElse(null);
     }
 
+    /**
+     * Fetches multiple packages in a single query, avoiding N+1 patterns.
+     */
+    public List<Paquete> getPaquetesByIds(java.util.Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) return new java.util.ArrayList<>();
+        return paqueteRepository.findAllById(ids);
+    }
+
     public List<Paquete> getPaquetesBySearch(SearchQuery searchQuery, String estado) {
         String searchTerm = "%" + searchQuery.searchTerm + "%";
         Pageable pageable = PageRequest.of(searchQuery.page, searchQuery.pageSize);

@@ -1,0 +1,464 @@
+.ranking-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  min-height: 100vh;
+}
+
+.ranking-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.ranking-header h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text-primary, #1a1a2e);
+}
+
+.ranking-header p {
+  color: #6b7280;
+  margin: 0;
+}
+
+.ranking-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.ranking-controls select {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  background: var(--bg-secondary, #fff);
+  color: var(--text-primary, #1a1a2e);
+  font-size: 0.95rem;
+}
+
+.ranking-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.ranking-tab {
+  padding: 8px 18px;
+  border-radius: 20px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--text-primary, #374151);
+  transition: all 0.2s;
+}
+
+.ranking-tab.active {
+  background: #2563eb;
+  color: #fff;
+  border-color: #2563eb;
+}
+
+.ranking-podium {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 36px;
+  min-height: 200px;
+}
+
+.podium-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  flex: 0 0 160px;
+}
+
+.podium-item.first {
+  order: 2;
+}
+
+.podium-item.second {
+  order: 1;
+}
+
+.podium-item.third {
+  order: 3;
+}
+
+.podium-badge {
+  font-size: 2.5rem;
+  margin-bottom: 8px;
+}
+
+.podium-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.4rem;
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.podium-item.first .podium-avatar {
+  width: 88px;
+  height: 88px;
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  box-shadow: 0 4px 20px rgba(245, 158, 11, 0.4);
+}
+
+.podium-item.second .podium-avatar {
+  background: linear-gradient(135deg, #9ca3af, #6b7280);
+  box-shadow: 0 4px 16px rgba(107, 114, 128, 0.3);
+}
+
+.podium-item.third .podium-avatar {
+  background: linear-gradient(135deg, #cd7f32, #a0522d);
+  box-shadow: 0 4px 16px rgba(205, 127, 50, 0.3);
+}
+
+.podium-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text-primary, #1a1a2e);
+}
+
+.podium-points {
+  font-size: 0.85rem;
+  color: #2563eb;
+  font-weight: 600;
+}
+
+.podium-pedestal {
+  width: 100%;
+  border-radius: 8px 8px 0 0;
+  margin-top: 12px;
+}
+
+.podium-item.first .podium-pedestal {
+  height: 80px;
+  background: linear-gradient(180deg, #fbbf24, #f59e0b);
+}
+
+.podium-item.second .podium-pedestal {
+  height: 56px;
+  background: linear-gradient(180deg, #d1d5db, #9ca3af);
+}
+
+.podium-item.third .podium-pedestal {
+  height: 40px;
+  background: linear-gradient(180deg, #d4a574, #cd7f32);
+}
+
+.ranking-table-wrap {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  margin-bottom: 28px;
+}
+
+.ranking-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.ranking-table th,
+.ranking-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color, #e5e7eb);
+}
+
+.ranking-table th {
+  background: var(--bg-secondary, #f9fafb);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+}
+
+.ranking-table tr:last-child td {
+  border-bottom: none;
+}
+
+.ranking-table tr:hover td {
+  background: var(--bg-secondary, #f9fafb);
+}
+
+.ranking-pos {
+  font-weight: 700;
+  width: 48px;
+}
+
+.ranking-pos.top3 {
+  font-size: 1.1rem;
+}
+
+.bartle-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.bartle-ACHIEVER { background: #fef3c7; color: #92400e; }
+.bartle-EXPLORER { background: #d1fae5; color: #065f46; }
+.bartle-SOCIALIZER { background: #dbeafe; color: #1e40af; }
+.bartle-KILLER { background: #fee2e2; color: #991b1b; }
+
+.mi-posicion-card {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #fff;
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 28px;
+}
+
+.mi-posicion-card h3 {
+  margin: 0 0 12px;
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+.mi-posicion-stats {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.mi-posicion-stat {
+  text-align: center;
+}
+
+.mi-posicion-stat .value {
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.mi-posicion-stat .label {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
+.bartle-profile {
+  background: var(--bg-secondary, #f9fafb);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 28px;
+  border: 1px solid var(--border-color, #e5e7eb);
+}
+
+.bartle-profile h3 {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  color: var(--text-primary, #1a1a2e);
+}
+
+.bartle-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.bartle-bar-label {
+  width: 100px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #6b7280;
+}
+
+.bartle-bar-track {
+  flex: 1;
+  height: 10px;
+  background: #e5e7eb;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.bartle-bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 0.4s ease;
+}
+
+.bartle-bar-fill.achiever { background: #f59e0b; }
+.bartle-bar-fill.explorer { background: #10b981; }
+.bartle-bar-fill.socializer { background: #3b82f6; }
+.bartle-bar-fill.killer { background: #ef4444; }
+
+.bartle-bar-value {
+  width: 36px;
+  text-align: right;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.logros-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.logro-card {
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  transition: transform 0.2s;
+}
+
+.logro-card.desbloqueado {
+  background: var(--bg-secondary, #fff);
+}
+
+.logro-card.bloqueado {
+  opacity: 0.45;
+  filter: grayscale(0.8);
+}
+
+.logro-icon {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.logro-nombre {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+  color: var(--text-primary, #1a1a2e);
+}
+
+.logro-desc {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.ranking-loading,
+.ranking-error,
+.ranking-empty {
+  text-align: center;
+  padding: 48px 16px;
+  color: #6b7280;
+}
+
+.ranking-error {
+  color: #dc2626;
+}
+
+.ranking-section {
+  margin-top: 48px;
+}
+
+.ranking-section-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: var(--text-primary, #1a1a2e);
+}
+
+.tipo-turismo-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+@media (max-width: 600px) {
+  .ranking-podium {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .podium-item.first,
+  .podium-item.second,
+  .podium-item.third {
+    order: unset;
+  }
+
+  .podium-pedestal {
+    display: none;
+  }
+}
+
+/* Historial de puntos */
+.historial-section {
+  background: var(--card-bg, #fff);
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 28px;
+}
+
+.historial-section h3 {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  color: var(--text-primary);
+}
+
+.historial-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.historial-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--bg-secondary, #f9fafb);
+  border-radius: 8px;
+  gap: 12px;
+}
+
+.historial-desc {
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  flex: 1;
+}
+
+.historial-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.historial-fecha {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.historial-puntos {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #10b981;
+  min-width: 60px;
+  text-align: right;
+}
+
+:root[data-theme="dark"] .historial-item {
+  background: #1e293b;
+}
+

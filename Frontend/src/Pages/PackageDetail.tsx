@@ -2,7 +2,7 @@ import React, { useEffect, useState, useRef, useCallback } from "react";
 /// <reference types="google.maps" />
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 import { useParams, useNavigate, Link, useSearchParams } from "react-router-dom";
-import { API_BASE_URL, MEDIA_SERVER_URL } from "../services/url";
+import { API_BASE_URL, resolveImageUrl } from "../services/url";
 import { getMe } from "../services/user";
 import type { Paquete, PaqueteFoto } from "../types/Paquete";
 import type { PaqueteUserReviewDTO, GuiaUserReviewDTO } from "../types/Review";
@@ -11,6 +11,8 @@ import ReviewForm from "../components/ReviewForm";
 import GuiaReviewCard from "../components/GuiaReviewCard";
 import GuiaReviewForm from "../components/GuiaReviewForm";
 import ReserveModal from "../components/ReserveModal";
+import { useAppDispatch, useAppSelector } from "../store/hooks";
+import { fetchMiPosicion, fetchLogros, fetchRanking, fetchRankingPaquetes } from "../store/rankingSlice";
 import "../styles/package-card.css";
 import "../styles/package-detail.css";
 import "../styles/reviews.css";
@@ -36,6 +38,8 @@ if (typeof window !== 'undefined') {
 export default function PackageDetail() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const dispatch = useAppDispatch();
+  const { user } = useAppSelector((state) => state.auth);
   const [searchParams] = useSearchParams();
   const source = searchParams.get('source');
   const [paquete, setPaquete] = useState<Paquete | null>(null);
@@ -196,6 +200,13 @@ export default function PackageDetail() {
     setUserHasReview(true);
     // Reload reviews to show the new one
     fetchReviews(0);
+    // Invalidate ranking — review awards gamification points
+    if (user?.id) {
+      dispatch(fetchMiPosicion(user.id));
+      dispatch(fetchLogros(user.id));
+      dispatch(fetchRanking({ temporadaId: null }));
+      dispatch(fetchRankingPaquetes('popularidad'));
+    }
   };
 
   // Fetch guia reviews function
@@ -242,7 +253,7 @@ export default function PackageDetail() {
     if (fotos.length > 0) {
       const imagePath = fotos[0].imagePath || "";
       // Normalizar ruta y construir URL completa
-      const imageUrl = imagePath ? `${MEDIA_SERVER_URL}${imagePath}` : "/placeholder.jpg";
+      const imageUrl = resolveImageUrl(imagePath) ?? "/placeholder.jpg";
       setMainImageUrl(imageUrl);
     } else {
       setMainImageUrl(paquete?.imageUrl ?? "/placeholder.jpg");
@@ -485,7 +496,7 @@ export default function PackageDetail() {
               {fotos.map((f) => {
                 const imagePath = f.imagePath || "";
                 // Normalizar ruta y construir URL completa
-                const url = imagePath ? `${MEDIA_SERVER_URL}${imagePath}` : "/placeholder.jpg";
+                const url = resolveImageUrl(imagePath) ?? "/placeholder.jpg";
                 const isActive = mainImageUrl === url;
                 return (
                   <img
@@ -689,8 +700,7 @@ export default function PackageDetail() {
         isOpen={showReserveModal}
         onClose={() => setShowReserveModal(false)}
         onSuccess={() => {
-          alert('¡Reserva realizada con éxito!');
-          // Opcional: Recargar reviews o redirigir
+          alert('¡Reserva registrada! Revisa tus puntos en el Ranking 🏆');
         }}
       />
     </div>

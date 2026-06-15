@@ -4,7 +4,7 @@ import type { Paquete } from "../types/Paquete";
 import { getMe } from "../services/user";
 import { getGuiaByUserId } from "../services/guia";
 import { getPaquetesByGuiaId } from "../services/paquete";
-import { API_BASE_URL, MEDIA_SERVER_URL } from "../services/url";
+import { API_BASE_URL, resolveImageUrl } from "../services/url";
 
 interface UseGuiaPackagesReturn {
   packages: Paquete[];
@@ -120,7 +120,7 @@ export function useGuiaPackages(): UseGuiaPackagesReturn {
               const fotosJson = await fotosRes.json();
               const first = fotosJson?.content?.[0];
               const imagePath = first?.imagePath ?? null;
-              const imageUrl = imagePath ? `${MEDIA_SERVER_URL}${imagePath}` : null;
+              const imageUrl = resolveImageUrl(imagePath);
               
               return { ...p, imageUrl };
             } catch (err: unknown) {

@@ -1,57 +1,83 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import PaqueteGuiaCard from "../../components/Guia/PaqueteGuiaCard";
 import StatusFilter from "../../components/StatusFilter";
 import Pagination from "../../components/Pagination";
 import { cancelePaqueteById } from '../../services/paquete';
-import { useGuiaPackages } from "../../hooks/useGuiaPackagesImproved";
+import { useAppDispatch, useAppSelector } from "../../store/hooks";
+import {
+  initGuia,
+  fetchGuiaPackages,
+  setSelectedStatus,
+  setGuiaPage,
+} from "../../store/guiaSlice";
 import "../../styles/home_styles.css";
 import "../../styles/header.css";
 
 export default function HomeGuia() {
-  const {
-    packages,
-    loading,
-    currentPage,
-    totalPages,
-    selectedStatus,
-    statusCounts,
-    handleStatusChange,
-    handlePageChange,
-    refresh
-  } = useGuiaPackages();
-  
+  const dispatch = useAppDispatch();
+  const { guiaId, packages, loading, currentPage, totalPages, selectedStatus, statusCounts } =
+    useAppSelector((state) => state.guia);
   const navigate = useNavigate();
-
+  const [searchParams, setSearchParams] = useSearchParams();
   const [menuOpen, setMenuOpen] = useState(false);
-  
-  // logout: eliminar token y navegar a login
+
+  useEffect(() => {
+    const statusFromUrl = searchParams.get("status") || "TODOS";
+    const pageFromUrl = parseInt(searchParams.get("page") || "0", 10);
+    if (statusFromUrl !== selectedStatus) dispatch(setSelectedStatus(statusFromUrl));
+    if (pageFromUrl !== currentPage) dispatch(setGuiaPage(pageFromUrl));
+  }, []);
+
+  useEffect(() => {
+    dispatch(initGuia());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (guiaId) {
+      dispatch(fetchGuiaPackages({ guiaId, page: currentPage, status: selectedStatus }));
+    }
+  }, [guiaId, currentPage, selectedStatus, dispatch]);
+
+  function handleStatusChange(status: string) {
+    dispatch(setSelectedStatus(status));
+    const params = new URLSearchParams(searchParams);
+    params.set("status", status);
+    params.set("page", "0");
+    setSearchParams(params);
+  }
+
+  function handlePageChange(page: number) {
+    dispatch(setGuiaPage(page));
+    const params = new URLSearchParams(searchParams);
+    params.set("page", page.toString());
+    setSearchParams(params);
+  }
+
+  function handleRefresh() {
+    if (guiaId) {
+      dispatch(fetchGuiaPackages({ guiaId, page: currentPage, status: selectedStatus }));
+    }
+  }
+
   function handleLogout() {
     localStorage.removeItem("token");
     setMenuOpen(false);
     navigate("/login");
   }
 
-
-
-  // Navegar al formulario de crear paquete
   function handleAddPackage() {
     navigate("/guia/paquete");
   }
 
-  const cancelePaqueteByIdHandler = async (paqueteId: number) => {
-      try {
-
-          await cancelePaqueteById(paqueteId);
-          
-          // Refrescar la lista de paquetes
-          refresh();
-          
-      } catch (error) {
-          alert('Error al cancelar el paquete. Inténtalo de nuevo.');
-      }
+  async function cancelePaqueteByIdHandler(paqueteId: number) {
+    try {
+      await cancelePaqueteById(paqueteId);
+      handleRefresh();
+    } catch {
+      alert('Error al cancelar el paquete. Inténtalo de nuevo.');
+    }
   }
-
 
   return (
     <div className="home-page">
@@ -59,7 +85,6 @@ export default function HomeGuia() {
         <div className="brand">
           <Link to="/guia/home">TuriHub Guía</Link>
         </div>
-
         <div className="search-area">
           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <h2 style={{ margin: 0, color: '#073642', fontSize: '1.2rem' }}>
@@ -69,7 +94,6 @@ export default function HomeGuia() {
         </div>
       </header>
 
-      {/* Hero section adaptado para guías */}
       <div className="hero">
         <div className="hero-inner">
           <h1>Panel de Control - Guía Turístico</h1>
@@ -89,7 +113,7 @@ export default function HomeGuia() {
               fontWeight: '600',
               fontSize: '0.95rem',
               boxShadow: '0 4px 12px rgba(5, 150, 105, 0.3)',
-              transition: 'all 0.2s ease'
+              transition: 'all 0.2s ease',
             }}
             onMouseEnter={(e) => {
               e.currentTarget.style.transform = 'translateY(-2px)';
@@ -102,7 +126,7 @@ export default function HomeGuia() {
           >
             + Agregar Paquete
           </button>
-          
+
           <div className="header-menu">
             <button
               className="menu-btn"
@@ -113,7 +137,6 @@ export default function HomeGuia() {
               <span className="hamburger"></span>
               <span className="hamburger"></span>
             </button>
-
             {menuOpen && (
               <div className="menu-dropdown">
                 <button className="menu-item" onClick={() => navigate("/home")}>
@@ -129,21 +152,21 @@ export default function HomeGuia() {
       </div>
 
       <main id="home-main" className="home-main">
-        <StatusFilter 
+        <StatusFilter
           selectedStatus={selectedStatus}
           onStatusChange={handleStatusChange}
           loading={loading}
           statusCounts={statusCounts}
         />
-        
+
         {loading ? (
           <div>Cargando tus paquetes...</div>
         ) : packages.length > 0 ? (
           <>
             <div className="packages-grid">
               {packages.map((paquete) => (
-                <PaqueteGuiaCard 
-                  key={paquete.id} 
+                <PaqueteGuiaCard
+                  key={paquete.id}
                   paquete={paquete}
                   onEdit={(id) => navigate(`/paquete/${id}/edit`)}
                   onDelete={(id) => cancelePaqueteByIdHandler(id)}
@@ -153,9 +176,8 @@ export default function HomeGuia() {
                 />
               ))}
             </div>
-            
             {totalPages > 1 && (
-              <Pagination 
+              <Pagination
                 currentPage={currentPage + 1}
                 totalPages={totalPages}
                 onPageChange={(page) => handlePageChange(page - 1)}

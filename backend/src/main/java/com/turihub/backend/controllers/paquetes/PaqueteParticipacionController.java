@@ -4,6 +4,7 @@ import com.stripe.exception.StripeException;
 import com.stripe.model.PaymentIntent;
 import com.turihub.backend.dtos.paquetes.paquete_participantes.PaqueteParticipantesCreateDTO;
 import com.turihub.backend.dtos.paquetes.paquete_participantes.PaqueteParticipantesDTO;
+import com.turihub.backend.dtos.paquetes.paquete_participantes.ReservaDirectaRequestDTO;
 import com.turihub.backend.dtos.pojos.StandardResult;
 import com.turihub.backend.dtos.stripe.PaymentIntentDataDTO;
 import com.turihub.backend.dtos.stripe.PaymentIntentStripeDTO;
@@ -11,6 +12,7 @@ import com.turihub.backend.dtos.stripe.PaymentRegistrationRequestDTO;
 import com.turihub.backend.models.paquetes.PaqueteParticipante;
 import com.turihub.backend.models.payments.Payment;
 import com.turihub.backend.repositories.payments.PaymentRepository;
+import com.turihub.backend.services.gamificacion.GamificacionService;
 import com.turihub.backend.services.paquetes.PaqueteParticipanteService;
 import com.turihub.backend.services.payments.PaymentService;
 import com.turihub.backend.services.stripe.StripeService;
@@ -28,6 +30,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @Tag(
@@ -40,13 +43,70 @@ public class PaqueteParticipacionController {
     private final StripeService stripeService;
     private final PaymentService paymentService;
     private final PaqueteParticipanteService paqueteParticipanteService;
+    private final GamificacionService gamificacionService;
 
     public PaqueteParticipacionController(StripeService stripeService, PaymentService paymentService,
                                           PaqueteParticipanteService paqueteParticipanteService,
-                                          PaymentRepository paymentRepository) {
+                                          PaymentRepository paymentRepository,
+                                          GamificacionService gamificacionService) {
         this.stripeService = stripeService;
         this.paymentService = paymentService;
         this.paqueteParticipanteService = paqueteParticipanteService;
+        this.gamificacionService = gamificacionService;
+    }
+
+    @PostMapping("/reservar")
+    @Operation(summary = "Reservar paquete sin pago",
+            description = "Registra participantes directamente sin pasarela de pago (modo simplificado).")
+    public StandardResult<List<PaqueteParticipantesDTO>> reservarDirecto(@RequestBody ReservaDirectaRequestDTO request) {
+        StandardResult<List<PaqueteParticipantesDTO>> result = new StandardResult<>();
+
+        if (request.getParticipantes() == null || request.getParticipantes().isEmpty()) {
+            result.setSuccess(false);
+            result.setErrorMessage("La lista de participantes no puede estar vacía.");
+            return result;
+        }
+
+        Long encargadoId = request.getParticipantes().get(0).getEncargadoGrupoId();
+        if (encargadoId == null) {
+            result.setSuccess(false);
+            result.setErrorMessage("El encargado del grupo es obligatorio.");
+            return result;
+        }
+
+        try {
+            List<PaqueteParticipante> participantes = paqueteParticipanteService.createParticipantes(
+                    request.getPaqueteId(),
+                    request.getParticipantes()
+            );
+
+            List<PaqueteParticipantesDTO> participantesDTOList = participantes.stream()
+                    .map(PaqueteParticipantesDTO::fromModel)
+                    .toList();
+            result.setData(participantesDTOList);
+            result.setSuccess(true);
+        } catch (IllegalArgumentException e) {
+            result.setSuccess(false);
+            result.setErrorMessage(e.getMessage());
+            return result;
+        } catch (Exception e) {
+            result.setSuccess(false);
+            result.setErrorMessage("Error al registrar la reserva: " + e.getMessage());
+            return result;
+        }
+
+        try {
+            String reservaRef = "reserva:" + UUID.randomUUID();
+            gamificacionService.procesarReservaConfirmada(
+                    encargadoId,
+                    request.getPaqueteId(),
+                    reservaRef,
+                    request.getParticipantes().size()
+            );
+        } catch (Exception ignored) {
+        }
+
+        return result;
     }
 
     /**
@@ -129,6 +189,13 @@ public class PaqueteParticipacionController {
 
         // 4. Registrar a los participantes
         List<PaqueteParticipante> participantes = paqueteParticipanteService.createParticipantes(request.getPaqueteId() ,request.getParticipantes());
+
+        gamificacionService.procesarReservaConfirmada(
+                encargadoId,
+                request.getPaqueteId(),
+                intent.getId(),
+                request.getParticipantes().size()
+        );
 
         // 5. Devolver éxito
         List<PaqueteParticipantesDTO> participantesDTOList = participantes.stream()

@@ -16,8 +16,6 @@ public class CloudinaryStorageService implements IStorageService {
 
     private final Cloudinary cloudinary;
 
-    private String PRESET_NAME = "turihub_preset";
-
     @Autowired
     public CloudinaryStorageService(Cloudinary cloudinary) {
         this.cloudinary = cloudinary;
@@ -27,7 +25,7 @@ public class CloudinaryStorageService implements IStorageService {
     public String saveFile(MultipartFile file) throws IOException {
         Map uploadResult = cloudinary.uploader().upload(
                 file.getBytes(),
-                ObjectUtils.asMap("upload_preset", PRESET_NAME)
+                ObjectUtils.asMap("folder", "turihub")
         );
         return uploadResult.get("secure_url").toString();
     }

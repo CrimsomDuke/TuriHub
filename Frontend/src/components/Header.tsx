@@ -2,8 +2,9 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ThemeToggle from "./ThemeToggle";
 import "../styles/header.css";
-import { getMe } from "../services/user";
 import { getGuiaByUserId } from "../services/guia";
+import { useAppDispatch, useAppSelector } from '../store/hooks';
+import { fetchCurrentUser, logout } from '../store/authSlice';
 
 interface HeaderProps {
   onSearch?: (query: string) => void;
@@ -23,64 +24,56 @@ export default function Header({
   onSearchQueryChange,
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
   const navigate = useNavigate();
-  const token = localStorage.getItem("token");
-  const isAuthenticated = !!token;
+  const dispatch = useAppDispatch();
+  const { user, isAdmin } = useAppSelector((state) => state.auth);
+  const isAuthenticated = !!localStorage.getItem("token");
 
-  // Verificar si el usuario es administrador
   React.useEffect(() => {
     if (isAuthenticated) {
-      getMe().then(user => {
-        setIsAdmin(user.administrator || false);
-      }).catch(() => {
-        setIsAdmin(false);
-      });
+      dispatch(fetchCurrentUser());
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, dispatch]);
 
   function handleLogout() {
-    localStorage.removeItem("token");
+    dispatch(logout());
     setMenuOpen(false);
     navigate("/login");
   }
 
-    function handleLogin() {
+  function handleLogin() {
     navigate("/login");
   }
 
   async function checkGuia() {
     try {
-      const userData = await getMe();
-      const userId = userData.id.toString();
-      const guiaData = await getGuiaByUserId(userId);
-
+      if (!user) return;
+      const guiaData = await getGuiaByUserId(user.id.toString());
       if (guiaData && guiaData.success === true && !guiaData.errorMessage && guiaData.data) {
         navigate("/guia/home");
       } else {
         navigate("/guia/form");
       }
-    } catch (error) {
+    } catch {
       navigate("/guia/form");
     }
   }
 
   function handleSearch() {
-    if (onSearch) {
-      onSearch(searchQuery);
-    }
+    if (onSearch) onSearch(searchQuery);
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Enter") {
-      handleSearch();
-    }
+    if (e.key === "Enter") handleSearch();
   }
 
   return (
     <header className="app-header">
       <div className="brand">
         <Link to="/home">TuriHub</Link>
+        <Link to="/ranking" className="ranking-nav-link" style={{ marginLeft: 16, fontSize: '0.9rem' }}>
+          🏆 Ranking
+        </Link>
       </div>
 
       <div className="search-area">
@@ -92,12 +85,7 @@ export default function Header({
           onKeyDown={handleKeyDown}
           className="search-input"
         />
-        <button
-          className="search-btn"
-          title="Buscar"
-          onClick={handleSearch}
-          aria-label="Buscar"
-        >
+        <button className="search-btn" title="Buscar" onClick={handleSearch} aria-label="Buscar">
           🔍
         </button>
         {onFilterToggle && (
@@ -114,7 +102,7 @@ export default function Header({
 
       <div className="header-actions">
         <ThemeToggle />
-        
+
         {isAuthenticated ? (
           <div className="header-menu">
             <button
@@ -132,30 +120,21 @@ export default function Header({
                 {onMyReservations && (
                   <button
                     className="menu-item"
-                    onClick={() => {
-                      onMyReservations();
-                      setMenuOpen(false);
-                    }}
+                    onClick={() => { onMyReservations(); setMenuOpen(false); }}
                   >
                     Mis Reservas
                   </button>
                 )}
                 <button
                   className="menu-item"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    checkGuia();
-                  }}
+                  onClick={() => { setMenuOpen(false); checkGuia(); }}
                 >
                   Convertirse en guía
                 </button>
                 {isAdmin && (
                   <button
                     className="menu-item menu-item-admin"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      navigate('/admin');
-                    }}
+                    onClick={() => { setMenuOpen(false); navigate('/admin'); }}
                   >
                     🛡️ Panel de Administración
                   </button>
@@ -167,14 +146,11 @@ export default function Header({
             )}
           </div>
         ) : (
-          <button
-            className="login-btn"
-            onClick={handleLogin}
-          >
+          <button className="login-btn" onClick={handleLogin}>
             Iniciar Sesión
           </button>
         )}
-        </div>
+      </div>
     </header>
   );
 }

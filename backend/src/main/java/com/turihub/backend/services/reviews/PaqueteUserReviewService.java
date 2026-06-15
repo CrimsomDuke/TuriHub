@@ -5,6 +5,7 @@ import com.turihub.backend.models.reviews.PaqueteUserReview;
 import com.turihub.backend.models.paquetes.Paquete;
 import com.turihub.backend.models.users.User;
 import com.turihub.backend.repositories.reviews.PaqueteUserReviewRepository;
+import com.turihub.backend.services.gamificacion.GamificacionService;
 import com.turihub.backend.services.paquetes.PaqueteService;
 import com.turihub.backend.services.users.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,13 +22,16 @@ public class PaqueteUserReviewService {
     private final PaqueteService paqueteService;
     private final UserService userService;
     private final PaqueteUserReviewRepository paqueteUserReviewRepository;
+    private final GamificacionService gamificacionService;
 
     @Autowired
     public PaqueteUserReviewService(PaqueteUserReviewRepository paqueteUserReviewRepository,
-                                 PaqueteService paqueteService, UserService userService) {
+                                 PaqueteService paqueteService, UserService userService,
+                                 GamificacionService gamificacionService) {
         this.paqueteUserReviewRepository = paqueteUserReviewRepository;
         this.paqueteService = paqueteService;
         this.userService = userService;
+        this.gamificacionService = gamificacionService;
     }
 
     public PaqueteUserReview getPaqueteUserReviewById(Long id) {
@@ -70,8 +74,15 @@ public class PaqueteUserReviewService {
         entity.setUser(theUser);
         entity.setUserId(theUser.getId());
         entity.setFechaCreacion(LocalDate.now());
-        
-        return paqueteUserReviewRepository.save(entity);
+
+        PaqueteUserReview saved = paqueteUserReviewRepository.save(entity);
+        gamificacionService.procesarNuevaResena(
+                theUser.getId(),
+                thePaquete.getId(),
+                paqueteUserReviewDTO.getRating(),
+                paqueteUserReviewDTO.getComentario()
+        );
+        return saved;
     }
 
     public PaqueteUserReview updatePaqueteUserReview(Long id, PaqueteUserReviewCreateUpdateDTO paqueteUserReviewDTO) {
